@@ -53,7 +53,7 @@ async function refresh() {
     row('Post-quantum stack', 'ML-DSA-65 signatures &middot; ML-KEM-768 note encryption &middot; BLAKE3 hashing') +
     row('Crypto-agility deployments', deps || '<span class="mut">none</span>') +
     row('Privacy (last ' + bl.length + ' blocks)', `${enc} encrypted/shielded &middot; ${tr} transparent &middot; ${cb} coinbase<br><span class="mut">${privacy}</span>`) +
-    row('Proof system', `${veyEsc(s.proof_system)} <span class="pill warn">Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12)</span>`) +
+    row('Proof system', `${veyEsc(s.proof_system)} <span class="pill warn">placeholder</span>`) +
     row('Block time', `${avg ? avg.toFixed(1) + ' s average' : '&ndash;'} (target ${s.target_block_ms / 1000} s)`) +
     row('Load', `mempool ${s.mempool} tx &middot; ${(kinds.length / Math.max(1, bl.length)).toFixed(2)} tx/block`) +
     row('Hashrate', Math.round((s.network_hashrate || {}).cpu || 0).toLocaleString('en-US') + ' H/s (CPU, QV-RAM)') +

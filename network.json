@@ -23,19 +23,13 @@
   "id": "mainnet",
   "chain_id": "veylon-mainnet",
   "status": "stopped",
-  "label": "MAINNET (STOPPED)",
+  "label": "MAINNET (STOPPED — LAUNCH DATE PENDING)",
   "warning": "real value",
   "address_prefix": "vey1",
   "rpc_port": 9545,
-  "endpoints": [
-   "https://qv-main-seed-production.up.railway.app",
-   "https://qv-main-seed-render.onrender.com"
-  ],
-  "seeds": [
-   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
-   "wss://qv-main-seed-render.onrender.com/p2p/ws"
-  ],
-  "genesis_hash": "obsolete (2026-12-09 genesis, never launched)",
+  "endpoints": [],
+  "seeds": [],
+  "genesis_hash": "TBA (final hash is derived from the owner-approved UTC start time)",
   "params": {
    "target_block_s": 10,
    "slow_start": "6 months linear",
@@ -52,11 +46,14 @@
    "pool mining",
    "GPU algorithm"
   ],
-  "stopped_note": "Mainnet is STOPPED by owner decision of 2026-12-09. No launch date. The 2026-12-09 genesis is obsolete and will not be used."
+  "stopped_note": "Mainnet launch is PAUSED by owner decision. No launch date has been set. The code, genesis template, release packages and a 4-node dry-run are ready; no public mainnet seed node runs the veylon-mainnet chain. The obsolete 2026-12-09 QuantaVeil genesis is refused by v2.0.0-rc.1 nodes.",
+  "launch_tba": true,
+  "genesis_template_hash": "d3af775fbff15c6de228840cfd3fe5f5221420928fa36455e2c1ebaa013b80a3",
+  "genesis_recompute": "veylon-node mainnet-genesis --launch-time-ms <start unix ms>"
  },
  "release": {
-  "tag": "v2.0.0-beta.1",
-  "version": "2.0.0-beta.1",
+  "tag": "v2.0.0-rc.1",
+  "version": "2.0.0-rc.1",
   "base": "downloads/",
   "manifest": "downloads/release.json",
   "checksums": "downloads/SHA256SUMS.txt"

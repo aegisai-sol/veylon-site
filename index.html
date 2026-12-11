@@ -30,17 +30,17 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 </div></section>
 <section><h2>Built different</h2><div class="grid two">
  <div class="card"><h3>Post-quantum from genesis</h3><p class="mut">ML-DSA-65 signatures (FIPS 204), ML-KEM-768 encryption (FIPS 203), BLAKE3 hashing. Every key and signature carries an algorithm id, so the chain can adopt new algorithms by miner vote without a reset.</p></div>
- <div class="card"><h3>Private by default</h3><p class="mut">Shielded notes hide amounts and parties. Honest status: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12). Input membership, nullifiers and spend ownership are proven inside the STARK; proofs are not zero-knowledge yet, and an external audit (T12) is required before private transactions reach mainnet.</p></div>
+ <div class="card"><h3>Private by default</h3><p class="mut">Shielded notes hide amounts and parties. Honest status: the zero-knowledge validity proof on testnet v2 is still a placeholder; a real STARK proof is in progress and required before private transactions reach mainnet.</p></div>
  <div class="card"><h3>Fair launch, no admin keys</h3><p class="mut">1,000,000,000 VEY cap, no premine, no dev fee, no token sale. Rules change only through a QIP and 90% miner signalling.</p></div>
  <div class="card"><h3>Proof of RAM</h3><p class="mut">QV-RAM mining is memory-latency bound and tied to recent chain state, so ordinary computers stay competitive and miners run real full nodes.</p></div>
 </div></section>
 <section><h2>Honest status</h2><div class="card tscroll"><table>
  <tr><th>Component</th><th>Status</th></tr>
- <tr><td>Testnet v2 (proof of work)</td><td><span class="pill warn">Public beta</span> <span class="mut small">1 public seed / read-only RPC node online (Railway); chain advances only while miners run nodes</span></td></tr>
+ <tr><td>Testnet v2 (proof of work)</td><td><span class="pill warn">Public beta</span> <span class="mut small">no public seed node online yet</span></td></tr>
  <tr><td>Mainnet</td><td><span class="pill bad">Stopped</span> <span class="mut small">owner decision 2026-12-09, no launch date</span></td></tr>
  <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on testnet</span></td></tr>
  <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on testnet</span></td></tr>
- <tr><td>Zero-knowledge (STARK) privacy proof</td><td><span class="pill warn">Phase 2</span> <span class="mut small">Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12)</span></td></tr>
+ <tr><td>Zero-knowledge (STARK) privacy proof</td><td><span class="pill warn">Placeholder</span> <span class="mut small">real STARK in progress</span></td></tr>
  <tr><td>P2P transport encryption</td><td><span class="pill warn">Classical TLS</span> <span class="mut small">post-quantum transport planned</span></td></tr>
  <tr><td>Security audit</td><td><span class="pill">Not yet</span></td></tr>
 </table></div></section>

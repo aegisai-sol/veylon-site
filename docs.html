@@ -16,7 +16,7 @@
  <tr><th>Mainnet</th><td><span class="pill bad">Stopped</span> by owner decision of 2026-12-09. No launch date. The 2026-12-09 genesis is obsolete and will not be used. Design: addresses <code>vey1...</code>, port 9545, 10 s target.</td></tr>
  <tr><th>Supply</th><td>1,000,000,000 VEY cap, no premine, dev fee 0; 1 VEY = 10<sup>9</sup> base units</td></tr>
  <tr><th>Cryptography</th><td>ML-DSA-65 (FIPS 204), SLH-DSA-SHAKE-128s (FIPS 205, activation by miner vote), ML-KEM-768 (FIPS 203), BLAKE3</td></tr>
- <tr><th>Known limits</th><td>Proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12); Winterfell 0.13 proofs are not zero-knowledge yet; post-quantum pq:// P2P transport is available on direct TCP (public seed relays still use wss://); CLI keystore is encrypted (Argon2id + AES-256-GCM), the web wallet still uses PBKDF2 + AES-256-GCM; holographic N-of-K erasure-coded archive storage (T6: Reed-Solomon + BLAKE3 Merkle manifests) is available on testnet, nodes still keep a full local database; not audited; no public seed node online yet</td></tr>
+ <tr><th>Known limits</th><td>Zero-knowledge proof is a placeholder; P2P transport is classical TLS; CLI keystore is not encrypted (the web wallet is, with AES-256-GCM); not audited; no public seed node online yet</td></tr>
 </table></div></section>
 <section class="adv" id="api"><h2>Node API</h2><div class="grid two">
  <div class="card"><h3>REST (GET unless noted)</h3><pre>/api/status            chain, height, difficulty, hashrate, deployments
