@@ -14,6 +14,8 @@
 .prog{height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
 .seedbox{font-family:var(--mono);font-size:.95rem;word-break:break-all;background:#07040f;border:1px dashed var(--warn);border-radius:12px;padding:14px;color:#fde68a;letter-spacing:.04em}
 .hidden{display:none!important}
+.dom-res{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dom-name{font-family:var(--mono);font-size:1.15rem;color:var(--t);word-break:break-all}
+.dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
 </style></head><body>
 <main class="wrap"><div class="wl">
  <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Nothing is sent to a server.</p><div class="prog"><i style="width:40%"></i></div></div>
@@ -63,7 +65,7 @@
    <div class="row"><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button></div>
    <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
   </div>
-  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
+  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
   <div class="pane on" id="t-receive">
    <p class="mut small">Share this address to receive VEY. Veylon addresses are long because they contain post-quantum public keys.</p>
    <div class="card" style="padding:14px"><div class="k" id="r-short" style="font-size:.95rem;color:var(--t)"></div>
@@ -91,6 +93,26 @@
     <label>Token id (hex)</label><input id="ts-tok" spellcheck="false"><label>Recipient account id (hex, 64 chars)</label><input id="ts-to" spellcheck="false">
     <label>Amount (base units)</label><input id="ts-amt" inputmode="numeric">
     <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
+  </div>
+  <div class="pane" id="t-domains">
+   <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon testnet v2: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
+   <label for="d-name">Name</label>
+   <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="36" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
+   <label for="d-terms">Duration</label><select id="d-terms"></select>
+   <p class="notice err hidden" id="d-warn" role="alert"></p>
+   <div class="card hidden" id="d-res" style="margin-top:12px;padding:14px">
+    <div class="dom-res"><span class="dom-name" id="d-label"></span><span class="pill" id="d-state"></span></div>
+    <div id="d-owner" class="small mut hidden" style="margin-top:8px"></div>
+    <div class="dom-res" style="margin-top:10px"><span class="small mut">Price</span><span class="dom-price" id="d-price"></span></div>
+    <div class="small mut" id="d-split"></div>
+    <div class="adv small mut" id="d-adv" style="margin-top:6px"></div>
+   </div>
+   <div class="adv"><label for="d-fee">Fee (VEY)</label><input id="d-fee" inputmode="decimal"></div>
+   <p class="notice err hidden" id="d-err"></p><p class="notice ok hidden" id="d-ok"></p>
+   <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
+   <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 91 days at 15 s blocks)</p>
+    <div class="dom-tiers small"><div><b>100 VEY</b>3 characters</div><div><b>25 VEY</b>4 characters</div><div><b>5 VEY</b>5+ characters</div></div>
+    <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
   </div>
   <div class="pane" id="t-coins"><div id="coins-body"></div></div>
   <div class="pane" id="t-settings">

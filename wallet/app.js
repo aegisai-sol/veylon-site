@@ -1,6 +1,6 @@
 // Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
-import init, {WebWallet, set_network} from './pkg/veylon_wasm.js';
+import init, {WebWallet, set_network, domain_quote} from './pkg/veylon_wasm.js';
 const $ = id => document.getElementById(id);
 const KEY = 'vey.wallet.testnet-v2';
 const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
@@ -141,6 +141,71 @@ function forgeCreate() {
 function tokenSend() {
   submitBuilt(() => W.build_token_transfer($('ts-tok').value, $('ts-to').value, $('ts-amt').value, String(MINFEE / 1e9)), 'ts-ok', 'ts-err', 'Token transfer');
 }
+// ---------- .vey domains (T7) ----------
+const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';
+let DOM = null, domSeq = 0, domTimer = null;
+function domQuoteLocal(name, terms) {
+  // WASM: the same normalize_domain / domain_price code the chain runs
+  try { return JSON.parse(domain_quote(name, terms)); } catch (e) { throw new Error(String(e.message || e)); }
+}
+// JSON-RPC veylon_resolveDomain: an unregistered name is a normal answer (HTTP 200 + error object), not a 404
+async function domResolve(label) {
+  const j = await veyPost('/rpc', {jsonrpc: '2.0', id: 1, method: 'veylon_resolveDomain', params: [label]});
+  if (j.result) return j.result;
+  if (j.error && /not registered/.test(j.error.message || '')) return null;
+  throw new Error((j.error && j.error.message) || 'bad RPC answer');
+}
+async function domCheck() {
+  const seq = ++domSeq, name = $('d-name').value.trim(), terms = parseInt($('d-terms').value, 10) || 1;
+  err('d-err'); err('d-ok'); err('d-warn'); DOM = null; $('d-go').disabled = true;
+  if (!name) { $('d-res').classList.add('hidden'); return; }
+  let q; try { q = domQuoteLocal(name, terms); } catch (e) { $('d-res').classList.add('hidden'); return err('d-err', e.message); }
+  $('d-res').classList.remove('hidden');
+  $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base);
+  $('d-split').textContent = `${terms} term${terms > 1 ? 's' : ''} · ${fmtVey(q.price_base / 2)} burned · ${fmtVey(q.price_base / 2)} to the reward reserve`;
+  $('d-state').textContent = 'checking...'; $('d-state').className = 'pill'; $('d-owner').classList.add('hidden');
+  try {
+    const [p, rec] = await Promise.all([
+      veyApi(`/api/domain-price/${encodeURIComponent(q.label)}?terms=${terms}`),
+      domResolve(q.label)]);
+    if (seq !== domSeq) return;
+    if (Number(p.price) !== Number(q.price_base)) throw new Error('price mismatch between this wallet and the node (' + p.price + ' vs ' + q.price_base + ')');
+    if (p.phishing_warning) err('d-warn', 'Warning: ' + p.phishing_warning);
+    $('d-adv').innerHTML = `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
+    const mine = !!rec && rec.owner === W.account_id();
+    if (rec && rec.active !== false && !mine) {
+      $('d-state').textContent = 'Taken'; $('d-state').className = 'pill warn';
+      $('d-owner').innerHTML = `Owner account <code>${veyEsc(rec.owner.slice(0, 16))}…</code> · expires at block ${veyEsc(rec.expires_at_height)}`; $('d-owner').classList.remove('hidden');
+      return;
+    }
+    if (rec) { $('d-owner').innerHTML = (mine ? 'Yours' : 'Expired') + ` · expires at block ${veyEsc(rec.expires_at_height)}`; $('d-owner').classList.remove('hidden'); }
+    $('d-state').textContent = mine ? 'Yours (renew)' : 'Available'; $('d-state').className = 'pill ok';
+    DOM = {label: q.label, terms, price: Number(q.price_base), available: true};
+    $('d-go').textContent = (mine ? 'Renew ' : 'Register ') + q.label + '.vey for ' + fmtVey(q.price_base);
+    $('d-go').disabled = false;
+  } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
+}
+async function domRegister() {
+  if (!DOM) return;
+  err('d-err'); err('d-ok');
+  const fee = ($('d-fee').value || '').trim() || String(MINFEE / 1e9), d = DOM;
+  $('d-go').disabled = true;
+  try {
+    const a = await veyApi('/api/account/' + W.account_id());
+    const need = d.price + Math.round(Number(fee) * 1e9);
+    if (Number(a.available || 0) < need) throw new Error(`needs ${fmtVey(need)} in your transparent account; available ${fmtVey(a.available || 0)}`);
+    const nonce = BigInt(a.nonce || 0);
+    await submitBuilt(() => W.build_domain_register(d.label, d.terms, fee, nonce), 'd-ok', 'd-err', d.label + '.vey');
+  } catch (e) { err('d-err', 'Not registered: ' + (e.message || e)); }
+  finally { $('d-go').disabled = false; }
+}
+function domInit() {
+  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${(525600 * (i + 1) * 15 / 86400) | 0} days)</option>`).join('');
+  $('d-fee').value = (MINFEE / 1e9).toString();
+  const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
+  $('d-name').oninput = later; $('d-terms').onchange = domCheck; $('d-go').onclick = domRegister;
+}
+window.__veyDomain = {check: domCheck, register: domRegister, state: () => DOM};
 function tabs() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
@@ -182,7 +247,7 @@ async function main() {
   $('u-forget').onclick = forget; $('st-del').onclick = forget;
   $('m-refresh').onclick = sync; $('m-lock').onclick = () => location.reload();
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
-  $('s-go').onclick = send; $('f-go').onclick = forgeCreate; $('ts-go').onclick = tokenSend;
+  $('s-go').onclick = send; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();
   $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery key'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); const o = $('st-out'); o.textContent = 'Recovery key (keep secret): ' + W.seed(); o.classList.remove('hidden'); if (VEY.mode !== 'adv') veySetMode('adv'); } catch (_) { alert('Wrong password.'); } };
   $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };
