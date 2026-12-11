@@ -1,15 +1,15 @@
 {
- "version": "2.0.0-rc.2",
- "commit": "84c48ad",
+ "version": "2.0.0-rc.3",
+ "commit": "f525998",
  "built": "2026-12-12",
  "network": "testnet-v2",
  "mainnet": "STOPPED \u2014 LAUNCH DATE PENDING",
  "files": [
   {
    "platform": "linux-x86_64",
-   "file": "veylon-2.0.0-rc.2-linux-x86_64.tar.gz",
-   "size": 12479977,
-   "sha256": "18d79a916ea8c3cd6665bc56316b64f4199485aa035cca4be0b8626b30e7f493",
+   "file": "veylon-2.0.0-rc.3-linux-x86_64.tar.gz",
+   "size": 13991748,
+   "sha256": "758057b553f491130e0e13d7e6730b277c28b04af3a7081f488a616d147ba19b",
    "contains": [
     "veylon-node",
     "veylon-wallet",
@@ -20,13 +20,13 @@
    ],
    "status": "tested",
    "status_label": "Tested",
-   "test_status": "Static (musl) build of v2.0.0-rc.2. On 2026-12-12 (Linux x86_64, Debian 13): bundle extracted, node/wallet/miner --version = 2.0.0-rc.2, mainnet-genesis template hash 156eb42d1c45...55bf, domain-register help and node pool options verified; the same code passed cargo test (149 passed, 0 failed), the T12 pre-audit checks and the 4-node mainnet dry-run (15/15 checks). Installer script unchanged from beta.1 (tested then)."
+   "test_status": "Static (musl) build of v2.0.0-rc.3. On 2026-12-12 (Linux x86_64, Debian 13): bundle extracted, node/wallet/miner --version = 2.0.0-rc.3, mainnet-genesis template hash a9e32ee696df...af3d (genesis_time_ms 0, launch TBA); the same code passed cargo test (166 passed, 0 failed, 1 ignored), the T12 pre-audit checks (0 clippy warnings) and the 4-node mainnet dry-run (15/15 checks). Installer script unchanged from beta.1 (tested then)."
   },
   {
    "platform": "windows-x86_64",
-   "file": "veylon-2.0.0-rc.2-windows-x86_64.zip",
-   "size": 17072013,
-   "sha256": "91ec12845fea2461eeaf30e5830c2e29692d95d4780ca5797a3e9aa72a44ee06",
+   "file": "veylon-2.0.0-rc.3-windows-x86_64.zip",
+   "size": 19360753,
+   "sha256": "afa6955670df7c1bcbd2f020396ba72fd0ee12fea49168e18c2682f75e3c2229",
    "contains": [
     "veylon-node.exe",
     "veylon-wallet.exe",
@@ -37,7 +37,7 @@
    ],
    "status": "cross-compiled",
    "status_label": "Beta: Wine-tested",
-   "test_status": "Cross-compiled on Linux (x86_64-pc-windows-gnu) and run under Wine on 2026-12-12 (node/wallet/miner --version = 2.0.0-rc.2, wallet domain-register --help, miner --pool option, mainnet-genesis template hash identical to Linux); not yet run on a native Windows PC."
+   "test_status": "Cross-compiled on Linux (x86_64-pc-windows-gnu) and run under Wine on 2026-12-12 (node/wallet/miner --version = 2.0.0-rc.3, mainnet-genesis template hash identical to Linux); not yet run on a native Windows PC."
   }
  ],
  "pending": [

@@ -16,7 +16,7 @@
  <tr><th>Mainnet</th><td><span class="pill bad">Stopped</span> by owner decision of 2026-12-09. No launch date. The 2026-12-09 genesis is obsolete and will not be used. Design: addresses <code>vey1...</code>, port 9545, 10 s target.</td></tr>
  <tr><th>Supply</th><td>1,000,000,000 VEY cap, no premine, dev fee 0; 1 VEY = 10<sup>9</sup> base units</td></tr>
  <tr><th>Cryptography</th><td>ML-DSA-65 (FIPS 204), SLH-DSA-SHAKE-128s (FIPS 205, activation by miner vote), ML-KEM-768 (FIPS 203), BLAKE3</td></tr>
- <tr><th>Known limits</th><td>Zero-knowledge proof is a placeholder; P2P transport is classical TLS; CLI keystore is not encrypted (the web wallet is, with AES-256-GCM); not audited; public testnet-v2 seed nodes: Railway and Render</td></tr>
+ <tr><th>Known limits</th><td>STARK Phase 2 is sound, not yet zero-knowledge; shielded transactions remain OFF on mainnet until ZK trace masking and an external audit pass. P2P transport is classical TLS; CLI keystore is encrypted (Argon2id + AES-256-GCM), like the web wallet; not audited; public testnet-v2 seed nodes: Railway and Render</td></tr>
 </table></div></section>
 <section class="adv" id="api"><h2>Node API</h2><div class="grid two">
  <div class="card"><h3>REST (GET unless noted)</h3><pre>/api/status            chain, height, difficulty, hashrate, deployments

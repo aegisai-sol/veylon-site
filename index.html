@@ -8,7 +8,7 @@
 <div class="hero">
  <img class="hero-logo" src="assets/logo-192.png" alt="Veylon logo" width="120" height="120">
  <h1>Private money for the <span class="grad">post-quantum</span> era.</h1>
- <p class="lead">Veylon is a Layer 1 blockchain built from the first block on NIST post-quantum cryptography, private by default, mined fairly with no premine.</p>
+ <p class="lead">Veylon is a Layer 1 blockchain built from the first block on NIST post-quantum cryptography, with shielded transactions in public testing (OFF on mainnet), mined fairly with no premine.</p>
  <div class="row simple-only" style="margin-top:22px"><a class="btn big" id="cta-dl" href="download.html">Download Veylon</a><a class="btn sec big" href="wallet/">Open web wallet</a></div>
  <div class="adv" style="margin-top:22px"><pre>curl -s http://127.0.0.1:8545/api/status            # REST
 curl -s -X POST http://127.0.0.1:8545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'   # JSON-RPC 2.0
@@ -30,7 +30,7 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 </div></section>
 <section><h2>Built different</h2><div class="grid two">
  <div class="card"><h3>Post-quantum from genesis</h3><p class="mut">ML-DSA-65 signatures (FIPS 204), ML-KEM-768 encryption (FIPS 203), BLAKE3 hashing. Every key and signature carries an algorithm id, so the chain can adopt new algorithms by miner vote without a reset.</p></div>
- <div class="card"><h3>Private by default</h3><p class="mut">Shielded notes hide amounts and parties. Honest status: the zero-knowledge validity proof on testnet v2 is still a placeholder; a real STARK proof is in progress and required before private transactions reach mainnet.</p></div>
+ <div class="card"><h3>Shielded transactions (testnet only)</h3><p class="mut">Shielded notes hide amounts and parties on testnet v2. Honest status: STARK Phase 2 is sound, not yet zero-knowledge; shielded transactions remain OFF on mainnet until ZK trace masking and an external audit pass. Veylon is not private by default today.</p></div>
  <div class="card"><h3>Fair launch, no admin keys</h3><p class="mut">1,000,000,000 VEY cap, no premine, no dev fee, no token sale. Rules change only through a QIP and 90% miner signalling.</p></div>
  <div class="card"><h3>Proof of RAM</h3><p class="mut">QV-RAM mining is memory-latency bound and tied to recent chain state, so ordinary computers stay competitive and miners run real full nodes.</p></div>
 </div></section>
@@ -40,7 +40,7 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
  <tr><td>Mainnet</td><td><span class="pill bad">Stopped</span> <span class="mut small">owner decision 2026-12-09, no launch date</span></td></tr>
  <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on testnet</span></td></tr>
  <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on testnet</span></td></tr>
- <tr><td>Zero-knowledge (STARK) privacy proof</td><td><span class="pill warn">Placeholder</span> <span class="mut small">real STARK in progress</span></td></tr>
+ <tr><td>Shielded-transaction proof (Winterfell STARK, Phase 2)</td><td><span class="pill warn">Testnet only</span> <span class="mut small">STARK Phase 2 is sound, not yet zero-knowledge; shielded transactions remain OFF on mainnet until ZK trace masking and an external audit pass.</span></td></tr>
  <tr><td>P2P transport encryption</td><td><span class="pill warn">Classical TLS</span> <span class="mut small">post-quantum transport planned</span></td></tr>
  <tr><td>Security audit</td><td><span class="pill">Not yet</span></td></tr>
 </table></div></section>
