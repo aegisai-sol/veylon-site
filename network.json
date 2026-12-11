@@ -48,14 +48,14 @@
    "pool mining",
    "GPU algorithm"
   ],
-  "stopped_note": "Mainnet launch is PAUSED by owner decision. No launch date has been set. The code, genesis template, release packages and a 4-node dry-run are ready; no public mainnet seed node runs the veylon-mainnet chain. The obsolete 2026-12-09 QuantaVeil genesis is refused by v2.0.0-rc.1 nodes.",
+  "stopped_note": "Mainnet launch is PAUSED by owner decision. No launch date has been set. The code, genesis template, release packages and a 4-node dry-run are ready; no public mainnet seed node runs the veylon-mainnet chain. The obsolete 2026-12-09 QuantaVeil genesis is refused by v2.0.0-rc.1 and later nodes.",
   "launch_tba": true,
-  "genesis_template_hash": "d3af775fbff15c6de228840cfd3fe5f5221420928fa36455e2c1ebaa013b80a3",
+  "genesis_template_hash": "156eb42d1c45731618c4309bd835b9d0f6349845768a268ba0e55f96dc0855bf",
   "genesis_recompute": "veylon-node mainnet-genesis --launch-time-ms <start unix ms>"
  },
  "release": {
-  "tag": "v2.0.0-rc.1",
-  "version": "2.0.0-rc.1",
+  "tag": "v2.0.0-rc.2",
+  "version": "2.0.0-rc.2",
   "base": "downloads/",
   "manifest": "downloads/release.json",
   "checksums": "downloads/SHA256SUMS.txt"

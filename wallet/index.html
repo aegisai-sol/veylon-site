@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Veylon Wallet (testnet v2)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
 <meta name="theme-color" content="#120A2E"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -84,7 +84,7 @@
   <div class="pane" id="t-tokens">
    <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>
    <div class="card" style="margin-top:16px" id="forge"><h3>Forge: create a token (VRC-1)</h3>
-    <p class="small mut">Creates a real native token on testnet v2. Cost: 1 VEY network fee (half burned, half to the miner), paid from your balance. The whole supply goes to this wallet.</p>
+    <p class="small mut">Creates a real native token on testnet v2. Cost: the chain's token creation fee (1 VEY on the public testnet v2, which keeps its original fee schedule; 0.1 VEY on mainnet), half burned, half to the miner, paid from your balance. The whole supply goes to this wallet.</p>
     <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
     <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
     <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
@@ -112,6 +112,7 @@
    <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
    <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 91 days at 15 s blocks)</p>
     <div class="dom-tiers small"><div><b>100 VEY</b>3 characters</div><div><b>25 VEY</b>4 characters</div><div><b>5 VEY</b>5+ characters</div></div>
+    <p class="small mut">These are the public testnet v2 prices (its original fee schedule). Mainnet uses fee schedule v2: 20 VEY (3 characters), 5 VEY (4 characters), 1 VEY (5+ characters) per term.</p>
     <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
   </div>
   <div class="pane" id="t-coins"><div id="coins-body"></div></div>

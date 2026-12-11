@@ -1,6 +1,6 @@
 // Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
-import init, {WebWallet, set_network, domain_quote} from './pkg/veylon_wasm.js';
+import init, {WebWallet, set_network, domain_quote_for, token_create_fee} from './pkg/veylon_wasm.js';
 const $ = id => document.getElementById(id);
 const KEY = 'vey.wallet.testnet-v2';
 const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
@@ -134,19 +134,21 @@ function forgeCreate() {
   if (!/^[0-9]+$/.test(sup) || BigInt(sup) <= 0n) return err('f-err', 'Supply: a whole number greater than 0.');
   const base = BigInt(sup) * 10n ** BigInt(dec);
   if (base > 18446744073709551615n) return err('f-err', 'Supply x 10^decimals is too large (max 18446744073709551615 base units).');
-  const b = JSON.parse(W.balance()); if (b.spendable_base < 1e9) return err('f-err', `Creating a token costs 1 VEY; your spendable balance is ${b.spendable}.`);
+  const cfee = Number(token_create_fee(chainId())), cfeeTxt = (cfee / 1e9) + ' VEY';
+  const b = JSON.parse(W.balance()); if (b.spendable_base < cfee + MINFEE) return err('f-err', `Creating a token costs ${cfeeTxt} plus the network fee; your spendable balance is ${b.spendable}.`);
   $('f-go').disabled = true;
-  submitBuilt(() => W.build_token_create(sym, name, dec, base.toString(), '1'), 'f-ok', 'f-err', 'Token ' + sym).finally(() => $('f-go').disabled = false);
+  submitBuilt(() => W.build_token_create(sym, name, dec, base.toString(), String((cfee + MINFEE) / 1e9)), 'f-ok', 'f-err', 'Token ' + sym).finally(() => $('f-go').disabled = false);
 }
 function tokenSend() {
   submitBuilt(() => W.build_token_transfer($('ts-tok').value, $('ts-to').value, $('ts-amt').value, String(MINFEE / 1e9)), 'ts-ok', 'ts-err', 'Token transfer');
 }
 // ---------- .vey domains (T7) ----------
 const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';
+const chainId = () => (GEN && GEN.chain_id) || 'veylon-testnet-v2';
 let DOM = null, domSeq = 0, domTimer = null;
 function domQuoteLocal(name, terms) {
   // WASM: the same normalize_domain / domain_price code the chain runs
-  try { return JSON.parse(domain_quote(name, terms)); } catch (e) { throw new Error(String(e.message || e)); }
+  try { return JSON.parse(domain_quote_for(chainId(), name, terms)); } catch (e) { throw new Error(String(e.message || e)); }
 }
 // JSON-RPC veylon_resolveDomain: an unregistered name is a normal answer (HTTP 200 + error object), not a 404
 async function domResolve(label) {

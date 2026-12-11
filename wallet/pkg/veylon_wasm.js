@@ -521,8 +521,6 @@ export class WebWallet {
 if (Symbol.dispose) WebWallet.prototype[Symbol.dispose] = WebWallet.prototype.free;
 
 /**
- * T7: quote the price of a ".vey" name for 'terms' terms. Returns JSON
- * {"label","terms","price_base","price"} or an error for an invalid name / term count.
  * @param {string} name
  * @param {number} terms
  * @returns {string}
@@ -550,6 +548,44 @@ export function domain_quote(name, terms) {
 }
 
 /**
+ * Same as domain_quote, with the fee schedule of the given chain (testnet-v2 keeps its original schedule).
+ * @param {string} chain_id
+ * @param {string} name
+ * @param {number} terms
+ * @returns {string}
+ */
+export function domain_quote_for(chain_id, name, terms) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const val3 = +terms;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(chain_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.domain_quote_for(ptr0, len0, ptr1, len1, val3);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
  * Select the address network before creating/using a wallet: "testnet-v2" (veyt1...), "mainnet" (vey1...), "testnet-1" (legacy).
  * @param {string} name
  */
@@ -560,6 +596,20 @@ export function set_network(name) {
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
+}
+
+/**
+ * T7: quote the price of a ".vey" name for 'terms' terms. Returns JSON
+ * {"label","terms","price_base","price"} or an error for an invalid name / term count.
+ * Token creation fee (base units) on the given chain.
+ * @param {string} chain_id
+ * @returns {bigint}
+ */
+export function token_create_fee(chain_id) {
+    const ptr0 = passStringToWasm0(chain_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.token_create_fee(ptr0, len0);
+    return BigInt.asUintN(64, ret);
 }
 function __wbg_get_imports() {
     const import0 = {
