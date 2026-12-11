@@ -7,8 +7,9 @@
   "testnet-v2": {
    "status": "public beta",
    "coins_have_value": false,
-   "public_seed_nodes_online": false,
-   "note": "Run your own node; local API at http://127.0.0.1:8545"
+   "public_seed_nodes_online": true,
+   "note": "1 public seed / read-only RPC node (REST /api/*, JSON-RPC POST /rpc incl. read-only eth_*). No mining or faucet on it; run your own node to mine. Local API at http://127.0.0.1:8545",
+   "public_rpc": "https://qv-v2-seed-production.up.railway.app"
   },
   "mainnet": {
    "status": "STOPPED",

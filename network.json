@@ -2,24 +2,22 @@
  "testnet": {
   "id": "testnet-v2",
   "chain_id": "veylon-testnet-v2",
-  "status": "beta-no-public-seed",
+  "status": "beta-public-seed",
   "label": "TESTNET v2 (beta)",
   "warning": "coins have NO value",
   "address_prefix": "veyt1",
   "rpc_port": 8545,
   "endpoints": [
-   "https://qv-v2-seed-production.up.railway.app",
-   "https://qv-v2-seed-render.onrender.com"
+   "https://qv-v2-seed-production.up.railway.app"
   ],
   "seeds": [
-   "wss://qv-v2-seed-production.up.railway.app/p2p/ws",
-   "wss://qv-v2-seed-render.onrender.com/p2p/ws"
+   "wss://qv-v2-seed-production.up.railway.app/p2p/ws"
   ],
-  "note": "No public seed node is online yet; the listed public endpoints are planned. Run your own node (Download) and the site connects to http://127.0.0.1:8545.",
+  "note": "One public seed / RPC node is online (Railway, read-only RPC, no mining, no faucet). The chain only advances when miners run nodes: download the node and mine. Your own local node at http://127.0.0.1:8545 is tried first.",
   "local_endpoints": [
    "http://127.0.0.1:8545"
   ],
-  "endpoints_live": false
+  "endpoints_live": true
  },
  "mainnet": {
   "id": "mainnet",

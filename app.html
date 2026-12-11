@@ -32,7 +32,7 @@ async function tick() {
   try {
     const [s, m] = await Promise.all([veyApi('/api/status'), veyApi('/api/mining')]);
     $('off').style.display = 'none';
-    $('sub').innerHTML = `<span class="dot ok"></span>Running &middot; ${veyEsc(s.chain_id)} &middot; ${s.peers ? 'connected to ' + s.peers + ' peer(s)' : 'no peers yet (solo; public seed nodes are not online yet)'}`;
+    $('sub').innerHTML = `<span class="dot ok"></span>Running &middot; ${veyEsc(s.chain_id)} &middot; ${s.peers ? 'connected to ' + s.peers + ' peer(s)' : 'no peers yet (solo; check that the public seed node is reachable)'}`;
     $('a-h').textContent = s.height.toLocaleString('en-US'); $('a-p').textContent = s.peers; $('a-m').textContent = s.mempool;
     $('a-hr').textContent = Math.round(m.hashrate.total) + ' H/s'; $('a-bf').textContent = m.blocks_found; $('a-nh').textContent = Math.round(m.network_hashrate) + ' H/s';
     const on = m.enabled && !m.paused; $('m-st').className = 'pill ' + (on ? 'live' : m.enabled ? 'warn' : ''); $('m-st').textContent = on ? 'mining' : m.enabled ? 'paused: ' + m.paused : 'off';
