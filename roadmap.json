@@ -1,0 +1,194 @@
+{
+ "updated": "2026-12-11",
+ "phases": [
+  {
+   "name": "v1 testnet (proof of stake prototype)",
+   "status": "done",
+   "pct": 100,
+   "milestones": [
+    [
+     "Public testnet-1 with validators on several hosts",
+     true
+    ],
+    [
+     "Shielded notes, ML-DSA-65 signatures, web wallet",
+     true
+    ],
+    [
+     "Signed releases, explorer",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "v2 public beta: proof of work",
+   "status": "in progress",
+   "pct": 70,
+   "milestones": [
+    [
+     "QV-RAM proof of work + LWMA difficulty",
+     true
+    ],
+    [
+     "Fixed emission by height, 1B cap, no premine",
+     true
+    ],
+    [
+     "Crypto-agility: algorithm IDs, hybrid signatures, key migration",
+     true
+    ],
+    [
+     "P2P mesh: peer exchange, peers.dat, 8 outbound, seed-independent",
+     true
+    ],
+    [
+     "Node / miner / CLI wallet for Linux, Windows, Raspberry Pi",
+     true
+    ],
+    [
+     "macOS builds via CI",
+     false
+    ],
+    [
+     "Pool share-chain on the public testnet",
+     false
+    ],
+    [
+     "Public seed nodes online",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Apps: desktop wallet, macOS, Android, browser extension",
+   "status": "in progress",
+   "pct": 45,
+   "milestones": [
+    [
+     "Mobile / browser web wallet (PWA, post-quantum keys in WebAssembly)",
+     true
+    ],
+    [
+     "One-click Linux package (node, wallet, miner, launchers)",
+     true
+    ],
+    [
+     "Windows package (cross-compiled; native Windows test pending)",
+     true
+    ],
+    [
+     "Local node dashboard with mining controls",
+     true
+    ],
+    [
+     "macOS package (needs macOS build runner)",
+     false
+    ],
+    [
+     "Android node APK",
+     false
+    ],
+    [
+     "Browser extension",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Real STARK privacy proofs + external audits",
+   "status": "in progress",
+   "pct": 10,
+   "milestones": [
+    [
+     "STARK proof for shielded spends (membership, nullifier, value balance)",
+     false
+    ],
+    [
+     "Fuzzing + property tests of all decoders",
+     false
+    ],
+    [
+     "External security audits",
+     false
+    ],
+    [
+     "Bug bounty",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Mainnet (stopped by owner decision of 2026-12-09)",
+   "status": "stopped",
+   "pct": 40,
+   "milestones": [
+    [
+     "Mainnet code developed in parallel (not launched)",
+     true
+    ],
+    [
+     "New written owner decision with a date",
+     false
+    ],
+    [
+     "12-point launch checklist incl. real STARK and audit",
+     false
+    ],
+    [
+     "New Veylon genesis",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Ecosystem: DEX, L2, RWA",
+   "status": "planned",
+   "pct": 10,
+   "milestones": [
+    [
+     "Forge: tokens + L2 anchors",
+     true
+    ],
+    [
+     "Native AMM DEX",
+     false
+    ],
+    [
+     "HTLC atomic swaps to BTC/ETH",
+     false
+    ],
+    [
+     "VRC-4 RWA module",
+     false
+    ],
+    [
+     "WASM contracts",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "QIP governance by miner signalling",
+   "status": "in progress",
+   "pct": 50,
+   "milestones": [
+    [
+     "QIP template + process",
+     true
+    ],
+    [
+     "BIP9-style activation (90%, 2016 blocks, timeout)",
+     true
+    ],
+    [
+     "On-chain proposal registry",
+     false
+    ],
+    [
+     "First community QIP",
+     false
+    ]
+   ]
+  }
+ ]
+}

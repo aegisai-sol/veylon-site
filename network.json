@@ -1,0 +1,66 @@
+{
+ "testnet": {
+  "id": "testnet-v2",
+  "chain_id": "veylon-testnet-v2",
+  "status": "beta-no-public-seed",
+  "label": "TESTNET v2 (beta)",
+  "warning": "coins have NO value",
+  "address_prefix": "veyt1",
+  "rpc_port": 8545,
+  "endpoints": [
+   "https://qv-v2-seed-production.up.railway.app",
+   "https://qv-v2-seed-render.onrender.com"
+  ],
+  "seeds": [
+   "wss://qv-v2-seed-production.up.railway.app/p2p/ws",
+   "wss://qv-v2-seed-render.onrender.com/p2p/ws"
+  ],
+  "note": "No public seed node is online yet; the listed public endpoints are planned. Run your own node (Download) and the site connects to http://127.0.0.1:8545.",
+  "local_endpoints": [
+   "http://127.0.0.1:8545"
+  ],
+  "endpoints_live": false
+ },
+ "mainnet": {
+  "id": "mainnet",
+  "chain_id": "veylon-mainnet",
+  "status": "stopped",
+  "label": "MAINNET (STOPPED)",
+  "warning": "real value",
+  "address_prefix": "vey1",
+  "rpc_port": 9545,
+  "endpoints": [
+   "https://qv-main-seed-production.up.railway.app",
+   "https://qv-main-seed-render.onrender.com"
+  ],
+  "seeds": [
+   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+   "wss://qv-main-seed-render.onrender.com/p2p/ws"
+  ],
+  "genesis_hash": "obsolete (2026-12-09 genesis, never launched)",
+  "params": {
+   "target_block_s": 10,
+   "slow_start": "6 months linear",
+   "half_life": "4 years",
+   "premine": 0,
+   "dev_fee": 0,
+   "cap_vey": 1000000000
+  },
+  "modules_off": [
+   "shielded/private transactions (Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers & ownership; non-ZK; shielded disabled on mainnet until external audit T12))",
+   "tokens / Forge L2",
+   "DEX / HTLC swaps",
+   "RWA",
+   "pool mining",
+   "GPU algorithm"
+  ],
+  "stopped_note": "Mainnet is STOPPED by owner decision of 2026-12-09. No launch date. The 2026-12-09 genesis is obsolete and will not be used."
+ },
+ "release": {
+  "tag": "v2.0.0-beta.1",
+  "version": "2.0.0-beta.1",
+  "base": "downloads/",
+  "manifest": "downloads/release.json",
+  "checksums": "downloads/SHA256SUMS.txt"
+ }
+}

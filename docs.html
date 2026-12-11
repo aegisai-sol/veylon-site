@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Docs: Veylon</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Docs: Veylon"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"></head><body>
+<main class="wrap">
+
+<div class="hero" style="padding-bottom:10px"><h1>Docs</h1><p class="lead">Start in plain language, go as deep as you like. Switch to <b>Advanced</b> (top right) for the developer and AI-agent reference.</p></div>
+<section><h2>Quick start</h2><div class="grid">
+ <div class="card"><h3>Just a wallet</h3><p class="mut">Open the <a href="wallet/">web wallet</a>, choose a password, save your recovery key. On a phone: add it to your home screen.</p></div>
+ <div class="card"><h3>Run a node / mine</h3><p class="mut"><a href="download.html">Download</a> for Windows or Linux, then open Veylon Node or Veylon Miner. A dashboard opens in your browser.</p></div>
+ <div class="card"><h3>Create a token</h3><p class="mut">Wallet &rarr; Tokens &rarr; Create. Costs 1 VEY. See <a href="forge.html">Forge</a>.</p></div>
+</div></section>
+<section><h2>Network facts</h2><div class="card tscroll"><table>
+ <tr><th>Testnet v2</th><td>chain id <code>veylon-testnet-v2</code>, genesis <code>448cd7de7256c8ea958f300222647228a46fc8153b8d5b632178f7d30b3904ef</code>, addresses <code>veyt1...</code>, API port 8545, 15 s target block time, coins have no value</td></tr>
+ <tr><th>Mainnet</th><td><span class="pill bad">Stopped</span> by owner decision of 2026-12-09. No launch date. The 2026-12-09 genesis is obsolete and will not be used. Design: addresses <code>vey1...</code>, port 9545, 10 s target.</td></tr>
+ <tr><th>Supply</th><td>1,000,000,000 VEY cap, no premine, dev fee 0; 1 VEY = 10<sup>9</sup> base units</td></tr>
+ <tr><th>Cryptography</th><td>ML-DSA-65 (FIPS 204), SLH-DSA-SHAKE-128s (FIPS 205, activation by miner vote), ML-KEM-768 (FIPS 203), BLAKE3</td></tr>
+ <tr><th>Known limits</th><td>Proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12); Winterfell 0.13 proofs are not zero-knowledge yet; post-quantum pq:// P2P transport is available on direct TCP (public seed relays still use wss://); CLI keystore is encrypted (Argon2id + AES-256-GCM), the web wallet still uses PBKDF2 + AES-256-GCM; holographic N-of-K erasure-coded archive storage (T6: Reed-Solomon + BLAKE3 Merkle manifests) is available on testnet, nodes still keep a full local database; not audited; no public seed node online yet</td></tr>
+</table></div></section>
+<section class="adv" id="api"><h2>Node API</h2><div class="grid two">
+ <div class="card"><h3>REST (GET unless noted)</h3><pre>/api/status            chain, height, difficulty, hashrate, deployments
+/api/genesis           genesis document
+/api/blocks/latest?limit=N
+/api/block/&lt;height|hash&gt;
+/api/tx/&lt;hash&gt;          pending / committed + confirmations
+/api/scan?from=H&amp;limit=N  compact blocks for wallet scanning
+/api/account/&lt;account-id&gt;
+/api/tokens            /api/tokens/&lt;account-id&gt;   /api/rollups
+/api/supply  /api/modules  /api/peers  /api/mining
+POST /api/submit       signed transaction JSON
+POST /api/mining       local computer only (403 from elsewhere)
+GET  /metrics          Prometheus</pre></div>
+ <div class="card"><h3>JSON-RPC 2.0 (<code>POST /rpc</code>)</h3><pre>curl -s -X POST http://127.0.0.1:8545/rpc \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'</pre>
+ <p class="small mut">Methods: <code>rpc_methods</code>, <code>veylon_status</code>, <code>veylon_getGenesis</code>, <code>veylon_getBlock</code>, <code>veylon_getLatestBlocks</code>, <code>veylon_getTx</code>, <code>veylon_getAccount</code>, <code>veylon_getTokens</code>, <code>veylon_getTokenBalances</code>, <code>veylon_getRollups</code>, <code>veylon_getSupply</code>, <code>veylon_getModules</code>, <code>veylon_getPeers</code>, <code>veylon_getMining</code>, <code>veylon_submitTx</code>. Batches up to 50 calls.</p></div>
+</div></section>
+<section class="adv" id="agents"><h2>AI agents</h2><div class="card">
+ <p>Machine-readable discovery: <a href="agent.json"><code>/agent.json</code></a> (endpoints, chain ids, CLI commands, network status, permissions).</p>
+ <div class="notice" style="margin:12px 0"><b>Security boundary.</b> A connected AI agent can only (1) read public chain data and (2) operate a node, wallet or miner the same way a person would, through the public RPC/REST API and the CLI on the computer it runs on. It <b>cannot</b> modify chain code, consensus rules or other nodes, and it cannot execute code remotely. This is enforced by the architecture, not by policy: there are zero admin keys, no remote-execution or code-upload endpoint exists, mining control is accepted only from the same computer, every transaction must carry a valid post-quantum signature, and protocol upgrades happen only through a QIP plus 90% miner signalling.</div>
+ <pre># an agent driving Veylon on its own machine
+veylon-node status --rpc 127.0.0.1:8545
+veylon-wallet --network testnet-v2 --wallet agent.json new        # agent's own keys, local file
+veylon-wallet --wallet agent.json balance
+veylon-wallet --wallet agent.json send --to veyt1... --amount 0.01 --wait
+curl -s -X POST 127.0.0.1:8545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_getLatestBlocks","params":[5]}'</pre>
+ <p class="small mut">Keep agent wallets small: anyone (or any agent) with a wallet file can spend from it.</p></div></section>
+<section class="adv"><h2>Source &amp; governance</h2><div class="card"><p class="mut">Rust workspace with 14 crates (<code>veylon-node</code>, <code>veylon-wallet</code>, <code>veylon-miner</code>, <code>veylon-chain</code>, <code>veylon-crypto</code>, ...). Source snapshots: project Drive folder <b>Veylon-Source</b> (see <code>CODE_LOCATION.md</code>). Changes to consensus follow the QIP process with BIP9-style activation (2016-block window, 90% threshold).</p></div></section>
+
+</main>
+<script src="./assets/site.js" data-root="./"></script>
+<script>veyHeader('docs.html'); veyFooter();</script>
+
+</body></html>

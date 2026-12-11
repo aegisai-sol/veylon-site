@@ -1,0 +1,195 @@
+// Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
+// veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
+import init, {WebWallet, set_network} from './pkg/veylon_wasm.js';
+const $ = id => document.getElementById(id);
+const KEY = 'vey.wallet.testnet-v2';
+const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
+const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
+const err = (id, m) => { const e = $(id); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
+const SW_VERSION = 2;
+let W = null, AES = null, GEN = null, MINFEE = 100000, restoring = false, syncing = false;
+
+// ---------- encryption at rest (WebCrypto) ----------
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function persist() {
+  const stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const pt = new TextEncoder().encode(JSON.stringify({seed: W.seed(), state: W.export_state()}));
+  const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, AES.key, pt);
+  localStorage.setItem(KEY, JSON.stringify({v: 1, addr: W.address(), salt: stored && stored.salt || AES.salt, iv: b64(iv), ct: b64(ct)}));
+}
+async function unlock(pw) {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  const key = await deriveKey(pw, unb64(s.salt));
+  let pt; try { pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, key, unb64(s.ct)); } catch (_) { throw new Error('Wrong password.'); }
+  const o = JSON.parse(new TextDecoder().decode(pt));
+  W = WebWallet.from_seed(o.seed); if (o.state) try { W.import_state(o.state); } catch (_) { W.reset_state(); }
+  AES = {key, salt: s.salt};
+}
+
+// ---------- sync with the node ----------
+async function sync() {
+  if (syncing) return; syncing = true; err('m-err');
+  try {
+    if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
+    if (!String(GEN.chain_id).includes('testnet-v2')) throw new Error('Connected node is not testnet-v2 (' + GEN.chain_id + ').');
+    if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
+    for (let i = 0; i < 500; i++) {
+      const from = Number(W.synced_height()) + 1;
+      const r = await fetch((await veyEndpoint()) + `/api/scan?from=${from}&limit=1000`, {cache: 'no-store'});
+      if (!r.ok) throw new Error('scan failed: HTTP ' + r.status);
+      const txt = await r.text(), j = JSON.parse(txt);
+      if (j.to >= j.from || j.blocks.length) W.ingest_scan(txt);
+      $('m-prog').style.width = (j.tip ? Math.min(100, 100 * Number(W.synced_height()) / j.tip) : 100) + '%';
+      $('m-sync').textContent = `synced ${W.synced_height()} / ${j.tip}`;
+      if (j.to >= j.tip || j.to < from) break;
+    }
+    render(); await persist();
+  } catch (e) { err('m-err', 'Cannot sync: ' + (e.message || e) + '. Start your Veylon Node, or set a node in Settings.'); }
+  finally { syncing = false; }
+}
+function render() {
+  const b = JSON.parse(W.balance());
+  $('m-bal').textContent = b.spendable;
+  $('m-pend').textContent = (b.pending !== '0 VEY' ? 'Locked in unconfirmed transactions: ' + b.pending + ' (change returns after 3 confirmations) · ' : '') + b.unspent_notes + ' unspent note(s)';
+  const ad = W.address(); $('r-addr').textContent = ad; $('r-short').textContent = ad.slice(0, 20) + '…' + ad.slice(-12); $('r-acc').textContent = W.account_id();
+}
+function feeUi() { $('s-fee').value = $('s-fee').value || (MINFEE / 1e9).toString(); $('s-feetxt').textContent = (MINFEE / 1e9) + ' VEY'; }
+
+// ---------- views ----------
+async function openMain() {
+  show('v-main'); render(); feeUi();
+  $('st-node').textContent = 'checking...';
+  veyEndpoint().then(e => $('st-node').textContent = 'Connected to ' + e).catch(e => $('st-node').textContent = e.message);
+  await sync();
+  coins(); tokens();
+  if (location.hash === '#forge') document.querySelector('.tabs button[data-t=tokens]').click();
+}
+async function coins() {
+  let s = null; try { s = await veyApi('/api/status'); } catch (_) {}
+  const R = '../';
+  $('coins-body').innerHTML = (s && s.faucet) ? `<p>This node offers a test faucet.</p><button class="btn" id="fc-go">Get free test coins</button><p id="fc-msg" class="small mut"></p>` :
+    `<p><b>Testnet v2 has no faucet.</b> New VEY are created only by mining (no premine, no sale). The easiest way to get test coins:</p>
+     <ol><li>Install <a href="${R}download.html">Veylon Node &amp; Miner</a> on a computer (Windows or Linux, 4 GB RAM or more).</li>
+     <li>Open <b>Veylon Miner</b>. It mines to the wallet inside your node folder.</li>
+     <li>Or ask someone with test coins to send to your address (Receive tab).</li></ol>
+     <p class="adv small mut">Mining payouts are shielded notes to the node wallet (<code>wallet.key</code> in the node folder). You can import that key here with "Restore" to see mined coins in this wallet.</p>`;
+  const fb = $('fc-go'); if (fb) fb.onclick = async () => { try { const r = await veyPost('/api/faucet', {address: W.address()}); $('fc-msg').textContent = 'Sent: tx ' + r.tx_hash; } catch (e) { $('fc-msg').textContent = e.message; } };
+}
+async function send() {
+  err('s-err'); err('s-ok');
+  const to = $('s-to').value.trim().replace(/\s+/g, ''), amt = $('s-amt').value.trim(), fee = ($('s-fee').value || '').trim() || String(MINFEE / 1e9);
+  if (!to.startsWith('veyt1')) return err('s-err', 'The address must start with veyt1 (testnet v2).');
+  if (!(Number(amt) > 0)) return err('s-err', 'Enter an amount greater than 0.');
+  $('s-go').disabled = true; $('s-go').textContent = 'Signing (post-quantum, a few seconds)...';
+  try {
+    await sync();
+    await new Promise(r => setTimeout(r, 30));
+    const tx = W.build_send(to, amt, fee, ($('s-memo').value || ''));
+    $('s-go').textContent = 'Broadcasting...';
+    const r = await veyPost('/api/submit', tx);
+    await persist(); render();
+    err('s-ok', 'Sent. Transaction ' + r.tx_hash.slice(0, 16) + '... is waiting for a block.');
+    $('s-to').value = ''; $('s-amt').value = '';
+    waitTx(r.tx_hash);
+  } catch (e) { err('s-err', 'Not sent: ' + (e.message || e)); W.clear_pending(); }
+  finally { $('s-go').disabled = false; $('s-go').textContent = 'Send'; }
+}
+async function waitTx(h) {
+  for (let i = 0; i < 240; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    try { const t = await veyApi('/api/tx/' + h); if (t.status === 'committed') { err('s-ok', `Confirmed in block ${t.height}. Transaction ${h.slice(0, 16)}...`); sync(); return; } } catch (_) {}
+  }
+}
+// ---------- Forge (tokens) ----------
+async function tokens() {
+  try {
+    const mine = await veyApi('/api/tokens/' + W.account_id());
+    $('tk-list').innerHTML = mine.length ? '<table><tr><th>Token</th><th>Balance (base units)</th></tr>' + mine.map(([id, sym, v]) => `<tr><td><b>${veyEsc(sym || '?')}</b> <span class="adv small k" style="word-break:break-all">${veyEsc(id)}</span></td><td>${veyEsc(v)}</td></tr>`).join('') + '</table>' : 'No tokens yet. Create one below.';
+  } catch (e) { $('tk-list').textContent = 'Cannot load tokens: ' + e.message; }
+}
+async function submitBuilt(build, okId, errId, label) {
+  err(errId); err(okId);
+  try {
+    await sync();
+    await new Promise(r => setTimeout(r, 30));
+    const tx = build();
+    const r = await veyPost('/api/submit', tx);
+    await persist(); render();
+    err(okId, label + ' submitted: transaction ' + r.tx_hash.slice(0, 16) + '... It appears after the next block.');
+    (async () => { for (let i = 0; i < 120; i++) { await new Promise(z => setTimeout(z, 5000)); try { const t = await veyApi('/api/tx/' + r.tx_hash); if (t.status === 'committed') { err(okId, `${label} confirmed in block ${t.height}.`); tokens(); sync(); return; } } catch (_) {} } })();
+  } catch (e) { W.clear_pending(); err(errId, label + ' failed: ' + (e.message || e)); }
+}
+function forgeCreate() {
+  const sym = $('f-sym').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), name = $('f-name').value.trim();
+  const dec = parseInt($('f-dec').value, 10), sup = $('f-sup').value.trim();
+  if (sym.length < 2 || sym.length > 12) return err('f-err', 'Symbol: 2-12 letters or digits.');
+  if (!name) return err('f-err', 'Enter a name.');
+  if (!(dec >= 0 && dec <= 18)) return err('f-err', 'Decimals: 0-18.');
+  if (!/^[0-9]+$/.test(sup) || BigInt(sup) <= 0n) return err('f-err', 'Supply: a whole number greater than 0.');
+  const base = BigInt(sup) * 10n ** BigInt(dec);
+  if (base > 18446744073709551615n) return err('f-err', 'Supply x 10^decimals is too large (max 18446744073709551615 base units).');
+  const b = JSON.parse(W.balance()); if (b.spendable_base < 1e9) return err('f-err', `Creating a token costs 1 VEY; your spendable balance is ${b.spendable}.`);
+  $('f-go').disabled = true;
+  submitBuilt(() => W.build_token_create(sym, name, dec, base.toString(), '1'), 'f-ok', 'f-err', 'Token ' + sym).finally(() => $('f-go').disabled = false);
+}
+function tokenSend() {
+  submitBuilt(() => W.build_token_transfer($('ts-tok').value, $('ts-to').value, $('ts-amt').value, String(MINFEE / 1e9)), 'ts-ok', 'ts-err', 'Token transfer');
+}
+function tabs() {
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + b.dataset.t));
+  });
+}
+function forget() {
+  if (!confirm('Remove this wallet from this device? Without your recovery key the coins are lost forever.')) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+async function main() {
+  try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
+  catch (e) { $('v-loading').innerHTML = '<h3>This browser cannot run the wallet engine</h3><p class="mut">WebAssembly failed to load: ' + veyEsc(e.message || e) + '</p>'; return; }
+  set_network('testnet-v2');
+  tabs();
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const os = veyOS();
+  $('install-hint').textContent = os === 'ios' ? 'Install as an app: tap Share, then "Add to Home Screen".' : os === 'android' ? 'Install as an app: open the browser menu and tap "Install app" / "Add to Home screen".' : 'Tip: in Chrome or Edge you can install this wallet as an app (install icon in the address bar).';
+  $('b-create').onclick = () => { restoring = false; $('c-restore-box').classList.add('hidden'); show('v-create'); };
+  $('b-restore').onclick = () => { restoring = true; $('c-restore-box').classList.remove('hidden'); show('v-create'); };
+  $('c-back').onclick = () => show('v-welcome');
+  $('c-go').onclick = async () => {
+    err('c-err'); const pw = $('c-pw').value;
+    if (pw.length < 8) return err('c-err', 'Password must have at least 8 characters.');
+    if (pw !== $('c-pw2').value) return err('c-err', 'Passwords do not match.');
+    try {
+      if (restoring) { const s = $('c-seed').value.trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(s)) throw new Error('The recovery key must be 64 characters (0-9, a-f).'); W = WebWallet.from_seed(s); }
+      else W = new WebWallet();
+      const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)};
+      await persist(); $('c-pw').value = $('c-pw2').value = $('c-seed').value = '';
+      if (restoring) return openMain();
+      $('bk-seed').textContent = W.seed(); show('v-backup');
+    } catch (e) { err('c-err', e.message || String(e)); }
+  };
+  $('bk-ok').onchange = () => $('bk-go').disabled = !$('bk-ok').checked;
+  $('bk-go').onclick = () => { $('bk-seed').textContent = ''; openMain(); };
+  $('u-go').onclick = async () => { err('u-err'); $('u-go').disabled = true; try { await unlock($('u-pw').value); $('u-pw').value = ''; openMain(); } catch (e) { err('u-err', e.message); } $('u-go').disabled = false; };
+  $('u-pw').onkeydown = e => { if (e.key === 'Enter') $('u-go').click(); };
+  $('u-forget').onclick = forget; $('st-del').onclick = forget;
+  $('m-refresh').onclick = sync; $('m-lock').onclick = () => location.reload();
+  $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
+  $('s-go').onclick = send; $('f-go').onclick = forgeCreate; $('ts-go').onclick = tokenSend;
+  $('st-node-b').onclick = () => veyRpcDialog();
+  $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery key'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); const o = $('st-out'); o.textContent = 'Recovery key (keep secret): ' + W.seed(); o.classList.remove('hidden'); if (VEY.mode !== 'adv') veySetMode('adv'); } catch (_) { alert('Wrong password.'); } };
+  $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };
+  $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };
+  $('st-resync').onclick = async () => { W.reset_state(); await sync(); };
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s) { $('u-addr').textContent = 'Address ' + s.addr.slice(0, 22) + '…' + s.addr.slice(-8); show('v-unlock'); } else show('v-welcome');
+  window.__veyWalletReady = true;
+}
+main();

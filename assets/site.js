@@ -1,0 +1,144 @@
+// Veylon v2 site core: header + honest status bar, Simple/Advanced mode, node (RPC) connection with failover,
+// OS detection, footer. No external libraries, no trackers.
+'use strict';
+const VEY = {cfg: null, endpoint: null, root: (() => { const s = document.currentScript || document.querySelector('script[src*="site.js"]'); return (s && s.dataset.root) || './'; })()};
+VEY.mode = localStorage.getItem('vey.mode') === 'adv' ? 'adv' : 'simple';
+async function veyCfg() {
+  if (!VEY.cfg) VEY.cfg = await fetch(VEY.root + 'network.json', {cache: 'no-store'}).then(r => r.json());
+  return VEY.cfg;
+}
+function veySetMode(m) {
+  VEY.mode = m; localStorage.setItem('vey.mode', m);
+  document.body.classList.toggle('mode-adv', m === 'adv');
+  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
+}
+const VEY_PAGES = [['index.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs']];
+function veyHeader(active) {
+  const R = VEY.root;
+  const sb = document.createElement('div'); sb.className = 'statusbar';
+  sb.innerHTML = `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+    <span class="st-main"><span class="dot bad"></span>Mainnet: stopped</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
+  const h = document.createElement('header'); h.className = 'top';
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}index.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
+    <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav class="main">${VEY_PAGES.map(([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`).join('')}
+    <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
+  document.body.prepend(h); document.body.prepend(sb);
+  const nav = h.querySelector('nav'), bg = h.querySelector('.burger');
+  bg.onclick = () => { nav.classList.toggle('open'); bg.setAttribute('aria-expanded', nav.classList.contains('open')); };
+  h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m));
+  veySetMode(VEY.mode);
+  veyLive();
+}
+async function veyLive() {
+  const el = document.getElementById('vey-live');
+  try { const s = await veyApi('/api/status'); el.innerHTML = `<span class="dot ok"></span>node connected &middot; height ${s.height}<span class="advi"> &middot; ${veyShort(VEY.endpoint)}</span>`; }
+  catch (e) { el.innerHTML = `<span class="dot bad"></span>no node reachable &middot; <a href="#" id="vey-rpc-set">connect</a>`; document.getElementById('vey-rpc-set').onclick = ev => { ev.preventDefault(); veyRpcDialog(); }; }
+}
+function veyShort(u) { return (u || '').replace(/^https?:\/\//, ''); }
+// Candidate node endpoints, in order: user setting, this site's own origin (when the node serves the site), local node, public list.
+async function veyEndpoints() {
+  const c = await veyCfg(), out = [];
+  const custom = localStorage.getItem('vey.rpc'); if (custom) out.push(custom.replace(/\/$/, ''));
+  if (location.protocol.startsWith('http')) out.push(location.origin);
+  out.push(...(c.testnet.local_endpoints || []));
+  if (c.testnet.endpoints_live) out.push(...(c.testnet.endpoints || []));  // planned public seeds are skipped until they are online
+  return [...new Set(out)];
+}
+async function veyProbe(e) {
+  const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); if (!j.chain_id || !String(j.chain_id).includes('testnet-v2')) throw new Error('not a Veylon testnet-v2 node');
+  return e;
+}
+async function veyEndpoint() {
+  if (VEY.endpoint) return VEY.endpoint;
+  if (!VEY._ep) VEY._ep = veyEndpoint2().finally(() => { VEY._ep = null; });
+  return VEY._ep;
+}
+async function veyEndpoint2() {
+  const eps = await veyEndpoints(); const errs = [];
+  // sequential: the first answering endpoint wins (avoids needless failed requests)
+  for (const e of eps) { try { VEY.endpoint = await veyProbe(e); break; } catch (x) { errs.push(veyShort(e) + ': ' + x.message); } }
+  if (!VEY.endpoint) throw new Error('No Veylon node reachable (' + errs.join('; ') + ')');
+  return VEY.endpoint;
+}
+async function veyApi(path) {
+  const e = await veyEndpoint();
+  const r = await fetch(e + path, {signal: AbortSignal.timeout(15000), cache: 'no-store'});
+  if (!r.ok) { let m = 'HTTP ' + r.status; try { m = (await r.json()).error || m; } catch (_) {} throw new Error(m); }
+  return r.json();
+}
+async function veyPost(path, body) {
+  const e = await veyEndpoint();
+  const r = await fetch(e + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: typeof body === 'string' ? body : JSON.stringify(body), signal: AbortSignal.timeout(30000)});
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function veyRpcDialog() {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">Default: your own node on this computer (<code>http://127.0.0.1:8545</code>, started with the Veylon Node app). You can also enter the address of any public testnet-v2 node.</p>
+    <label>Node address</label><input id="vey-rpc-in" placeholder="http://127.0.0.1:8545" value="${localStorage.getItem('vey.rpc') || ''}">
+    <p id="vey-rpc-msg" class="small mut"></p><div class="row"><button class="btn" id="vey-rpc-ok">Test &amp; save</button><button class="btn sec" id="vey-rpc-clear">Use defaults</button><button class="btn sec" id="vey-rpc-no">Close</button></div>`;
+  document.body.append(d); d.showModal();
+  d.querySelector('#vey-rpc-no').onclick = () => d.close();
+  d.querySelector('#vey-rpc-clear').onclick = () => { localStorage.removeItem('vey.rpc'); location.reload(); };
+  d.querySelector('#vey-rpc-ok').onclick = async () => {
+    const v = d.querySelector('#vey-rpc-in').value.trim().replace(/\/$/, ''); const m = d.querySelector('#vey-rpc-msg');
+    const u = /^https?:\/\//.test(v) ? v : 'http://' + v;
+    m.textContent = 'Testing ' + u + ' ...';
+    try { await veyProbe(u); localStorage.setItem('vey.rpc', u); m.textContent = 'Connected. Reloading...'; location.reload(); }
+    catch (e) { m.textContent = 'Could not connect: ' + e.message; }
+  };
+}
+function veyFmt(base) { return (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 6}) + ' VEY'; }
+function veyOS() {
+  const u = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  if (/Android/i.test(u)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(u) || (/Mac/.test(p) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Win/i.test(p) || /Windows/i.test(u)) return 'windows';
+  if (/Mac/i.test(p) || /Mac OS X/i.test(u)) return 'macos';
+  if (/CrOS/i.test(u)) return 'chromeos';
+  if (/Linux|X11/i.test(p + u)) return 'linux';
+  return 'other';
+}
+const VEY_OS_NAME = {windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', ios: 'iPhone / iPad', chromeos: 'ChromeOS', other: 'your device'};
+function veyEsc(s) { return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function veyToast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200); }
+async function veyCopy(t) { try { await navigator.clipboard.writeText(t); veyToast('Copied'); } catch (_) { veyToast('Copy failed: select and copy manually'); } }
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) { const s = document.getElementById(b.dataset.copy); veyCopy(s ? (s.value || s.textContent) : b.dataset.copy); } });
+function veyFooter() {
+  const f = document.createElement('footer'); const R = VEY.root;
+  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; public beta testnet</div>
+    <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
+    <p class="small" style="margin-top:12px">Prototype software, not audited. Testnet coins have no monetary value and the chain may be reset. Mainnet is stopped (owner decision of 2026-12-09, no launch date).
+    No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;
+  document.body.append(f);
+  f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
+}
+const VEY_RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function veyAnimate() {
+  const els = document.querySelectorAll('.card,section h2');
+  if (VEY_RM || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold: .08});
+  els.forEach(e => { e.classList.add('reveal'); io.observe(e); });
+}
+function veyHeroNet() {
+  const h = document.querySelector('.hero'); if (!h || VEY_RM) return;
+  const c = document.createElement('canvas'); c.id = 'veylon-net'; h.prepend(c); const x = c.getContext('2d');
+  let W, H, P; const N = innerWidth < 640 ? 24 : 54;
+  const size = () => { W = c.width = h.offsetWidth; H = c.height = h.offsetHeight; P = Array.from({length: N}, () => ({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25})); };
+  size(); addEventListener('resize', size);
+  (function f() {
+    if (!document.hidden) {
+      x.clearRect(0, 0, W, H);
+      for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = P[i], b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 130) { x.strokeStyle = `rgba(139,92,246,${(1 - d / 130) * .3})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); } }
+      x.fillStyle = 'rgba(34,211,238,.75)'; for (const p of P) { x.beginPath(); x.arc(p.x, p.y, 1.5, 0, 7); x.fill(); }
+    }
+    requestAnimationFrame(f);
+  })();
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => { veyAnimate(); veyHeroNet(); }, 30));

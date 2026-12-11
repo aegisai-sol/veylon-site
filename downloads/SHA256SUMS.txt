@@ -1,0 +1,2 @@
+9561ba056f9f8d18dbfbb3cc274fcbcc9fafad82e57f2d5d5a6bfeabd88107bf  veylon-2.0.0-beta.1-linux-x86_64.tar.gz
+d059bd562c67be96e991992f90c9ddf483185621cd135e9fae9a687b765e07ce  veylon-2.0.0-beta.1-windows-x86_64.zip

@@ -1,0 +1,11 @@
+{
+ "network": "veylon-testnet-v2",
+ "endpoints": [
+  "https://qv-v2-seed-production.up.railway.app",
+  "https://qv-v2-seed-render.onrender.com"
+ ],
+ "peers": [
+  "wss://qv-v2-seed-production.up.railway.app/p2p/ws",
+  "wss://qv-v2-seed-render.onrender.com/p2p/ws"
+ ]
+}

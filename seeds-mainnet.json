@@ -1,0 +1,12 @@
+{
+ "network": "veylon-mainnet",
+ "status": "launch date TBA",
+ "endpoints": [
+  "https://qv-main-seed-production.up.railway.app",
+  "https://qv-main-seed-render.onrender.com"
+ ],
+ "peers": [
+  "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+  "wss://qv-main-seed-render.onrender.com/p2p/ws"
+ ]
+}

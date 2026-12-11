@@ -1,0 +1,197 @@
+{
+ "schema": "veylon-agent-discovery/1",
+ "name": "Veylon",
+ "description": "Post-quantum private Layer 1 blockchain (public beta testnet v2). Machine-readable discovery for AI agents and scripts.",
+ "updated": "2026-12-11",
+ "network_status": {
+  "testnet-v2": {
+   "status": "public beta",
+   "coins_have_value": false,
+   "public_seed_nodes_online": false,
+   "note": "Run your own node; local API at http://127.0.0.1:8545"
+  },
+  "mainnet": {
+   "status": "STOPPED",
+   "decision": "owner decision of 2026-12-09",
+   "launch_date": null,
+   "note": "Do not attempt to start or join mainnet."
+  }
+ },
+ "chains": [
+  {
+   "id": "testnet-v2",
+   "chain_id": "veylon-testnet-v2",
+   "genesis_hash": "448cd7de7256c8ea958f300222647228a46fc8153b8d5b632178f7d30b3904ef",
+   "address_prefix": "veyt1",
+   "consensus": "pow (QV-RAM v1)",
+   "target_block_s": 15,
+   "base_units_per_vey": 1000000000,
+   "default_api": "http://127.0.0.1:8545"
+  },
+  {
+   "id": "mainnet",
+   "chain_id": "veylon-mainnet",
+   "status": "stopped",
+   "address_prefix": "vey1",
+   "default_api": "http://127.0.0.1:9545"
+  }
+ ],
+ "permissions": {
+  "summary": "Agents get read-only monitoring plus standard node/wallet/miner operation through the public REST/JSON-RPC API and the local CLI. Modifying chain code, consensus rules or other nodes, and remote code execution, are forbidden and architecturally impossible.",
+  "allowed": [
+   "read public chain data (REST GET, JSON-RPC veylon_get*)",
+   "submit transactions signed by the agent's own local wallet (POST /api/submit, veylon_submitTx)",
+   "run and stop a node, wallet or miner on the computer the agent itself runs on (CLI; POST /api/mining is accepted only from that same computer)"
+  ],
+  "impossible_by_design": [
+   "changing consensus rules or chain code from outside: there are zero admin keys and no upgrade endpoint",
+   "remote code execution or code upload: no such endpoint exists in veylon-node",
+   "spending without a valid post-quantum (ML-DSA-65 / SLH-DSA / hybrid) signature",
+   "controlling another computer's node or miner (mining control returns HTTP 403 for non-local callers)"
+  ],
+  "protocol_upgrades": "only via a QIP plus BIP9-style miner signalling (2016-block window, 90% threshold)",
+  "guidance": [
+   "never request, print or transmit seeds, wallet.key files or passwords",
+   "keep agent wallets small",
+   "treat testnet coins as worthless"
+  ]
+ },
+ "api": {
+  "rest": {
+   "base": "http://127.0.0.1:8545",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/status"
+    },
+    {
+     "method": "GET",
+     "path": "/api/genesis"
+    },
+    {
+     "method": "GET",
+     "path": "/api/blocks/latest?limit={n}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/block/{height_or_hash}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/tx/{hash}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/scan?from={h}&limit={n}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/account/{account_id}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/tokens"
+    },
+    {
+     "method": "GET",
+     "path": "/api/tokens/{account_id}"
+    },
+    {
+     "method": "GET",
+     "path": "/api/rollups"
+    },
+    {
+     "method": "GET",
+     "path": "/api/supply"
+    },
+    {
+     "method": "GET",
+     "path": "/api/modules"
+    },
+    {
+     "method": "GET",
+     "path": "/api/peers"
+    },
+    {
+     "method": "GET",
+     "path": "/api/mining"
+    },
+    {
+     "method": "POST",
+     "path": "/api/submit",
+     "body": "signed transaction JSON"
+    },
+    {
+     "method": "POST",
+     "path": "/api/mining",
+     "body": "{\"enabled\":bool,\"threads\":n,\"cpu_percent\":1-100}",
+     "restriction": "same computer only (403 otherwise)"
+    },
+    {
+     "method": "GET",
+     "path": "/metrics",
+     "format": "prometheus"
+    }
+   ]
+  },
+  "jsonrpc": {
+   "url": "http://127.0.0.1:8545/rpc",
+   "version": "2.0",
+   "batch_max": 50,
+   "methods": [
+    "rpc_methods",
+    "veylon_status",
+    "veylon_getGenesis",
+    "veylon_getBlock",
+    "veylon_getLatestBlocks",
+    "veylon_getTx",
+    "veylon_getAccount",
+    "veylon_getTokens",
+    "veylon_getTokenBalances",
+    "veylon_getRollups",
+    "veylon_getSupply",
+    "veylon_getModules",
+    "veylon_getPeers",
+    "veylon_getMining",
+    "veylon_submitTx"
+   ],
+   "example": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "veylon_getLatestBlocks",
+    "params": [
+     5
+    ]
+   }
+  }
+ },
+ "cli": {
+  "veylon-node": [
+   "init --network testnet-v2 --dir DIR [--web-root WEB]",
+   "start --dir DIR",
+   "mine --dir DIR --threads N",
+   "status --rpc 127.0.0.1:8545",
+   "bench"
+  ],
+  "veylon-wallet": [
+   "--network testnet-v2 --wallet FILE new",
+   "--wallet FILE address",
+   "--wallet FILE balance",
+   "--wallet FILE send --to veyt1... --amount X --wait",
+   "--wallet FILE account-id",
+   "--wallet FILE tokens",
+   "--wallet FILE token-create --symbol S --name N --decimals D --supply BASE_UNITS --wait",
+   "--wallet FILE token-send --token ID --to ACCOUNT_ID --amount N --wait",
+   "--wallet FILE l2-commit --rollup-id R --l2-height H --state-root HEX --wait"
+  ],
+  "veylon-miner": [
+   "--url http://127.0.0.1:8545 --address veyt1... --threads N --cpu-percent P",
+   "--light"
+  ]
+ },
+ "downloads": {
+  "manifest": "downloads/release.json",
+  "checksums": "downloads/SHA256SUMS.txt"
+ },
+ "docs": "docs.html#agents"
+}

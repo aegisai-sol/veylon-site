@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Veylon Wallet (testnet v2)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
+<meta name="theme-color" content="#120A2E"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.wl{max-width:560px;margin:0 auto;padding:28px 0}
+.bal{font-size:clamp(2rem,9vw,2.8rem);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tabs{display:flex;gap:2px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;padding:10px 12px;white-space:nowrap;font-size:.92rem;color:var(--t2);border-bottom:2px solid transparent;font-weight:600}
+.tabs button.on{color:var(--t);border-color:var(--c)}
+.pane{display:none;padding-top:18px}.pane.on{display:block}
+.prog{height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.seedbox{font-family:var(--mono);font-size:.95rem;word-break:break-all;background:#07040f;border:1px dashed var(--warn);border-radius:12px;padding:14px;color:#fde68a;letter-spacing:.04em}
+.hidden{display:none!important}
+</style></head><body>
+<main class="wrap"><div class="wl">
+ <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Nothing is sent to a server.</p><div class="prog"><i style="width:40%"></i></div></div>
+
+ <div id="v-welcome" class="hidden">
+  <img src="../assets/logo-192.png" alt="" width="72" height="72" style="border-radius:18px;box-shadow:0 0 40px rgba(124,58,237,.4)">
+  <h1 style="font-size:2rem;margin-top:16px">Your Veylon wallet</h1>
+  <p class="mut">Post-quantum keys, created and kept only on this device. Testnet v2: coins have no value.</p>
+  <div class="grid" style="grid-template-columns:1fr">
+   <button class="btn big block" id="b-create">Create a new wallet</button>
+   <button class="btn sec big block" id="b-restore">I already have a wallet (restore)</button>
+  </div>
+  <p class="small mut" style="margin-top:16px" id="install-hint"></p>
+ </div>
+
+ <div id="v-create" class="hidden card">
+  <h3>Step 1 of 2: choose a password</h3><p class="mut small">The password protects the wallet on this device (AES-256-GCM, key derived with PBKDF2-SHA256, 310,000 rounds). If you forget it, you can restore from your recovery key.</p>
+  <label>Password (at least 8 characters)</label><input type="password" id="c-pw" autocomplete="new-password">
+  <label>Repeat password</label><input type="password" id="c-pw2" autocomplete="new-password">
+  <div id="c-restore-box" class="hidden"><label>Recovery key (64 characters)</label><textarea id="c-seed" rows="3" autocomplete="off" spellcheck="false"></textarea></div>
+  <p class="notice err hidden" id="c-err"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="c-go">Continue</button><button class="btn sec" id="c-back">Back</button></div>
+ </div>
+
+ <div id="v-backup" class="hidden card">
+  <h3>Step 2 of 2: write down your recovery key</h3>
+  <p class="mut small">This key is the only way to recover the wallet if this device is lost. Anyone who has it can spend your coins. Never share it, never type it into a website you do not trust.</p>
+  <div class="seedbox" id="bk-seed"></div>
+  <div class="row" style="margin:12px 0"><button class="btn sec" data-copy="bk-seed">Copy</button></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="bk-ok" style="width:auto"> I have saved my recovery key in a safe place.</label>
+  <button class="btn block" id="bk-go" disabled style="margin-top:12px">Open my wallet</button>
+ </div>
+
+ <div id="v-unlock" class="hidden card">
+  <h3>Unlock wallet</h3><p class="mut small" id="u-addr"></p>
+  <label>Password</label><input type="password" id="u-pw" autocomplete="current-password">
+  <p class="notice err hidden" id="u-err"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="u-go">Unlock</button><button class="btn sec" id="u-forget">Remove wallet from this device</button></div>
+ </div>
+
+ <div id="v-main" class="hidden">
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><span class="pill warn">Testnet v2 &middot; no value</span><span class="small mut" id="m-sync">not synced</span></div>
+   <div class="bal" id="m-bal">&mdash;</div>
+   <div class="small mut" id="m-pend"></div>
+   <div class="prog"><i id="m-prog"></i></div>
+   <div class="row"><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button></div>
+   <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
+  </div>
+  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
+  <div class="pane on" id="t-receive">
+   <p class="mut small">Share this address to receive VEY. Veylon addresses are long because they contain post-quantum public keys.</p>
+   <div class="card" style="padding:14px"><div class="k" id="r-short" style="font-size:.95rem;color:var(--t)"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" data-copy="r-addr">Copy address</button><button class="btn sec" id="r-full-b">Show full address</button></div>
+   <div class="long hidden" id="r-addr" style="max-height:none;margin-top:12px"></div></div>
+   <div class="adv" style="margin-top:16px"><label>Account id</label><code id="r-acc"></code></div>
+  </div>
+  <div class="pane" id="t-send">
+   <label>Recipient address (veyt1&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off"></textarea>
+   <label>Amount (VEY)</label><input id="s-amt" inputmode="decimal" placeholder="0.001">
+   <div class="adv"><label>Fee (VEY)</label><input id="s-fee" inputmode="decimal"><label>Private memo (optional)</label><input id="s-memo" maxlength="120"></div>
+   <p class="small mut simple-only">Network fee: <span id="s-feetxt"></span></p>
+   <p class="notice err hidden" id="s-err"></p><p class="notice ok hidden" id="s-ok"></p>
+   <button class="btn block" id="s-go" style="margin-top:12px">Send</button>
+  </div>
+  <div class="pane" id="t-tokens">
+   <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>
+   <div class="card" style="margin-top:16px" id="forge"><h3>Forge: create a token (VRC-1)</h3>
+    <p class="small mut">Creates a real native token on testnet v2. Cost: 1 VEY network fee (half burned, half to the miner), paid from your balance. The whole supply goes to this wallet.</p>
+    <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
+    <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
+    <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
+    <button class="btn block" id="f-go" style="margin-top:12px">Create token</button></div>
+   <div class="card adv" style="margin-top:16px"><h3>Send a token</h3>
+    <label>Token id (hex)</label><input id="ts-tok" spellcheck="false"><label>Recipient account id (hex, 64 chars)</label><input id="ts-to" spellcheck="false">
+    <label>Amount (base units)</label><input id="ts-amt" inputmode="numeric">
+    <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
+  </div>
+  <div class="pane" id="t-coins"><div id="coins-body"></div></div>
+  <div class="pane" id="t-settings">
+   <p><b>Node connection</b><br><span class="small mut" id="st-node"></span></p>
+   <button class="btn sec" id="st-node-b">Change node</button>
+   <p style="margin-top:18px"><b>Recovery key</b><br><span class="small mut">Shown only after you re-enter your password.</span></p>
+   <button class="btn sec" id="st-seed-b">Show recovery key</button>
+   <div class="adv" style="margin-top:18px"><p><b>Developer</b></p>
+    <button class="btn sec" id="st-vk">Export viewing key (view-only, cannot spend)</button>
+    <button class="btn sec" id="st-notes">Show notes</button><button class="btn sec" id="st-resync">Re-scan from genesis</button>
+    <pre id="st-out" class="hidden" style="margin-top:12px;max-height:260px"></pre></div>
+   <p style="margin-top:18px"><button class="btn sec" id="st-del" style="border-color:rgba(248,113,113,.5);color:var(--bad)">Remove wallet from this device</button></p>
+  </div>
+ </div>
+</div></main>
+<script src="../assets/site.js" data-root="../"></script>
+<script>veyHeader('wallet/'); veyFooter();</script>
+<script type="module" src="app.js"></script>
+</body></html>

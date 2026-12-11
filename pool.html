@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mining: Veylon</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Mining: Veylon"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"></head><body>
+<main class="wrap">
+
+<div class="hero"><h1>Mining</h1><p class="lead">Veylon coins are created only by mining. No premine, no sale. Ordinary computers can take part.</p></div>
+<section><div class="grid">
+ <div class="card"><div class="ico">1</div><h3>Download</h3><p class="mut">Get Veylon for Windows or Linux from the <a href="download.html">download page</a>.</p></div>
+ <div class="card"><div class="ico">2</div><h3>Open Veylon Miner</h3><p class="mut">It starts your node and mining, and opens a dashboard with a CPU slider and a stop button.</p></div>
+ <div class="card"><div class="ico">3</div><h3>See your coins</h3><p class="mut">Rewards go to the wallet in your node folder. Open Veylon Wallet to see them.</p></div>
+</div></section>
+<section><h2>Live mining on this node <span class="pill" id="mp">loading</span></h2><div class="kpi" id="mk"></div><p class="small mut" id="mmsg"></p></section>
+<section><h2>Pool mining</h2><div class="card"><p>Solo mining is live. A decentralised pool (share chain) exists in the code but is <b>not running on the public testnet yet</b>. When it launches, this page will show it.</p><span class="pill prev">Not live</span></div></section>
+<section class="adv"><h2>Parameters</h2><div class="card tscroll"><table><tr><th>Algorithm</th><td>QV-RAM v1: 2 GiB dataset, 256 MiB light-verify cache, memory-latency bound, state-bound reads</td></tr>
+<tr><th>Difficulty</th><td>LWMA, 45-block window, 15 s target (testnet v2)</td></tr><tr><th>Emission</th><td>1,000,000,000 VEY cap, 6-month linear slow start, 4-year half-life of the unmined reserve, dev fee 0</td></tr>
+<tr><th>Control API</th><td><code>POST /api/mining</code> <code>{"enabled":true,"threads":2,"cpu_percent":80}</code>, accepted only from the same computer (403 otherwise)</td></tr></table></div></section>
+
+</main>
+<script src="./assets/site.js" data-root="./"></script>
+<script>veyHeader('pool.html'); veyFooter();</script>
+<script>
+(async function t() {
+  try { const m = await veyApi('/api/mining'); document.getElementById('mp').className = 'pill live'; document.getElementById('mp').textContent = 'live';
+    document.getElementById('mk').innerHTML = [['Node hashrate', Math.round(m.hashrate.total) + ' H/s'], ['Network hashrate', Math.round(m.network_hashrate) + ' H/s'], ['Blocks found by node', m.blocks_found], ['Threads', m.threads], ['Mining', m.enabled ? 'on' : 'off']].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+    document.getElementById('mmsg').textContent = 'Source: ' + VEY.endpoint;
+  } catch (e) { document.getElementById('mp').className = 'pill bad'; document.getElementById('mp').textContent = 'offline'; document.getElementById('mmsg').textContent = 'No node reachable: ' + e.message; }
+  setTimeout(t, 15000);
+})();
+</script>
+</body></html>
