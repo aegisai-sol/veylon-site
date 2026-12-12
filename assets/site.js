@@ -15,7 +15,7 @@ function veySetMode(m) {
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
-const VEY_PAGES = [['index.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs']];
+const VEY_PAGES = [['home.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -23,7 +23,7 @@ function veyHeader(active) {
     <span class="st-main"><span class="dot warn"></span>Genesis: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
     <span class="st-main"><span class="dot warn"></span>Mainnet: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
-  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}index.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_PAGES.map(([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`).join('')}
     <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
