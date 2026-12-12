@@ -54,10 +54,15 @@ function veyShort(u) { return (u || '').replace(/^https?:\/\//, ''); }
 async function veyEndpoints() {
   const c = await veyCfg(), out = [];
   const custom = localStorage.getItem(veyRpcKey()); if (custom) out.push(custom.replace(/\/$/, ''));
-  if (location.protocol.startsWith('http')) out.push(location.origin);
+  // only a page served by a node answers on its own origin; static hosting does not
+  if (location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io')) out.push(location.origin);
   if (VEY.net === 'mainnet') {
-    // a node on this computer first, then the public mainnet seeds (Railway, Render)
-    out.push('http://127.0.0.1:' + c.mainnet.rpc_port, ...(c.mainnet.endpoints || []));
+    // Public website: public nodes first, so it opens without any node of your own and without a
+    // browser "local network" prompt. A page served from this computer uses the local node first.
+    // Anyone who wants their own node picks it under "Node connection".
+    const local = 'http://127.0.0.1:' + c.mainnet.rpc_port, pub = c.mainnet.endpoints || [];
+    if (['localhost', '127.0.0.1', ''].includes(location.hostname)) out.push(local, ...pub);
+    else out.push(...pub, local);
     return [...new Set(out)];
   }
   out.push(...(c.testnet.local_endpoints || []));
@@ -104,7 +109,7 @@ async function veyPost(path, body) {
 }
 function veyRpcDialog() {
   const d = document.createElement('dialog');
-  d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">Default: your own node on this computer (<code>http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}</code>, started with the Veylon Node app). You can also enter the address of any public ${VEY.net === 'mainnet' ? 'mainnet' : 'testnet-v2'} node.</p>
+  d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">You do not need your own node: the public node is used automatically. To use your own, enter its address (on this computer: <code>http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}</code>).</p>
     <label>Node address</label><input id="vey-rpc-in" placeholder="http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}" value="${localStorage.getItem(veyRpcKey()) || ''}">
     <p id="vey-rpc-msg" class="small mut"></p><div class="row"><button class="btn" id="vey-rpc-ok">Test &amp; save</button><button class="btn sec" id="vey-rpc-clear">Use defaults</button><button class="btn sec" id="vey-rpc-no">Close</button></div>`;
   document.body.append(d); d.showModal();
@@ -141,6 +146,11 @@ function veyFooter() {
     <p class="small" style="margin-top:12px">Prototype software, not audited. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
     No premine, no token sale, zero admin keys. Shielded transactions use a proof system that is not zero-knowledge yet.</p></div>`;
   document.body.append(f);
+  fetch(R + 'ai-review.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    const p = document.createElement('p'); p.className = 'small';
+    p.innerHTML = `<a href="${R}review.html" class="pill live">&#10003; ${veyEsc(d.cadence)} multi-agent AI review &middot; last ${veyEsc(d.last_review)}</a> <span class="mut">automated, not an independent audit</span>`;
+    f.querySelector('.wrap').append(p);
+  }).catch(() => {});
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
 }
 const VEY_RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -101,7 +101,7 @@ async function sync() {
       if (j.to >= j.tip || j.to < from) break;
     }
     render(); await persist();
-  } catch (e) { err('m-err', 'Cannot sync: ' + (e.message || e) + '. Start your Veylon Node, or set a node in Settings.'); }
+  } catch (e) { err('m-err', 'Cannot sync: ' + (e.message || e) + '. The public node may be busy: try again in a minute, or choose another node in Settings.'); }
   finally { syncing = false; }
 }
 function render() {

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Veylon Wallet (Mainnet v2.0.0)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
 <meta name="theme-color" content="#120A2E"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -23,7 +23,7 @@
 .dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
 </style></head><body>
 <main class="wrap"><div class="wl">
- <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Nothing is sent to a server.</p><div class="prog"><i style="width:40%"></i></div></div>
+ <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Your keys stay in this browser. The node you connect to sees only public data and signed transactions.</p><div class="prog"><i style="width:40%"></i></div></div>
 
  <div id="v-welcome" class="hidden">
   <img src="../assets/logo-192.png" alt="" width="72" height="72" style="border-radius:18px;box-shadow:0 0 40px rgba(124,58,237,.4)">
@@ -146,7 +146,7 @@
  </div>
 </div></main>
 <script src="../assets/site.js" data-root="../" data-net="mainnet"></script>
-<script>veyHeader('wallet/'); veyFooter();</script>
+<script src="boot.js"></script>
 <script src="bip39-en.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>

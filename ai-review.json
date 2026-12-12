@@ -1,0 +1,46 @@
+{
+  "title": "Multi-agent AI review",
+  "last_review": "2026-12-13",
+  "cadence": "weekly",
+  "reviewers": 2,
+  "external_audit": false,
+  "scope": "Website, web wallet and the holographic storage code. Source review and local tests. Not a penetration test.",
+  "not_checked": [
+    "full peer-to-peer networking stack",
+    "consensus and STARK proof soundness",
+    "build pipeline",
+    "hosting response headers"
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "title": "Web wallet allowed inline scripts",
+      "status": "fixed on the website"
+    },
+    {
+      "severity": "medium",
+      "title": "Storage restore accepted peer answers of unlimited size",
+      "status": "fixed in source, ships with the next release"
+    },
+    {
+      "severity": "medium",
+      "title": "Storage disk limit could drift after a restart",
+      "status": "fixed in source, ships with the next release"
+    },
+    {
+      "severity": "low",
+      "title": "Fragment list would outgrow one network message after about a month",
+      "status": "fixed in source, ships with the next release"
+    },
+    {
+      "severity": "low",
+      "title": "Wallet privacy wording was too broad",
+      "status": "fixed on the website"
+    },
+    {
+      "severity": "low",
+      "title": "Other website pages still allow inline scripts (they hold no keys)",
+      "status": "open"
+    }
+  ]
+}

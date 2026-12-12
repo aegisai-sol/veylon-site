@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI review: Veylon</title><meta name="description" content="Weekly automated AI review of Veylon: date, findings and their status."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="AI review: Veylon"><meta property="og:description" content="Weekly automated AI review of Veylon: date, findings and their status."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css">
+</head><body>
+<main class="wrap"><section><h1>Multi-agent AI review</h1>
+<p class="mut">Several AI agents review the website and code every week. This is an automated review, <b>not an independent security audit</b>. No external auditor has reviewed Veylon yet.</p>
+<div class="card tscroll" id="rev">Loading&hellip;</div></section></main>
+<script src="assets/site.js" data-root="./" data-net="mainnet"></script>
+<script>veyHeader('review.html'); veyFooter();</script>
+<script>
+fetch('ai-review.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  const e = veyEsc;
+  document.getElementById('rev').innerHTML = `<p><b>Last review:</b> ${e(d.last_review)} &middot; <b>Reviewers:</b> ${e(String(d.reviewers))} AI agents &middot; <b>Repeats:</b> ${e(d.cadence)}</p><p class="mut small">${e(d.scope)} Not checked: ${e(d.not_checked.join(', '))}.</p>
+  <table><tr><th>Severity</th><th>Finding</th><th>Status</th></tr>${d.findings.map(f => `<tr><td><span class="pill ${f.severity === 'low' ? '' : 'warn'}">${e(f.severity)}</span></td><td>${e(f.title)}</td><td><span class="pill ${f.status.startsWith('fixed') ? 'live' : 'warn'}">${e(f.status)}</span></td></tr>`).join('')}</table>`;
+}).catch(() => { document.getElementById('rev').textContent = 'The review file could not be loaded.'; });
+</script></body></html>
