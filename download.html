@@ -1,87 +1,67 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta name="theme-color" content="#120A2E">
+<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 node, wallet and miner."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 node, wallet and miner."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
 
 <div class="hero" style="padding-bottom:20px"><h1>Get Veylon</h1>
- <p class="lead simple-only">One download. Node, Wallet and Miner included. No terminal needed.</p>
- <p class="lead adv">Release artifacts, checksums, test status and CLI reference.</p>
- <p class="small mut" id="rel-line">Loading release&hellip;</p></div>
-<section id="rec" style="padding-top:0"></section>
-<section class="simple-only"><h2>What you get</h2><div class="grid" id="apps"></div></section>
-<section><h2>All platforms</h2><div class="grid" id="plats"></div></section>
-<section class="adv"><h2>Files &amp; SHA-256 checksums</h2><div class="card tscroll"><table id="files"><tr><td class="mut">Loading&hellip;</td></tr></table></div>
- <p class="small mut" style="margin-top:10px">Verify: <code>sha256sum -c SHA256SUMS.txt</code> (Linux) or <code>certutil -hashfile veylon-...-windows-x86_64.zip SHA256</code> (Windows). <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/release.json">release.json</a></p></section>
-<section class="adv"><h2>Command line (power users &amp; AI agents)</h2><div class="grid two">
- <div class="card"><h3>veylon-node</h3><pre>veylon-node init --network testnet-v2 --dir ~/.veylon/testnet-v2 --web-root ./web
-veylon-node start --dir ~/.veylon/testnet-v2          # full node + API on 127.0.0.1:8545
-veylon-node mine  --dir ~/.veylon/testnet-v2 --threads 2
-veylon-node status --rpc 127.0.0.1:8545
-veylon-node bench                                      # hashrate of this computer</pre></div>
- <div class="card"><h3>veylon-wallet</h3><pre>veylon-wallet --network testnet-v2 --wallet my.json new
-veylon-wallet --wallet my.json address
-veylon-wallet --wallet my.json balance
-veylon-wallet --wallet my.json send --to veyt1... --amount 0.01 --wait
-veylon-wallet --wallet ~/.veylon/testnet-v2/wallet.key balance   # node mining wallet
-veylon-wallet --wallet my.json token-create --symbol MYT --name "My Token" --decimals 6 --supply 1000000000000 --wait</pre></div>
- <div class="card"><h3>veylon-miner (standalone)</h3><pre>veylon-miner --url http://127.0.0.1:8545 --address veyt1... --threads 4 --cpu-percent 80
-veylon-miner --light      # low-RAM test machines (no 2 GiB dataset, ~20x slower)</pre></div>
- <div class="card"><h3>Build from source (any OS incl. macOS)</h3><pre>git clone &lt;veylon repo&gt; &amp;&amp; cd veylon
-cargo build --release -p veylon-node -p veylon-wallet -p veylon-miner
-./target/release/veylon-node init --network testnet-v2</pre><p class="small mut">Requires Rust 1.80+. Source code is in the project Drive folder Veylon-Source until the public repository opens.</p></div>
+ <p class="lead">One click. Nothing to configure, and no checksum text file to download: the installers verify the download automatically.</p>
+ <p class="small mut">Veylon <b>v2.0.0</b> &middot; Mainnet genesis: 2026-12-12 12:12 EET (10:12 UTC). Nodes can be installed and synced now; mining and transactions open at genesis time.</p>
+ <p class="small mut">Honest disclosure: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party audit (owner decision 2026-12-12). High risk: bugs may cause loss of funds. Use small amounts.</p></div>
+
+<section style="padding-top:0"><div class="grid">
+
+ <div class="card hl"><span class="pill live">Windows 10 / 11 (64-bit)</span>
+  <h2 style="margin-top:12px">Windows</h2>
+  <p class="mut">Downloads, verifies and installs the node, wallet and miner, adds a <b>Veylon Mainnet</b> desktop shortcut and starts the node.</p>
+  <div class="row"><a class="btn big" href="downloads/veylon-2.0.0-windows-x86_64.zip" download>Download for Windows</a></div>
+  <p class="small mut" style="margin-top:14px">Or one command: open PowerShell and paste</p>
+  <pre id="cmd-win">irm https://aegisai-sol.github.io/veylon-site/install.ps1 | iex</pre>
+  <button class="btn sec" data-copy="cmd-win">Copy command</button>
+  <p class="small mut" style="margin-top:10px">If Windows SmartScreen appears for the ZIP: <i>More info</i> &rarr; <i>Run anyway</i> (builds are not code-signed yet). The Windows build was tested under Wine, not yet on a native Windows PC.</p></div>
+
+ <div class="card hl"><span class="pill live">Linux desktop &amp; server (64-bit x86_64)</span>
+  <h2 style="margin-top:12px">Linux</h2>
+  <p class="mut">Open a terminal and paste one command. It downloads, verifies and installs Veylon, prepares the mainnet node and starts it.</p>
+  <p class="small mut">Desktop or server:</p>
+  <pre id="cmd-linux">curl -fsSL https://aegisai-sol.github.io/veylon-site/install.sh | sh</pre>
+  <button class="btn sec" data-copy="cmd-linux">Copy command</button>
+  <p class="small mut" style="margin-top:14px">Server (prints a systemd unit; installs it when run with sudo):</p>
+  <pre id="cmd-server">curl -fsSL https://aegisai-sol.github.io/veylon-site/install.sh | sh -s -- --server</pre>
+  <button class="btn sec" data-copy="cmd-server">Copy server command</button>
+  <p class="small mut" style="margin-top:14px">Prefer a manual download? <a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></p></div>
+
+ <div class="card"><span class="pill live">iPhone &amp; Android</span>
+  <h2 style="margin-top:12px">Mobile</h2>
+  <p class="mut">No download needed. The web wallet runs in your browser and can be added to your home screen as an app.</p>
+  <div class="row"><a class="btn big" href="wallet/">Open the web wallet</a></div>
+  <ol style="margin-top:16px"><li>Tap <b>Open the web wallet</b>.</li><li>iPhone (Safari): <b>Share</b> &rarr; <b>Add to Home Screen</b>. Android (Chrome): <b>&#8942;</b> &rarr; <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
+  <p class="small mut">Phones run the wallet only. Full nodes and mining need a Windows or Linux computer.</p></div>
+
 </div></section>
+
+<section><h2>After installing</h2><div class="grid two">
+ <div class="card"><h3>Linux</h3><pre>~/.veylon/veylon-mainnet.sh start    # start the node
+~/.veylon/veylon-mainnet.sh mine     # start + mine (after 12:12 EET)
+~/.veylon/veylon-mainnet.sh status
+~/.veylon/veylon-mainnet.sh stop</pre><p class="small mut">Dashboard and wallet: <code>http://127.0.0.1:9545/wallet/</code>. Root installs use <code>/opt/veylon</code>.</p></div>
+ <div class="card"><h3>Windows</h3><p class="mut">Double-click <b>Veylon Mainnet</b> on your desktop. The node runs in a minimized window; close it to stop the node. The wallet opens at <code>http://127.0.0.1:9545/wallet/</code>.</p><p class="small mut">Installed in <code>%LOCALAPPDATA%\Veylon\app</code>. Note: the <code>Start-Veylon-*.bat</code> files inside the ZIP set up the testnet v2 node; use the <b>Veylon Mainnet</b> shortcut for mainnet.</p></div>
+</div>
+<p class="small mut">Mining needs about 3 GB of free memory. Your node wallet key is secret: back it up and never share it.</p></section>
+
+<section><details>
+ <summary><b>Advanced: manual checksums &amp; release metadata</b></summary>
+ <p class="small mut" style="margin-top:10px">Not needed for the one-click installers, which verify SHA-256 automatically. For manual verification:</p>
+ <div class="card tscroll"><table>
+  <tr><th>File</th><th>SHA-256</th></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k">68f33fcc1f678cc05f2e5ffbaf3893e194e95b95168070bc86a17d30524c7172</td></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k">48f9a93bc22567188d91ba5a5de58cec64276cd4fcd6737d3deabfc02ceee31d</td></tr>
+ </table></div>
+ <p class="small mut"><code>sha256sum -c SHA256SUMS.txt</code> (Linux) or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> (Windows). <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/release.json">release.json</a> &middot; <a href="install.sh">install.sh</a> &middot; <a href="install.ps1">install.ps1</a></p>
+</details></section>
 
 </main>
 <script src="./assets/site.js" data-root="./"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
-<script>
-const PLAT = {
-  windows: {name: 'Windows 10 / 11 (64-bit)', file: 'windows-x86_64'},
-  linux: {name: 'Linux (64-bit, any distro)', file: 'linux-x86_64'},
-  macos: {name: 'macOS', file: null},
-  android: {name: 'Android', file: null}, ios: {name: 'iPhone / iPad', file: null}, chromeos: {name: 'ChromeOS', file: null}, other: {name: 'Other', file: null}
-};
-const STEPS = {
-  windows: ['Click <b>Download</b> and open the ZIP file.', 'Click <b>Extract all</b> and open the extracted folder.', 'Double-click <b>Veylon Wallet</b>, <b>Veylon Node</b> or <b>Veylon Miner</b>. If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i> (beta builds are not code-signed yet).'],
-  linux: ['Click <b>Download</b> and extract the archive (double-click it in your file manager).', 'Double-click <b>install-veylon.sh</b> (choose <i>Run</i>), or run <code>./install-veylon.sh</code>.', 'Open <b>Veylon Wallet</b>, <b>Veylon Node</b> or <b>Veylon Miner</b> from your applications menu.']
-};
-function fmtSize(n) { return (n / 1048576).toFixed(1) + ' MB'; }
-(async () => {
-  let R; try { R = await fetch('downloads/release.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-  catch (e) { document.getElementById('rel-line').textContent = 'Release list could not be loaded (' + e.message + ').'; return; }
-  const byId = Object.fromEntries(R.files.map(f => [f.platform, f]));
-  document.getElementById('rel-line').innerHTML = `Version <b>${R.version}</b> &middot; built ${R.built} &middot; <span class="advi">commit ${R.commit} &middot; </span>testnet v2 only`;
-  const os = veyOS(); const P = PLAT[os] || PLAT.other; const f = P.file && byId[P.file];
-  const rec = document.getElementById('rec');
-  if (f) {
-    rec.innerHTML = `<div class="card hl"><span class="pill live">Recommended for your ${VEY_OS_NAME[os]}</span><h2 style="margin-top:12px">Veylon for ${P.name}</h2>
-      <p class="mut">Node + Wallet + Miner in one package &middot; ${fmtSize(f.size)}</p>
-      <div class="row"><a class="btn big" href="downloads/${f.file}" download>Download for ${VEY_OS_NAME[os]}</a><a class="btn sec big" href="wallet/">Or use the web wallet</a></div>
-      <ol style="margin-top:16px">${STEPS[os].map(s => '<li>' + s + '</li>').join('')}</ol>
-      <p class="small mut">${veyEsc(f.test_status)}</p><p class="small mut">Mining needs about 3 GB of free memory. The node keeps its data in your user folder; uninstalling never deletes your wallet.</p></div>`;
-  } else if (os === 'android' || os === 'ios') {
-    rec.innerHTML = `<div class="card hl"><span class="pill live">Recommended for your ${VEY_OS_NAME[os]}</span><h2 style="margin-top:12px">Veylon Wallet for ${VEY_OS_NAME[os]}</h2>
-      <p class="mut">Installs from your browser in seconds. No app store needed. Keys stay on your phone.</p>
-      <a class="btn big" href="wallet/">Open &amp; install the wallet</a>
-      <ol style="margin-top:16px"><li>Tap <b>Open &amp; install the wallet</b>.</li><li>${os === 'ios' ? 'In Safari tap <b>Share</b> &rarr; <b>Add to Home Screen</b>.' : 'In Chrome tap <b>&#8942;</b> &rarr; <b>Install app</b> (or <b>Add to Home screen</b>).'}</li><li>Open <b>Veylon</b> from your home screen and create your wallet.</li></ol>
-      <p class="small mut">Phones run the wallet only. Nodes and mining need a Windows or Linux computer (${os === 'ios' ? 'iOS does not allow background mining' : 'a native Android node app is planned'}).</p></div>`;
-  } else {
-    rec.innerHTML = `<div class="card hl"><span class="pill warn">${VEY_OS_NAME[os]}: native app pending</span><h2 style="margin-top:12px">Veylon on ${P.name}</h2>
-      <p class="mut">A tested native ${P.name} package is not available yet: we only publish builds we can test, and the macOS build runner is not set up yet. Today you can use the web wallet, or build the node from source (Advanced mode).</p>
-      <div class="row"><a class="btn big" href="wallet/">Open the web wallet</a><button class="btn sec big" onclick="veySetMode('adv');document.querySelector('#files').scrollIntoView()">Build from source</button></div></div>`;
-  }
-  const apps = [['&#9673;', 'Veylon Wallet', 'Send and receive VEY, create tokens. Opens in your browser, talks only to your own node.'], ['&#9881;', 'Veylon Node', 'Runs a full node that verifies every block. Status dashboard, peers, sync.'], ['&#9935;', 'Veylon Miner', 'Earn test VEY with your computer. Choose how many CPU cores to use, pause any time.']];
-  document.getElementById('apps').innerHTML = apps.map(([i, t, d]) => `<div class="card"><div class="ico">${i}</div><h3>${t}</h3><p class="mut">${d}</p>${f ? `<a class="btn sec" href="downloads/${f.file}" download>Included in the download</a>` : (t === 'Veylon Wallet' ? '<a class="btn sec" href="wallet/">Open web wallet</a>' : '<span class="pill">Needs Windows or Linux</span>')}</div>`).join('');
-  const plats = [['windows', 'Windows'], ['linux', 'Linux'], ['macos', 'macOS'], ['android', 'Android'], ['ios', 'iOS'], ['browser', 'Any browser']];
-  document.getElementById('plats').innerHTML = plats.map(([k, n]) => {
-    const pf = PLAT[k] && PLAT[k].file && byId[PLAT[k].file];
-    if (pf) return `<div class="card"><h3>${n} <span class="pill ${pf.status === 'tested' ? 'live' : 'warn'}">${pf.status_label}</span></h3><p class="small mut">${veyEsc(pf.test_status)}</p><a class="btn" href="downloads/${pf.file}" download>Download (${fmtSize(pf.size)})</a><p class="advi small k" style="margin-top:8px;word-break:break-all">sha256 ${pf.sha256}</p></div>`;
-    if (k === 'macos') return `<div class="card"><h3>macOS <span class="pill warn">Pending</span></h3><p class="small mut">${veyEsc((R.pending.find(x => x.platform === 'macos') || {}).reason || '')}</p><a class="btn sec" href="wallet/">Use web wallet</a></div>`;
-    return `<div class="card"><h3>${n} <span class="pill live">Web wallet</span></h3><p class="small mut">${k === 'browser' ? 'Chrome, Edge, Firefox, Safari, Brave. Installable as an app (PWA).' : 'Install from the browser to your home screen (PWA).'}</p><a class="btn sec" href="wallet/">Open wallet</a></div>`;
-  }).join('');
-  document.getElementById('files').innerHTML = '<tr><th>File</th><th>Size</th><th>SHA-256</th><th>Test status</th></tr>' + R.files.map(x => `<tr><td><a href="downloads/${x.file}" download>${x.file}</a><br><span class="small mut">${x.contains.join(', ')}</span></td><td>${fmtSize(x.size)}</td><td class="k">${x.sha256}</td><td class="small">${veyEsc(x.test_status)}</td></tr>`).join('') + R.pending.map(p => `<tr><td>${p.platform}</td><td>&ndash;</td><td>&ndash;</td><td class="small">Not published: ${veyEsc(p.reason)}</td></tr>`).join('');
-})();
-</script>
 </body></html>
