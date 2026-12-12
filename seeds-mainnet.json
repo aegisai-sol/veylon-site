@@ -1,6 +1,16 @@
 {
  "network": "veylon-mainnet",
- "status": "launch paused (no date set)",
- "endpoints": [],
- "peers": []
+ "version": "2.0.0",
+ "status": "scheduled-live",
+ "launch_utc": "2026-12-12T10:12:00Z",
+ "genesis_time_ms": 1797070320000,
+ "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
+ "endpoints": [
+  "https://qv-main-seed-production.up.railway.app",
+  "https://qv-main-seed-render.onrender.com"
+ ],
+ "peers": [
+  "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+  "wss://qv-main-seed-render.onrender.com/p2p/ws"
+ ]
 }

@@ -24,14 +24,20 @@
  "mainnet": {
   "id": "mainnet",
   "chain_id": "veylon-mainnet",
-  "status": "stopped",
-  "label": "MAINNET (STOPPED — LAUNCH DATE PENDING)",
+  "status": "scheduled-live",
+  "label": "MAINNET v2.0.0 (genesis 2026-12-12 10:12 UTC / 12:12 EET)",
   "warning": "real value",
   "address_prefix": "vey1",
   "rpc_port": 9545,
-  "endpoints": [],
-  "seeds": [],
-  "genesis_hash": "TBA (final hash is derived from the owner-approved UTC start time)",
+  "endpoints": [
+   "https://qv-main-seed-production.up.railway.app",
+   "https://qv-main-seed-render.onrender.com"
+  ],
+  "seeds": [
+   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+   "wss://qv-main-seed-render.onrender.com/p2p/ws"
+  ],
+  "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
   "params": {
    "target_block_s": 10,
    "slow_start": "6 months linear",
@@ -41,20 +47,39 @@
    "cap_vey": 1000000000
   },
   "modules_off": [
-   "shielded/private transactions (Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers & ownership; non-ZK; shielded disabled on mainnet until external audit T12))",
-   "tokens / Forge L2",
-   "DEX / HTLC swaps",
+   "federated bridge deposits / withdrawals: bridges_enabled=true but NO relayer committee and NO Ethereum/Solana lock contracts exist at genesis, so deposits/withdrawals are rejected until both exist",
+   "PoS staking (scaffold only)",
+   "tokens / Forge L2 UI",
+   "DEX UI",
    "RWA",
    "GPU algorithm"
   ],
-  "stopped_note": "Mainnet launch is PAUSED by owner decision. No launch date has been set. The code, genesis template, release packages and a 4-node dry-run are ready; no public mainnet seed node runs the veylon-mainnet chain. The obsolete 2026-12-09 QuantaVeil genesis is refused by v2.0.0-rc.1 and later nodes.",
-  "launch_tba": true,
-  "genesis_template_hash": "a9e32ee696df541196f40be5287f7e2ac380f23938a76e1444f243bc1a4faf3d",
-  "genesis_recompute": "veylon-node mainnet-genesis --launch-time-ms <start unix ms>"
+  "launch_tba": false,
+  "genesis_recompute": "veylon-node mainnet-genesis --launch-time-ms 1797070320000",
+  "launch_utc": "2026-12-12T10:12:00Z",
+  "launch_time_ms": 1797070320000,
+  "genesis_time_ms": 1797070320000,
+  "mainnet_genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
+  "version": "2.0.0",
+  "shielded_enabled": true,
+  "evm_enabled": true,
+  "bridges_enabled": true,
+  "bridge_committees": 0,
+  "staking": "scaffold-only",
+  "modules_on": [
+   "transparent PoW (QV-RAM v1, CPU), ML-DSA-65 accounts, 0 premine",
+   "shielded transactions (ZK-STARK, Winterfell) - NOT externally audited",
+   "EVM (EvmDeploy / EvmCall) - NOT externally audited",
+   ".vey domains",
+   "HTLC atomic swaps (SHA-256 / HASH160 / BLAKE3) - NOT externally audited",
+   "built-in PPLNS pool, pruned / light / archive nodes"
+  ],
+  "audit_disclosure": "Owner decision 2026-12-12: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party security audit. High risk: bugs may cause loss of funds. Use small amounts.",
+  "note": "Mining and transactions are refused before 2026-12-12T10:12:00Z (launch gate); nodes, RPC and P2P run before that."
  },
  "release": {
-  "tag": "v2.0.0-rc.3",
-  "version": "2.0.0-rc.3",
+  "tag": "v2.0.0",
+  "version": "2.0.0",
   "base": "downloads/",
   "manifest": "downloads/release.json",
   "checksums": "downloads/SHA256SUMS.txt"

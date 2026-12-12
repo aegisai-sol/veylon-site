@@ -1,0 +1,144 @@
+/* tslint:disable */
+/* eslint-disable */
+
+export class WebWallet {
+    free(): void;
+    [Symbol.dispose](): void;
+    account_id(): string;
+    address(): string;
+    balance(): string;
+    /**
+     * T7: register or renew a ".vey" name. Signed by the transparent account key; the price
+     * (tiered by label length) is computed here and must match the chain's schedule.
+     * nonce = the account's next transparent nonce (from /api/account).
+     */
+    build_domain_register(name: string, terms: number, fee: string, nonce: bigint): string;
+    /**
+     * Forge L2: anchor a rollup state root (+ optional data blob, hex) on Veylon; this wallet is the sequencer.
+     */
+    build_l2_commit(rollup: number, l2_height: bigint, state_root_hex: string, data_hex: string, fee: string): string;
+    build_send(to: string, amount: string, fee: string, memo: string): string;
+    build_stake(validator: number, amount: string, fee: string): string;
+    /**
+     * Forge: create a native VRC-1 token (fee >= 1 VEY, paid from shielded balance). `supply` is in base units.
+     */
+    build_token_create(symbol: string, name: string, decimals: number, supply: string, fee: string): string;
+    /**
+     * Forge: send `amount` base units of token `token_hex` to account id `to_account_hex`.
+     */
+    build_token_transfer(token_hex: string, to_account_hex: string, amount: string, fee: string): string;
+    build_unstake(validator: number, amount: string, nonce: bigint): string;
+    build_withdraw(amount_base: bigint, nonce: bigint): string;
+    clear_pending(): void;
+    export_state(): string;
+    static from_seed(seed_hex: string): WebWallet;
+    import_state(json: string): void;
+    /**
+     * `json` is an array of committed blocks (from /api/blocks).
+     */
+    ingest_blocks(json: string): bigint;
+    ingest_genesis(json: string): void;
+    /**
+     * `json` is the `/api/scan` response `{from, to, tip, blocks:[CompactBlock]}`.
+     */
+    ingest_scan(json: string): bigint;
+    /**
+     * Create a brand-new wallet with a random seed (OS/browser CSPRNG).
+     */
+    constructor();
+    notes(): string;
+    reset_state(): void;
+    seed(): string;
+    synced_height(): bigint;
+    /**
+     * Number of transactions of kinds unknown to this wallet build that were skipped while syncing
+     * (non-zero => the page should be reloaded to get an updated wallet).
+     */
+    unknown_tx_count(): bigint;
+    viewing_key(): string;
+}
+
+export function domain_quote(name: string, terms: number): string;
+
+/**
+ * Same as domain_quote, with the fee schedule of the given chain (testnet-v2 keeps its original schedule).
+ */
+export function domain_quote_for(chain_id: string, name: string, terms: number): string;
+
+/**
+ * Select the address network before creating/using a wallet: "testnet-v2" (veyt1...), "mainnet" (vey1...), "testnet-1" (legacy).
+ */
+export function set_network(name: string): void;
+
+/**
+ * T7: quote the price of a ".vey" name for 'terms' terms. Returns JSON
+ * {"label","terms","price_base","price"} or an error for an invalid name / term count.
+ * Token creation fee (base units) on the given chain.
+ */
+export function token_create_fee(chain_id: string): bigint;
+
+export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
+
+export interface InitOutput {
+    readonly memory: WebAssembly.Memory;
+    readonly __wbg_webwallet_free: (a: number, b: number) => void;
+    readonly domain_quote: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly domain_quote_for: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly set_network: (a: number, b: number) => [number, number];
+    readonly token_create_fee: (a: number, b: number) => bigint;
+    readonly webwallet_account_id: (a: number) => [number, number];
+    readonly webwallet_address: (a: number) => [number, number];
+    readonly webwallet_balance: (a: number) => [number, number];
+    readonly webwallet_build_domain_register: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
+    readonly webwallet_build_l2_commit: (a: number, b: number, c: bigint, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_stake: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly webwallet_build_token_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+    readonly webwallet_build_token_transfer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_unstake: (a: number, b: number, c: number, d: number, e: bigint) => [number, number, number, number];
+    readonly webwallet_build_withdraw: (a: number, b: bigint, c: bigint) => [number, number, number, number];
+    readonly webwallet_clear_pending: (a: number) => void;
+    readonly webwallet_export_state: (a: number) => [number, number];
+    readonly webwallet_from_seed: (a: number, b: number) => [number, number, number];
+    readonly webwallet_import_state: (a: number, b: number, c: number) => [number, number];
+    readonly webwallet_ingest_blocks: (a: number, b: number, c: number) => [bigint, number, number];
+    readonly webwallet_ingest_genesis: (a: number, b: number, c: number) => [number, number];
+    readonly webwallet_ingest_scan: (a: number, b: number, c: number) => [bigint, number, number];
+    readonly webwallet_new: () => number;
+    readonly webwallet_notes: (a: number) => [number, number];
+    readonly webwallet_reset_state: (a: number) => void;
+    readonly webwallet_seed: (a: number) => [number, number];
+    readonly webwallet_synced_height: (a: number) => bigint;
+    readonly webwallet_unknown_tx_count: (a: number) => bigint;
+    readonly webwallet_viewing_key: (a: number) => [number, number];
+    readonly __wbindgen_exn_store: (a: number) => void;
+    readonly __externref_table_alloc: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
+    readonly __wbindgen_malloc: (a: number, b: number) => number;
+    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_start: () => void;
+}
+
+export type SyncInitInput = BufferSource | WebAssembly.Module;
+
+/**
+ * Instantiates the given `module`, which can either be bytes or
+ * a precompiled `WebAssembly.Module`.
+ *
+ * @param {{ module: SyncInitInput }} module - Passing `SyncInitInput` directly is deprecated.
+ *
+ * @returns {InitOutput}
+ */
+export function initSync(module: { module: SyncInitInput } | SyncInitInput): InitOutput;
+
+/**
+ * If `module_or_path` is {RequestInfo} or {URL}, makes a request and
+ * for everything else, calls `WebAssembly.instantiate` directly.
+ *
+ * @param {{ module_or_path: InitInput | Promise<InitInput> }} module_or_path - Passing `InitInput` directly is deprecated.
+ *
+ * @returns {Promise<InitOutput>}
+ */
+export default function __wbg_init (module_or_path?: { module_or_path: InitInput | Promise<InitInput> } | InitInput | Promise<InitInput>): Promise<InitOutput>;

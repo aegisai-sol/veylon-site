@@ -1,15 +1,27 @@
 {
- "version": "2.0.0-rc.3",
- "commit": "f525998",
+ "version": "2.0.0",
+ "commit": "803548d",
  "built": "2026-12-12",
- "network": "testnet-v2",
- "mainnet": "STOPPED \u2014 LAUNCH DATE PENDING",
+ "network": "mainnet",
+ "mainnet": {
+  "chain_id": "veylon-mainnet",
+  "launch_utc": "2026-12-12T10:12:00Z",
+  "genesis_time_ms": 1797070320000,
+  "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
+  "shielded_enabled": true,
+  "evm_enabled": true,
+  "bridges_enabled": true,
+  "bridge_committees": 0,
+  "staking": "scaffold-only",
+  "audit": "NO external third-party audit of shielded, EVM or bridges/HTLCs (owner decision 2026-12-12)"
+ },
+ "testnet": "testnet-v2",
  "files": [
   {
    "platform": "linux-x86_64",
-   "file": "veylon-2.0.0-rc.3-linux-x86_64.tar.gz",
-   "size": 13991748,
-   "sha256": "758057b553f491130e0e13d7e6730b277c28b04af3a7081f488a616d147ba19b",
+   "file": "veylon-2.0.0-linux-x86_64.tar.gz",
+   "size": 13994152,
+   "sha256": "68f33fcc1f678cc05f2e5ffbaf3893e194e95b95168070bc86a17d30524c7172",
    "contains": [
     "veylon-node",
     "veylon-wallet",
@@ -20,13 +32,13 @@
    ],
    "status": "tested",
    "status_label": "Tested",
-   "test_status": "Static (musl) build of v2.0.0-rc.3. On 2026-12-12 (Linux x86_64, Debian 13): bundle extracted, node/wallet/miner --version = 2.0.0-rc.3, mainnet-genesis template hash a9e32ee696df...af3d (genesis_time_ms 0, launch TBA); the same code passed cargo test (166 passed, 0 failed, 1 ignored), the T12 pre-audit checks (0 clippy warnings) and the 4-node mainnet dry-run (15/15 checks). Installer script unchanged from beta.1 (tested then)."
+   "test_status": "Static (musl) build of v2.0.0 (mainnet genesis 2026-12-12T10:12:00Z, hash 0bdad840...4cc0). On 2026-12-12 (Linux x86_64, Debian 13): node/wallet/miner --version = 2.0.0, mainnet-genesis = 0bdad840...4cc0; a 2-node mainnet pre-start check served /api/status, peered over pq:// and kept mining paused by the launch gate at height 0; the same code passed cargo test (166 passed, 0 failed, 1 ignored), clippy -D warnings (0), the 4-node mainnet dry-run, P1b unshield e2e and T6 node e2e (see docs/MAINNET-V2-LAUNCH-REPORT.md). Shielded, EVM and bridges are NOT externally audited."
   },
   {
    "platform": "windows-x86_64",
-   "file": "veylon-2.0.0-rc.3-windows-x86_64.zip",
-   "size": 19360753,
-   "sha256": "afa6955670df7c1bcbd2f020396ba72fd0ee12fea49168e18c2682f75e3c2229",
+   "file": "veylon-2.0.0-windows-x86_64.zip",
+   "size": 19364647,
+   "sha256": "48f9a93bc22567188d91ba5a5de58cec64276cd4fcd6737d3deabfc02ceee31d",
    "contains": [
     "veylon-node.exe",
     "veylon-wallet.exe",
@@ -37,7 +49,7 @@
    ],
    "status": "cross-compiled",
    "status_label": "Beta: Wine-tested",
-   "test_status": "Cross-compiled on Linux (x86_64-pc-windows-gnu) and run under Wine on 2026-12-12 (node/wallet/miner --version = 2.0.0-rc.3, mainnet-genesis template hash identical to Linux); not yet run on a native Windows PC."
+   "test_status": "Cross-compiled on Linux (x86_64-pc-windows-gnu) and run under Wine on 2026-12-12: node/wallet/miner --version = 2.0.0, mainnet-genesis = 0bdad840...4cc0 (identical to Linux); not yet run on a native Windows PC."
   }
  ],
  "pending": [

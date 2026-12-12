@@ -18,7 +18,7 @@ function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
   sb.innerHTML = `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
-    <span class="st-main"><span class="dot bad"></span>Mainnet: stopped</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
+    <span class="st-main"><span class="dot warn"></span>Mainnet: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
   h.innerHTML = `<div class="wrap"><a class="brand" href="${R}index.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -113,7 +113,7 @@ function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; public beta testnet</div>
     <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
-    <p class="small" style="margin-top:12px">Prototype software, not audited. Testnet coins have no monetary value and the chain may be reset. Mainnet is stopped (owner decision of 2026-12-09, no launch date).
+    <p class="small" style="margin-top:12px">Prototype software, not audited. Testnet coins have no monetary value and the chain may be reset. Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
     No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;
   document.body.append(f);
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };

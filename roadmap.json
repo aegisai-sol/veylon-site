@@ -118,8 +118,8 @@
    ]
   },
   {
-   "name": "Mainnet (stopped by owner decision of 2026-12-09)",
-   "status": "stopped",
+   "name": "Mainnet v2.0.0 (genesis 2026-12-12T10:12:00Z)",
+   "status": "scheduled",
    "pct": 40,
    "milestones": [
     [
