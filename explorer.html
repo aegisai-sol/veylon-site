@@ -20,6 +20,7 @@
 </div></section>
 <section style="padding-top:8px"><div class="row"><input id="q" placeholder="Search: block number, block hash, transaction hash or account id" style="flex:1;min-width:220px" aria-label="Search the chain"><button class="btn" id="qb">Search</button></div></section>
 <section><h2>Latest blocks</h2><div class="card tscroll"><table id="blocks"><tr><td class="mut">Loading&hellip;</td></tr></table></div></section>
+<section><h2>Holographic archive</h2><p class="mut">Chain history split into pieces so that any 4 of 6 rebuild it.</p><div class="card" id="holo">Loading&hellip;</div></section>
 <section class="adv"><div class="grid two"><div class="card"><h3>Tokens (VRC-1)</h3><div class="tscroll" id="tokens">&hellip;</div></div><div class="card"><h3>Layer 2 / Layer 3 rollups</h3><div class="tscroll" id="rollups">&hellip;</div></div></div></section>
 <section><h2>Active public nodes</h2><p class="mut">Every address the network has announced, checked from your browser. A new node can join through any of them with its invite link.</p><div class="card tscroll"><table id="nodes"><tr><td class="mut">Checking&hellip;</td></tr></table></div></section>
 <section id="detail-s" style="display:none"><h2>Details</h2><div class="card fade" id="detail"></div></section>
@@ -29,4 +30,25 @@
 <script>veyHeader('explorer.html'); veyFooter();</script>
 <script src="./assets/explorer-viz.js?v=ql39"></script>
 <script src="./assets/explorer.js?v=ql40"></script>
+<script>
+(async () => {
+  const box = document.getElementById('holo'), e = veyEsc;
+  const row = (k, v) => `<tr><th>${e(k)}</th><td>${e(v)}</td></tr>`;
+  const kb = b => (b / 1048576).toFixed(2) + ' MiB';
+  try {
+    const live = await veyApi('/api/storage').catch(() => null);
+    if (live && live.enabled) {
+      box.innerHTML = '<div class="tscroll"><table>' + row('Status', 'on at the connected node') + row('Archived periods', live.epochs) +
+        row('Pieces held', live.shards_held) + row('Stored by this node', kb(live.stored_bytes) + ' of ' + kb(live.archive_bytes)) +
+        row('Damaged pieces', live.shards_corrupt_local) + '</table></div>';
+      return;
+    }
+    const m = await (await fetch('storage-status.json', {cache: 'no-store'})).json();
+    box.innerHTML = '<p><span class="pill warn">tested, not yet in the public apps</span> The node this page is connected to does not have it switched on.</p>' +
+      '<div class="tscroll"><table>' + row('Measured on', m.measured) + row('Storage nodes', m.nodes + ' (all on ' + m.independent_computers + ' computer)') +
+      row('Archived periods', m.epochs + ' (blocks 1 to ' + m.blocks + ')') + row('Stored per node', Math.round(m.stored_ratio_per_node * 100) + '% of the history') +
+      row('Rebuild from pieces', m.restore_from_fragments_ms + ' ms') + row('Full re-check of every proof of work', m.replay_with_proof_of_work_s + ' s') + '</table></div>';
+  } catch (_) { box.textContent = 'Archive status is not available right now.'; }
+})();
+</script>
 </body></html>
