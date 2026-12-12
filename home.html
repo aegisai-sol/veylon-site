@@ -25,7 +25,7 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
  <a class="card" href="wallet/" style="color:inherit"><div class="ico">&#9673;</div><h3>Wallet</h3><p class="mut">Create a post-quantum wallet in your browser or phone. Keys never leave your device.</p><span class="pill live">Live on mainnet</span></a>
  <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">Apps 2.3.0 for Windows and Linux: node, miner and wallet. They update themselves.</p><span class="pill live">Linux &amp; Windows</span></a>
  <a class="card" href="explorer.html" style="color:inherit"><div class="ico">&#9636;</div><h3>Explorer</h3><p class="mut">Blocks, transactions and network health, straight from a live node.</p><span class="pill live">Live</span></a>
- <a class="card" href="forge.html" style="color:inherit"><div class="ico">&#10022;</div><h3>Forge</h3><p class="mut">Create native VRC-1 tokens and anchor Layer 2 / Layer 3 rollups on Veylon.</p><span class="pill live">Live on testnet</span></a>
+ <a class="card" href="forge.html" style="color:inherit"><div class="ico">&#10022;</div><h3>Forge</h3><p class="mut">Create native VRC-1 tokens and anchor Layer 2 / Layer 3 rollups on Veylon.</p><span class="pill live">Enabled on mainnet</span></a>
  <a class="card" href="dex.html" style="color:inherit"><div class="ico">&#8646;</div><h3>DEX</h3><p class="mut">Native AMM pools and cross-chain atomic swaps. Design stage, nothing simulated.</p><span class="pill prev">Preview</span></a>
  <a class="card" href="rwa.html" style="color:inherit"><div class="ico">&#9878;</div><h3>Real-world assets</h3><p class="mut">VRC-4 tokens with issuer, documents and compliance hooks.</p><span class="pill prev">Preview</span></a>
 </div></section>
@@ -41,8 +41,8 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
  <tr><td>Mainnet v2.0.0</td><td><span class="pill live">Live since 2026-12-12 12:12 EET</span> <span class="mut small">genesis <code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code>; public seed qv-main-seed (Railway); the Render backup seed is suspended (checked 2026-12-12)</span></td></tr>
  <tr><td>Bridges</td><td><span class="pill warn">Enabled, no committee</span> <span class="mut small">bridges_enabled=true; HTLC atomic swaps work; federated Ethereum/Solana deposits and withdrawals are rejected until a relayer committee and lock contracts exist (none at genesis)</span></td></tr>
  <tr><td>PoS staking</td><td><span class="pill">Scaffold only</span></td></tr>
- <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on testnet</span></td></tr>
- <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on testnet</span></td></tr>
+ <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on mainnet</span></td></tr>
+ <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on mainnet</span> <span class="mut small">algorithm ids and key migration; backup and hybrid signatures wait for a miner vote</span></td></tr>
  <tr><td>Shielded transactions (Winterfell STARK)</td><td><span class="pill warn">ON at mainnet genesis, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
  <tr><td>EVM (EvmDeploy / EvmCall)</td><td><span class="pill warn">ON at mainnet genesis, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
  <tr><td>P2P transport encryption</td><td><span class="pill warn">Classical TLS</span> <span class="mut small">post-quantum transport planned</span></td></tr>
