@@ -43,6 +43,17 @@
 
 </div></section>
 
+<section><h2>New desktop apps 2.1.0 (preview)</h2><div class="card tscroll">
+ <p class="mut">One app per job, plus a text console. The node, miner and wallet programs inside are the unchanged v2.0.0 ones. Adds: invite a friend's node with a link or QR code, and a list of active nodes. Preview: not code-signed, not externally audited.</p>
+ <table><tr><th>Edition</th><th>Windows</th><th>Linux</th></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+ </table>
+ <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a></p>
+</div></section>
+
 <section><h2>After installing</h2><div class="grid two">
  <div class="card"><h3>Windows</h3><p class="mut">Double-click <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> on your desktop. Each is a native desktop app with a colored connection bar: <span style="color:#22c55e">green</span> = connected and synced, <span style="color:#eab308">yellow</span> = waiting for peers or block #1, <span style="color:#ef4444">red</span> = disconnected (with the reason). <b>Veylon Miner</b> fills in your node wallet address with one click, then Start Mining. Pure console mining: <code>Start-Veylon-Miner-Console.bat</code>.</p><p class="small mut">Installed in <code>%LOCALAPPDATA%\Veylon\app</code>, node data and logs in <code>%LOCALAPPDATA%\Veylon\mainnet</code>.</p></div>
  <div class="card"><h3>Linux</h3><p class="mut">Open <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> from the app menu or desktop (needs <code>python3-tk</code>). Terminal / servers:</p><pre>veylon-node-app          # node with live status
