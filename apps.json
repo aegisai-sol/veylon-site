@@ -5,43 +5,43 @@
  "files": [
   {
    "file": "veylon-miner-2.1.0-linux-x86_64.tar.gz",
-   "bytes": 9828060,
-   "sha256": "b831d6063155fd793b37dc680951a2155480480d04e1e58311c9464f6047bfb9"
+   "bytes": 9828063,
+   "sha256": "6bffdbf2aae08c0be57b4a1456255763176651c6a5736eb7627e8c4a64e06aad"
   },
   {
    "file": "veylon-miner-2.1.0-windows-x86_64.zip",
-   "bytes": 13063453,
-   "sha256": "538c2f5e44ec7586925c603c61b298852c9ba0f89e5e2e88324c43b1928d3b69"
+   "bytes": 13063438,
+   "sha256": "8c18553e15a73c887d205614f6e4fa477311fbae9820be8434e0c589fa66c2f3"
   },
   {
    "file": "veylon-node-2.1.0-linux-x86_64.tar.gz",
-   "bytes": 7281667,
-   "sha256": "b6fa3951eae01777b9bf2389b4e9b4eb5fea76e3ae603f10a0055498be6568bf"
+   "bytes": 7281692,
+   "sha256": "59e56a337a4f72bfc118d7e5f19b438fd194da570df54b52d7fdb0e8b7c8f7fc"
   },
   {
    "file": "veylon-node-2.1.0-windows-x86_64.zip",
-   "bytes": 9359818,
-   "sha256": "0465bb89059638a85c40b6786dfe2c0e8c2c7df366d22d2b65b0025c191afb9f"
+   "bytes": 9359803,
+   "sha256": "3543919c2a5941f42d3986a6399a5f50ac2a0da37b4cabe702ec7d15e18b0426"
   },
   {
    "file": "veylon-node-miner-2.1.0-linux-x86_64.tar.gz",
-   "bytes": 18542013,
-   "sha256": "8c81b615da78b5cb796baebc0072caf81980d9919f832408dbc2d54d2d7ba238"
+   "bytes": 18541865,
+   "sha256": "17e3e8b46c8f13f5383091aef66ec98dd5c108590683a6aeb72039746c6a2500"
   },
   {
    "file": "veylon-node-miner-2.1.0-windows-x86_64.zip",
-   "bytes": 23186544,
-   "sha256": "2d353c3139b795aa45105ee48cbec7580b372a99562ee0f2053b1a66fdd86b3b"
+   "bytes": 23185887,
+   "sha256": "164f5dfe18551ab611dfed555e325b5fd08e23041592d069d9eefd79750ae75d"
   },
   {
    "file": "veylon-wallet-2.1.0-linux-x86_64.tar.gz",
-   "bytes": 5160624,
-   "sha256": "c7f8ef916e023107d29b50cdb5edb564d80a8ead6d7b0a350018944bb5e6ce92"
+   "bytes": 5160627,
+   "sha256": "7c45df10a328985c4030195eca24e1f695ab4f979de4a50b66490f8245a60751"
   },
   {
    "file": "veylon-wallet-2.1.0-windows-x86_64.zip",
-   "bytes": 7238502,
-   "sha256": "ccf4fc8b436bf2c6b5547bfee2bb22cbda342e34d15bec5fa99bb6e6af9b9b81"
+   "bytes": 7238487,
+   "sha256": "e430392ae1ed499f1f867b7f50b7c3d69c29e8d4cfa616a2900f09c137d77ed8"
   }
  ]
 }
