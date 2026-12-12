@@ -68,14 +68,30 @@
   "staking": "scaffold-only",
   "modules_on": [
    "transparent PoW (QV-RAM v1, CPU), ML-DSA-65 accounts, 0 premine",
-   "shielded transactions (ZK-STARK, Winterfell) - NOT externally audited",
+   "shielded transactions: enabled at genesis by owner decision; consensus uses the Winterfell STARK v2 proof system (proof_system veylon-stark-v2-rp128), which is NOT zero-knowledge and NOT externally audited; the zero-knowledge property is unverified; a v3-zk prover exists in code but is NOT in consensus and needs a QIP / coordinated upgrade; Veylon is NOT private by default",
    "EVM (EvmDeploy / EvmCall) - NOT externally audited",
    ".vey domains",
    "HTLC atomic swaps (SHA-256 / HASH160 / BLAKE3) - NOT externally audited",
    "built-in PPLNS pool, pruned / light / archive nodes"
   ],
   "audit_disclosure": "Owner decision 2026-12-12: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party security audit. High risk: bugs may cause loss of funds. Use small amounts.",
-  "note": "Mining and transactions are refused before 2026-12-12T10:12:00Z (launch gate); nodes, RPC and P2P run before that."
+  "note": "Mining and transactions are refused before 2026-12-12T10:12:00Z (launch gate); nodes, RPC and P2P run before that.",
+  "modules_partial": [
+   "public seeds use wss:// (classical TLS at the edge), not pq://; the post-quantum transport (pq://) exists in the node code for direct peer links",
+   "EVM transactions must carry value 0 for now (fees paid in VEY)",
+   "bridges_enabled=true but 0 relayer committees and no Ethereum/Solana lock contracts: bridge deposits / withdrawals are rejected",
+   "VRC tokens exist in the code, but the tokens / Forge L2 UI is off",
+   "web wallet: transparent send only; unshield, EVM and HTLC are CLI only",
+   "Windows bundle tested under Wine only (no native Windows test yet); no macOS build",
+   "state_root is not in block headers yet, so light-client account proofs are not trustless yet"
+  ],
+  "not_built_yet": [
+   "AI sentinel",
+   "offline-first mode",
+   "DoS / Sybil / eclipse test suite",
+   "external human security audit of shielded / EVM / bridges / HTLC"
+  ],
+  "proof_system": "veylon-stark-v2-rp128"
  },
  "release": {
   "tag": "v2.0.0",
