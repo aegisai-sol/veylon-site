@@ -32,6 +32,21 @@ async function probeSeeds() {
   }));
   X.seedsAt = Date.now();
 }
+// ---- active public nodes: every announced address, checked from this browser ----
+const PRIVATE_HOST = /^(localhost$|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/;
+async function probeNodes() {
+  const cfg = await loadCfg(), want = cfg.mainnet.mainnet_genesis_hash, seeds = cfg.mainnet.endpoints || [];
+  const hosts = new Set();
+  const add = u => { try { const x = new URL(String(u).replace(/^ws/, 'http')); if (x.protocol === 'https:' && !PRIVATE_HOST.test(x.hostname)) hosts.add(x.host); } catch (e) {} };
+  seeds.forEach(add);
+  await Promise.all(seeds.map(async u => { try { const r = await fetch(u + '/p2p/peers', {signal: AbortSignal.timeout(6000), cache: 'no-store'}); ((await r.json()).peers || []).forEach(add); } catch (e) {} }));
+  const found = await Promise.all([...hosts].slice(0, 40).map(async host => {
+    try { const j = await (await fetch('https://' + host + '/p2p/pow/status', {signal: AbortSignal.timeout(6000), cache: 'no-store'})).json(); return !want || j.genesis_hash === want ? {host, height: j.height} : null; } catch (e) { return null; }
+  }));
+  const up = found.filter(Boolean).sort((a, b) => b.height - a.height);
+  $('nodes').innerHTML = up.length ? '<tr><th>Node</th><th>Height</th><th>Invite link</th></tr>' + up.map(n => '<tr><td>' + esc(n.host) + '</td><td>#' + num(n.height) + '</td><td><code>' + esc('veylon://peer/wss://' + n.host + '/p2p/ws') + '</code></td></tr>').join('') : '<tr><td class="mut">No public node answered just now.</td></tr>';
+}
+probeNodes().catch(() => {}); setInterval(() => probeNodes().catch(() => {}), 60000);
 // ---- status banner: green / yellow / red ----
 function setBanner(cls, title, detail, chips) {
   const b = $('xstat'); b.className = 'xstat ' + cls; $('xs-title').textContent = title; $('xs-detail').textContent = detail;
