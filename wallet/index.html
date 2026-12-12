@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Veylon Wallet (testnet v2)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
+<title>Veylon Wallet (Mainnet v2.0.0)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
 <meta name="theme-color" content="#120A2E"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
@@ -29,7 +29,8 @@
   <img src="../assets/logo-192.png" alt="" width="72" height="72" style="border-radius:18px;box-shadow:0 0 40px rgba(124,58,237,.4)">
   <h1 style="font-size:2rem;margin-top:16px">Your Veylon wallet</h1>
   <p class="mut small" id="stark-honesty" style="border:1px solid #6d4aff55;border-radius:8px;padding:8px 10px;margin:8px 0">Honest status: shielded transactions are ON at mainnet v2.0.0 genesis (owner decision 2026-12-12) WITHOUT an external audit of the STARK proof system; soundness and zero-knowledge are not third-party verified. High risk.</p>
-  <p class="mut">Post-quantum keys, created and kept only on this device. Testnet v2: coins have no value.</p>
+  <p class="mut">Post-quantum keys, created and kept only on this device. Mainnet (v2.0.0): coins can have real value, so start with a small amount.</p>
+  <p class="mut small hidden" id="legacy-hint">A testnet v2 wallet saved earlier in this browser is kept separately and is not used here. To use the same recovery key on mainnet, choose &ldquo;restore&rdquo;.</p>
   <div class="grid" style="grid-template-columns:1fr">
    <button class="btn big block" id="b-create">Create a new wallet</button>
    <button class="btn sec big block" id="b-restore">I already have a wallet (restore)</button>
@@ -66,7 +67,7 @@
 
  <div id="v-main" class="hidden">
   <div class="card">
-   <div class="row" style="justify-content:space-between"><span class="pill warn">Testnet v2 &middot; no value</span><span class="small mut" id="m-sync">not synced</span></div>
+   <div class="row" style="justify-content:space-between"><span class="pill warn">Mainnet (v2.0.0) &middot; real value</span><span class="small mut" id="m-sync">not synced</span></div>
    <div class="bal" id="m-bal">&mdash;</div>
    <div class="small mut" id="m-pend"></div>
    <div class="prog"><i id="m-prog"></i></div>
@@ -82,7 +83,7 @@
    <div class="adv" style="margin-top:16px"><label>Account id</label><code id="r-acc"></code></div>
   </div>
   <div class="pane" id="t-send">
-   <label>Recipient address (veyt1&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off"></textarea>
+   <label>Recipient address (vey1&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off"></textarea>
    <label>Amount (VEY)</label><input id="s-amt" inputmode="decimal" placeholder="0.001">
    <div class="adv"><label>Fee (VEY)</label><input id="s-fee" inputmode="decimal"><label>Private memo (optional)</label><input id="s-memo" maxlength="120"></div>
    <p class="small mut simple-only">Network fee: <span id="s-feetxt"></span></p>
@@ -92,7 +93,7 @@
   <div class="pane" id="t-tokens">
    <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>
    <div class="card" style="margin-top:16px" id="forge"><h3>Forge: create a token (VRC-1)</h3>
-    <p class="small mut">Creates a real native token on testnet v2. Cost: the chain's token creation fee (1 VEY on the public testnet v2, which keeps its original fee schedule; 0.1 VEY on mainnet), half burned, half to the miner, paid from your balance. The whole supply goes to this wallet.</p>
+    <p class="small mut">Creates a real native token on Veylon mainnet. Cost: the chain's token creation fee (0.1 VEY on mainnet), half burned, half to the miner, paid from your balance. The whole supply goes to this wallet.</p>
     <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
     <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
     <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
@@ -103,7 +104,7 @@
     <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
   </div>
   <div class="pane" id="t-domains">
-   <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon testnet v2: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
+   <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
    <label for="d-name">Name</label>
    <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="36" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
    <label for="d-terms">Duration</label><select id="d-terms"></select>
@@ -120,7 +121,7 @@
    <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
    <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 91 days at 15 s blocks)</p>
     <div class="dom-tiers small"><div><b>100 VEY</b>3 characters</div><div><b>25 VEY</b>4 characters</div><div><b>5 VEY</b>5+ characters</div></div>
-    <p class="small mut">These are the public testnet v2 prices (its original fee schedule). Mainnet uses fee schedule v2: 20 VEY (3 characters), 5 VEY (4 characters), 1 VEY (5+ characters) per term.</p>
+    <p class="small mut">Mainnet fee schedule v2: 20 VEY (3 characters), 5 VEY (4 characters), 1 VEY (5+ characters) per term.</p>
     <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
   </div>
   <div class="pane" id="t-coins"><div id="coins-body"></div></div>
@@ -144,7 +145,7 @@
   </div>
  </div>
 </div></main>
-<script src="../assets/site.js" data-root="../"></script>
+<script src="../assets/site.js" data-root="../" data-net="mainnet"></script>
 <script>veyHeader('wallet/'); veyFooter();</script>
 <script src="bip39-en.js"></script>
 <script type="module" src="app.js"></script>

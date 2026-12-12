@@ -55,8 +55,8 @@
  <p class="small mut" style="margin-top:10px">Not needed for the one-click installers, which verify SHA-256 automatically. For manual verification:</p>
  <div class="card tscroll"><table>
   <tr><th>File</th><th>SHA-256</th></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k">68f33fcc1f678cc05f2e5ffbaf3893e194e95b95168070bc86a17d30524c7172</td></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k">48f9a93bc22567188d91ba5a5de58cec64276cd4fcd6737d3deabfc02ceee31d</td></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k" data-sha="veylon-2.0.0-linux-x86_64.tar.gz">loading from SHA256SUMS.txt&hellip;</td></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k" data-sha="veylon-2.0.0-windows-x86_64.zip">loading from SHA256SUMS.txt&hellip;</td></tr>
  </table></div>
  <p class="small mut"><code>sha256sum -c SHA256SUMS.txt</code> (Linux) or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> (Windows). <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/release.json">release.json</a> &middot; <a href="install.sh">install.sh</a> &middot; <a href="install.ps1">install.ps1</a></p>
 </details></section>
@@ -64,4 +64,11 @@
 </main>
 <script src="./assets/site.js" data-root="./"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
+<script>
+// Checksums are read from the published SHA256SUMS.txt so they can never be out of date (this page ships inside the bundles, which cannot contain their own hash).
+fetch('downloads/SHA256SUMS.txt', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => {
+  const m = {}; t.split(/\r?\n/).forEach(l => { const p = l.trim().split(/\s+/); if (p.length === 2) m[p[1].replace(/^\*/, '')] = p[0]; });
+  document.querySelectorAll('[data-sha]').forEach(td => { td.textContent = m[td.dataset.sha] || 'not listed'; });
+}).catch(() => document.querySelectorAll('[data-sha]').forEach(td => { td.textContent = 'See SHA256SUMS.txt on the online download page (aegisai-sol.github.io/veylon-site/downloads/SHA256SUMS.txt).'; }));
+</script>
 </body></html>

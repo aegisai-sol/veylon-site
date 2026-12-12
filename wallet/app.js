@@ -2,7 +2,8 @@
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
 import init, {WebWallet, set_network, domain_quote_for, token_create_fee} from './pkg/veylon_wasm.js';
 const $ = id => document.getElementById(id);
-const KEY = 'vey.wallet.testnet-v2';
+const KEY = 'vey.wallet.mainnet';
+const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
 const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
 const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
 const err = (id, m) => { const e = $(id); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
@@ -87,7 +88,7 @@ async function sync() {
   if (syncing) return; syncing = true; err('m-err');
   try {
     if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
-    if (!String(GEN.chain_id).includes('testnet-v2')) throw new Error('Connected node is not testnet-v2 (' + GEN.chain_id + ').');
+    if (GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
     if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
     for (let i = 0; i < 500; i++) {
       const from = Number(W.synced_height()) + 1;
@@ -124,17 +125,17 @@ async function coins() {
   let s = null; try { s = await veyApi('/api/status'); } catch (_) {}
   const R = '../';
   $('coins-body').innerHTML = (s && s.faucet) ? `<p>This node offers a test faucet.</p><button class="btn" id="fc-go">Get free test coins</button><p id="fc-msg" class="small mut"></p>` :
-    `<p><b>Testnet v2 has no faucet.</b> New VEY are created only by mining (no premine, no sale). The easiest way to get test coins:</p>
+    `<p><b>Mainnet has no faucet and no premine.</b> New VEY are created only by mining (no sale, no dev fee). The easiest way to get VEY:</p>
      <ol><li>Install <a href="${R}download.html">Veylon Node &amp; Miner</a> on a computer (Windows or Linux, 4 GB RAM or more).</li>
      <li>Open <b>Veylon Miner</b>. It mines to the wallet inside your node folder.</li>
-     <li>Or ask someone with test coins to send to your address (Receive tab).</li></ol>
+     <li>Or ask someone with VEY to send to your address (Receive tab).</li></ol>
      <p class="adv small mut">Mining payouts are shielded notes to the node wallet (<code>wallet.key</code> in the node folder). You can import that key here with "Restore" to see mined coins in this wallet.</p>`;
   const fb = $('fc-go'); if (fb) fb.onclick = async () => { try { const r = await veyPost('/api/faucet', {address: W.address()}); $('fc-msg').textContent = 'Sent: tx ' + r.tx_hash; } catch (e) { $('fc-msg').textContent = e.message; } };
 }
 async function send() {
   err('s-err'); err('s-ok');
   const to = $('s-to').value.trim().replace(/\s+/g, ''), amt = $('s-amt').value.trim(), fee = ($('s-fee').value || '').trim() || String(MINFEE / 1e9);
-  if (!to.startsWith('veyt1')) return err('s-err', 'The address must start with veyt1 (testnet v2).');
+  if (!to.startsWith('vey1')) return err('s-err', 'The address must start with vey1 (Veylon mainnet).');
   if (!(Number(amt) > 0)) return err('s-err', 'Enter an amount greater than 0.');
   $('s-go').disabled = true; $('s-go').textContent = 'Signing (post-quantum, a few seconds)...';
   try {
@@ -194,7 +195,7 @@ function tokenSend() {
 }
 // ---------- .vey domains (T7) ----------
 const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';
-const chainId = () => (GEN && GEN.chain_id) || 'veylon-testnet-v2';
+const chainId = () => (GEN && GEN.chain_id) || 'veylon-mainnet';
 let DOM = null, domSeq = 0, domTimer = null;
 function domQuoteLocal(name, terms) {
   // WASM: the same normalize_domain / domain_price code the chain runs
@@ -271,7 +272,7 @@ function forget() {
 async function main() {
   try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
   catch (e) { $('v-loading').innerHTML = '<h3>This browser cannot run the wallet engine</h3><p class="mut">WebAssembly failed to load: ' + veyEsc(e.message || e) + '</p>'; return; }
-  set_network('testnet-v2');
+  set_network('mainnet');
   tabs();
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
   const os = veyOS();
@@ -311,6 +312,7 @@ async function main() {
   $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };
   $('st-resync').onclick = async () => { W.reset_state(); await sync(); };
   const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (!s && localStorage.getItem(OLD_TESTNET_KEY)) $('legacy-hint').classList.remove('hidden');
   if (s) { $('u-addr').textContent = 'Address ' + s.addr.slice(0, 22) + '…' + s.addr.slice(-8); show('v-unlock'); } else show('v-welcome');
   window.__veyWalletReady = true;
 }

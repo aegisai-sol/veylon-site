@@ -1,7 +1,9 @@
 // Veylon v2 site core: header + honest status bar, Simple/Advanced mode, node (RPC) connection with failover,
 // OS detection, footer. No external libraries, no trackers.
 'use strict';
-const VEY = {cfg: null, endpoint: null, root: (() => { const s = document.currentScript || document.querySelector('script[src*="site.js"]'); return (s && s.dataset.root) || './'; })()};
+const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*="site.js"]');
+const VEY = {cfg: null, endpoint: null, root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: (VEY_SCRIPT && VEY_SCRIPT.dataset.net) === 'mainnet' ? 'mainnet' : 'testnet'};
+const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';
 VEY.mode = localStorage.getItem('vey.mode') === 'adv' ? 'adv' : 'simple';
 async function veyCfg() {
   if (!VEY.cfg) VEY.cfg = await fetch(VEY.root + 'network.json', {cache: 'no-store'}).then(r => r.json());
@@ -17,7 +19,8 @@ const VEY_PAGES = [['index.html', 'Home'], ['download.html', 'Download'], ['wall
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
-  sb.innerHTML = `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet v2.0.0 &middot; real value &middot; shielded, EVM and bridges are not externally audited</span>
+    <span class="st-main"><span class="dot warn"></span>Genesis: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
     <span class="st-main"><span class="dot warn"></span>Mainnet: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
   h.innerHTML = `<div class="wrap"><a class="brand" href="${R}index.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
@@ -40,8 +43,13 @@ function veyShort(u) { return (u || '').replace(/^https?:\/\//, ''); }
 // Candidate node endpoints, in order: user setting, this site's own origin (when the node serves the site), local node, public list.
 async function veyEndpoints() {
   const c = await veyCfg(), out = [];
-  const custom = localStorage.getItem('vey.rpc'); if (custom) out.push(custom.replace(/\/$/, ''));
+  const custom = localStorage.getItem(veyRpcKey()); if (custom) out.push(custom.replace(/\/$/, ''));
   if (location.protocol.startsWith('http')) out.push(location.origin);
+  if (VEY.net === 'mainnet') {
+    // a node on this computer first, then the public mainnet seeds (Railway, Render)
+    out.push('http://127.0.0.1:' + c.mainnet.rpc_port, ...(c.mainnet.endpoints || []));
+    return [...new Set(out)];
+  }
   out.push(...(c.testnet.local_endpoints || []));
   if (c.testnet.endpoints_live) out.push(...(c.testnet.endpoints || []));  // planned public seeds are skipped until they are online
   return [...new Set(out)];
@@ -49,7 +57,14 @@ async function veyEndpoints() {
 async function veyProbe(e) {
   const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json(); if (!j.chain_id || !String(j.chain_id).includes('testnet-v2')) throw new Error('not a Veylon testnet-v2 node');
+  const j = await r.json();
+  if (VEY.net === 'mainnet') {
+    const want = (await veyCfg()).mainnet.mainnet_genesis_hash;
+    if (j.chain_id !== 'veylon-mainnet') throw new Error('not a Veylon mainnet node');
+    if (want && j.genesis_hash !== want) throw new Error('mainnet genesis hash mismatch (expected ' + want.slice(0, 8) + '...)');
+    return e;
+  }
+  if (!j.chain_id || !String(j.chain_id).includes('testnet-v2')) throw new Error('not a Veylon testnet-v2 node');
   return e;
 }
 async function veyEndpoint() {
@@ -79,17 +94,17 @@ async function veyPost(path, body) {
 }
 function veyRpcDialog() {
   const d = document.createElement('dialog');
-  d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">Default: your own node on this computer (<code>http://127.0.0.1:8545</code>, started with the Veylon Node app). You can also enter the address of any public testnet-v2 node.</p>
-    <label>Node address</label><input id="vey-rpc-in" placeholder="http://127.0.0.1:8545" value="${localStorage.getItem('vey.rpc') || ''}">
+  d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">Default: your own node on this computer (<code>http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}</code>, started with the Veylon Node app). You can also enter the address of any public ${VEY.net === 'mainnet' ? 'mainnet' : 'testnet-v2'} node.</p>
+    <label>Node address</label><input id="vey-rpc-in" placeholder="http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}" value="${localStorage.getItem(veyRpcKey()) || ''}">
     <p id="vey-rpc-msg" class="small mut"></p><div class="row"><button class="btn" id="vey-rpc-ok">Test &amp; save</button><button class="btn sec" id="vey-rpc-clear">Use defaults</button><button class="btn sec" id="vey-rpc-no">Close</button></div>`;
   document.body.append(d); d.showModal();
   d.querySelector('#vey-rpc-no').onclick = () => d.close();
-  d.querySelector('#vey-rpc-clear').onclick = () => { localStorage.removeItem('vey.rpc'); location.reload(); };
+  d.querySelector('#vey-rpc-clear').onclick = () => { localStorage.removeItem(veyRpcKey()); location.reload(); };
   d.querySelector('#vey-rpc-ok').onclick = async () => {
     const v = d.querySelector('#vey-rpc-in').value.trim().replace(/\/$/, ''); const m = d.querySelector('#vey-rpc-msg');
     const u = /^https?:\/\//.test(v) ? v : 'http://' + v;
     m.textContent = 'Testing ' + u + ' ...';
-    try { await veyProbe(u); localStorage.setItem('vey.rpc', u); m.textContent = 'Connected. Reloading...'; location.reload(); }
+    try { await veyProbe(u); localStorage.setItem(veyRpcKey(), u); m.textContent = 'Connected. Reloading...'; location.reload(); }
     catch (e) { m.textContent = 'Could not connect: ' + e.message; }
   };
 }
@@ -111,10 +126,10 @@ async function veyCopy(t) { try { await navigator.clipboard.writeText(t); veyToa
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) { const s = document.getElementById(b.dataset.copy); veyCopy(s ? (s.value || s.textContent) : b.dataset.copy); } });
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
-  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; public beta testnet</div>
+  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
     <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
-    <p class="small" style="margin-top:12px">Prototype software, not audited. Testnet coins have no monetary value and the chain may be reset. Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
-    No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded disabled on mainnet until external audit T12); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;
+    <p class="small" style="margin-top:12px">Prototype software, not audited. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
+    No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded is ON at mainnet genesis WITHOUT an external audit, high risk); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;
   document.body.append(f);
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
 }

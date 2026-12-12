@@ -1,7 +1,7 @@
 {
-  "name": "Veylon Wallet (testnet v2)",
+  "name": "Veylon Wallet (Mainnet)",
   "short_name": "Veylon",
-  "description": "Post-quantum Veylon wallet. Keys are created and kept on this device. Testnet coins have no value.",
+  "description": "Post-quantum Veylon wallet. Keys are created and kept on this device. Mainnet v2.0.0: coins can have real value.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

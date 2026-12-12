@@ -20,8 +20,8 @@
   {
    "platform": "linux-x86_64",
    "file": "veylon-2.0.0-linux-x86_64.tar.gz",
-   "size": 13994152,
-   "sha256": "68f33fcc1f678cc05f2e5ffbaf3893e194e95b95168070bc86a17d30524c7172",
+   "size": 14040938,
+   "sha256": "3dc90af965bb418eded1977999a069ab83f2ba3f51ec9bcb01a4fdc339bd8263",
    "contains": [
     "veylon-node",
     "veylon-wallet",
@@ -37,8 +37,8 @@
   {
    "platform": "windows-x86_64",
    "file": "veylon-2.0.0-windows-x86_64.zip",
-   "size": 19364647,
-   "sha256": "48f9a93bc22567188d91ba5a5de58cec64276cd4fcd6737d3deabfc02ceee31d",
+   "size": 19410354,
+   "sha256": "76d4a5b4621d945c82028c541e07ee6dac79294df729320536001fb9556e96a9",
    "contains": [
     "veylon-node.exe",
     "veylon-wallet.exe",
