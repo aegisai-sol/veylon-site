@@ -1,6 +1,8 @@
 /* Veylon splash: enter on click / tap / Enter / Space / TV remote OK, or automatically after 5 s; only on the first visit. No external code. */
 (function () {
   'use strict';
+  // Keep every page on the newest published version (see sw.js).
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(function () {});
   var TARGET = 'home.html', WAIT = 5000, seen = false;
   try { seen = localStorage.getItem('vey.seen') === '1'; localStorage.setItem('vey.seen', '1'); } catch (e) {}
   if (seen && location.search !== '?intro') { location.replace(TARGET); return; }

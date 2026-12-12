@@ -3,6 +3,8 @@
 'use strict';
 const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*="site.js"]');
 const VEY = {cfg: null, endpoint: null, root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: (VEY_SCRIPT && VEY_SCRIPT.dataset.net) === 'mainnet' ? 'mainnet' : 'testnet'};
+// Keep every page on the newest published version (see sw.js).
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(VEY.root + 'sw.js', {updateViaCache: 'none'}).catch(() => {});
 const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';
 VEY.mode = localStorage.getItem('vey.mode') === 'adv' ? 'adv' : 'simple';
 async function veyCfg() {
