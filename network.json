@@ -81,7 +81,7 @@
    "EVM transactions must carry value 0 for now (fees paid in VEY)",
    "bridges_enabled=true but 0 relayer committees and no Ethereum/Solana lock contracts: bridge deposits / withdrawals are rejected",
    "VRC tokens exist in the code, but the tokens / Forge L2 UI is off",
-   "web wallet: transparent send only; unshield, EVM and HTLC are CLI only",
+   "web wallet: scans shielded notes and builds shielded payments (STARK proof, not zero-knowledge); .vey registration spends from the transparent account; unshield, EVM and HTLC are CLI only; no wallet builds a transparent Transfer while shielded transactions are enabled",
    "Windows bundle tested under Wine only (no native Windows test yet); no macOS build",
    "state_root is not in block headers yet, so light-client account proofs are not trustless yet"
   ],
@@ -99,5 +99,11 @@
   "base": "downloads/",
   "manifest": "downloads/release.json",
   "checksums": "downloads/SHA256SUMS.txt"
+ },
+ "whitepaper": {
+  "html": "whitepaper.html",
+  "pdf": "Veylon-Whitepaper-v2.0.0.pdf",
+  "version": "2.0.0",
+  "revision": "2026-12-12"
  }
 }

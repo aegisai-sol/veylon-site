@@ -91,3 +91,15 @@ body.mode-adv details.adv{display:block}
 .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.9rem}
 .arr{align-self:center;color:var(--c)}@media(max-width:640px){.arr{display:none}}
 .hero{isolation:isolate}canvas#veylon-net{z-index:-1}
+
+/* whitepaper page */
+.wp-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:34px;align-items:start}
+.wp-toc{position:sticky;top:84px;font-size:.88rem;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--card)}
+.wp-toc ul{list-style:none;margin:0;padding:0}.wp-toc li{margin:0 0 6px}.wp-toc a{color:var(--t2)}.wp-toc a:hover{color:var(--c)}
+.wp{min-width:0;max-width:860px}.wp h2{margin-top:1.6em;padding-top:.4em;border-top:1px solid var(--line);scroll-margin-top:84px}.wp h2:first-child{margin-top:0;border-top:0}
+.wp h3{margin-top:1.4em;color:var(--t2);scroll-margin-top:84px}.wp ul,.wp ol{margin:0 0 1em;padding-left:1.4em}.wp li{margin-bottom:.35em}
+.wp .tbl{margin:0 0 1.2em}.wp .tbl table{min-width:520px}.wp .tbl th,.wp .tbl td{font-size:.86rem}
+.wp .notice{margin:0 0 1.4em}.wp-end{margin-top:2em}
+.hero .row{margin-top:18px}
+@media(max-width:900px){.wp-layout{grid-template-columns:1fr}.wp-toc{position:static}}
+@media print{body{background:#fff;color:#000}header.top,.statusbar,footer,.wp-toc{display:none}}

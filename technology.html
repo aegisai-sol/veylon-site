@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Technology: Veylon</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta name="theme-color" content="#120A2E">
+<title>Technology: Veylon</title><meta name="description" content="Veylon: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Technology: Veylon"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Technology: Veylon"><meta property="og:description" content="Veylon: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
 
 <div class="hero"><h1>Technology <span class="pill pq">Post-quantum</span></h1>
-<p>Every layer that depends on public-key cryptography uses NIST post-quantum standards, and every key, signature and proof carries an algorithm ID, so the chain can move to newer algorithms by miner vote without a reset. We use standard, reviewed crates for all cryptography; we never invent crypto. Where something is not finished, this page says so.</p></div>
+<p>Every layer that depends on public-key cryptography uses NIST post-quantum standards, and every key, signature and proof carries an algorithm ID, so the chain can move to newer algorithms by miner vote without a reset. We use standard, reviewed crates for all cryptography; we never invent crypto. Where something is not finished, this page says so.</p><div class="row"><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn sec" href="Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF</a></div></div>
 
 <section><h2>Stack</h2><div class="tbl"><table>
 <tr><th>Layer</th><th>Technology</th><th>Why it matters</th><th>Status</th></tr>
@@ -17,7 +17,7 @@
 <tr><td>Note encryption</td><td>ML-KEM-768 (NIST FIPS 203), crate <code>fips203</code></td><td>Only the recipient can decrypt a payment note, also against future quantum decryption ("harvest now, decrypt later").</td><td><span class="pill live">Live on testnet</span></td></tr>
 <tr><td>Hashing</td><td>BLAKE3 with domain separation (Merkle tree, IDs, PoW core)</td><td>Hash functions only lose about half their security to Grover's algorithm; 256-bit outputs stay strong.</td><td><span class="pill live">Live on testnet</span></td></tr>
 <tr><td>Proof of work</td><td>QV-RAM v1: 2 GiB dataset, 256 MiB light-verify cache, dependent random reads (memory-latency bound) + state-bound reads of recent note commitments</td><td>Speed is limited by memory latency, which is similar across normal PCs; this narrows (does not remove) the GPU/ASIC/datacenter advantage. State-bound mining means a miner must hold recent chain state, i.e. run a real full node.</td><td><span class="pill live">Live on testnet</span>; GPU (OpenCL) kernel tested on a CPU OpenCL runtime only, no GPU hardware measurements yet</td></tr>
-<tr><td>Difficulty</td><td>LWMA (45-block window), per-block caps, 15 s target</td><td>Reacts quickly to hashrate swings, so a big miner arriving or leaving does not stall or flood the chain.</td><td><span class="pill live">Live on testnet</span></td></tr>
+<tr><td>Difficulty</td><td>LWMA (45-block window), per-block caps, 10 s target on mainnet (15 s on the public testnet v2)</td><td>Reacts quickly to hashrate swings, so a big miner arriving or leaving does not stall or flood the chain.</td><td><span class="pill live">Live on testnet</span></td></tr>
 <tr><td>Privacy</td><td>Shielded notes: commitments, nullifiers, encrypted outputs; explorer sees no amounts or parties</td><td>Hides amounts and parties once the proof is zero-knowledge; not private by default today.</td><td><span class="pill live">Live on testnet</span> for the note model. <span class="pill warn">NOT YET ZK</span> shielded transactions are ON at mainnet v2.0.0 genesis (owner decision 2026-12-12) WITHOUT an external audit of the STARK proof system; soundness and zero-knowledge are not third-party verified. High risk.</td></tr>
 <tr><td>P2P network</td><td>Signed ML-DSA-65 hellos, peer exchange, persistent peers.dat, 8 outbound peers with network-group diversity, rotation, LAN discovery, WebSocket transport</td><td>No central servers: our seed nodes are only a first contact; once you know peers you never need them again.</td><td><span class="pill live">Live on testnet</span>. Transport encryption is TLS (classical) for wss://; a post-quantum (ML-KEM) transport is <span class="pill">Planned</span></td></tr>
 <tr><td>Upgrades</td><td>QIP process + BIP9-style activation: 2016-block window, 90% of blocks must signal, timeout &rarr; FAILED</td><td>No admin keys and no kill switch: rules change only if miners adopt them; old nodes keep following soft forks.</td><td><span class="pill live">Live on testnet</span></td></tr>
@@ -35,14 +35,14 @@
  <div class="step"><b>3. Gossip</b><br><span class="mut">Any peer relays it through the mesh; no server needed.</span></div><span class="arr">&rarr;</span>
  <div class="step"><b>4. Mine</b><br><span class="mut">A miner puts it in a block and searches QV-RAM nonces.</span></div><span class="arr">&rarr;</span>
  <div class="step"><b>5. Verify</b><br><span class="mut">Every node checks PoW (light mode, 256 MiB), difficulty, signatures, nullifiers, supply.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>6. Finality</b><br><span class="mut">Heaviest chain wins; probabilistic like Bitcoin. 10 confirmations recommended (~2.5 min).</span></div>
+ <div class="step"><b>6. Finality</b><br><span class="mut">Heaviest chain wins; probabilistic like Bitcoin. 10 confirmations recommended (~100 s at 10 s blocks).</span></div>
 </div></section>
 
 <section><h2>Comparison (public facts)</h2><div class="tbl"><table>
 <tr><th></th><th>Veylon</th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr>
 <tr><td>Signatures</td><td>ML-DSA-65 (post-quantum)</td><td>ECDSA / Schnorr on secp256k1</td><td>ECDSA on secp256k1</td><td>Ed25519</td></tr>
 <tr><td>Consensus</td><td>Proof of work (QV-RAM)</td><td>Proof of work (SHA-256)</td><td>Proof of stake (since 2022)</td><td>Proof of stake + Proof of History</td></tr>
-<tr><td>Block time</td><td>15 s target</td><td>~10 min</td><td>12 s slots</td><td>~0.4 s slots</td></tr>
+<tr><td>Block time</td><td>10 s target (mainnet)</td><td>~10 min</td><td>12 s slots</td><td>~0.4 s slots</td></tr>
 <tr><td>Privacy</td><td>Shielded notes ON at mainnet genesis (unaudited)</td><td>Transparent</td><td>Transparent</td><td>Transparent</td></tr>
 <tr><td>Supply</td><td>1B cap, no premine</td><td>21M cap, no premine</td><td>No fixed cap</td><td>Inflationary, no fixed cap</td></tr>
 <tr><td>Crypto-agility</td><td>Algorithm IDs + key migration built in</td><td>Would need new address types via soft fork</td><td>Research stage</td><td>Research stage</td></tr>

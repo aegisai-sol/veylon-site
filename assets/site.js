@@ -15,7 +15,7 @@ function veySetMode(m) {
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
-const VEY_PAGES = [['index.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs']];
+const VEY_PAGES = [['index.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -127,7 +127,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-copy
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
-    <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
+    <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
     <p class="small" style="margin-top:12px">Prototype software, not audited. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
     No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded is ON at mainnet genesis WITHOUT an external audit, high risk); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;
   document.body.append(f);

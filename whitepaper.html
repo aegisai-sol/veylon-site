@@ -1,0 +1,611 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whitepaper: Veylon</title><meta name="description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an honest security disclosure."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Whitepaper: Veylon"><meta property="og:description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an honest security disclosure."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"></head><body>
+<main class="wrap">
+
+<div class="hero"><h1>Whitepaper <span class="pill pq">Mainnet v2.0.0</span></h1>
+<p class="lead">A post-quantum, proof-of-work Layer 1 blockchain with a fixed supply, no premine and no dev fee</p>
+<p class="mut small">Document revision: 2026-12-12 · Protocol: Veylon Mainnet v2.0.0 · Chain ID: <code>veylon-mainnet</code> · Native coin: VEY</p>
+<div class="row"><a class="btn big" href="./Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF (Veylon-Whitepaper-v2.0.0.pdf)</a><a class="btn sec big" href="./technology.html">Technology</a><a class="btn sec big" href="./docs.html">Docs</a></div></div>
+
+<section class="wp-layout"><aside><nav class="wp-toc" aria-label="Contents">
+<ul>
+<li><a href="#1-abstract">1. Abstract</a></li>
+<li><a href="#2-design-goals">2. Design Goals</a></li>
+<li><a href="#3-post-quantum-cryptography">3. Post-Quantum Cryptography</a></li>
+<li><a href="#4-qv-ram-v1-proof-of-work-and-monetary-policy">4. QV-RAM v1 Proof of Work and Monetary Policy</a></li>
+<li><a href="#5-block-and-transaction-architecture">5. Block and Transaction Architecture</a></li>
+<li><a href="#6-shielded-transactions-and-honest-proof-system-status">6. Shielded Transactions and Honest Proof-System Status</a></li>
+<li><a href="#7-evm-sandbox-htlcs-and-bridges">7. EVM Sandbox, HTLCs and Bridges</a></li>
+<li><a href="#8-vey-naming-and-node-modes">8. .vey Naming and Node Modes</a></li>
+<li><a href="#9-mainnet-v200-genesis-and-security-disclosure">9. Mainnet v2.0.0 Genesis and Security Disclosure</a></li>
+<li><a href="#10-roadmap">10. Roadmap</a></li>
+<li><a href="#appendix-a-parameter-summary">Appendix A. Parameter Summary</a></li>
+<li><a href="#appendix-b-verify-it-yourself">Appendix B. Verify It Yourself</a></li>
+<li><a href="#appendix-c-references">Appendix C. References</a></li>
+</ul>
+</nav>
+</aside>
+<article class="wp">
+
+<div class="notice wp-warn"><p><strong>Read this first.</strong> Veylon Mainnet v2.0.0 holds real value and has <strong>not</strong> had an external, third-party security audit. Shielded transactions, the EVM and HTLC atomic swaps are enabled at genesis by owner decision, without an audit. The shielded proof system is <strong>not zero-knowledge</strong> and Veylon is <strong>not private by default</strong>. Bugs may cause loss of funds. Start with small amounts. Section 9 lists what is live, what is partial and what is not built.</p></div>
+<h2 id="1-abstract">1. Abstract</h2>
+<p>Veylon is a Layer 1 blockchain designed from scratch so that its public-key cryptography does not rely on elliptic curves or RSA, which a large quantum computer running Shor's algorithm would break. Accounts and transactions are signed with <strong>ML-DSA-65 (NIST FIPS 204)</strong>. Payment notes in the shielded pool are encrypted to their recipient with <strong>ML-KEM-768 (NIST FIPS 203)</strong>. Hashing uses <strong>BLAKE3</strong> with domain separation.</p>
+<p>Blocks are produced by CPU-oriented, memory-bound <strong>proof of work (QV-RAM v1)</strong> with a 10-second target block time. The supply is capped at <strong>1,000,000,000 VEY</strong>, with <strong>0 premine</strong>, <strong>0 dev fee</strong>, a 6-month linear slow start and a smooth emission whose unmined reserve halves every 4 years. Every coin is released by mining; no allocation exists at genesis.</p>
+<p>Veylon Mainnet v2.0.0 starts at <strong>2026-12-12 10:12:00 UTC (12:12:00 EET)</strong> with a locked genesis hash that anyone can recompute. This paper describes what the software does today, states which components are unaudited, and separates working features from scaffolding and plans. It does not promise a price, a listing or a return.</p>
+<h2 id="2-design-goals">2. Design Goals</h2>
+<ol>
+<li><strong>Quantum-resistant authorization.</strong> No transaction on Veylon is authorized by ECDSA, Ed25519 or any other discrete-log scheme. EVM contracts may call the Ethereum <code>ecrecover</code> precompile for compatibility, but an ECDSA signature never authorizes movement of VEY.</li>
+<li><strong>Fair launch.</strong> No premine, no team allocation, no investor allocation, no protocol dev fee. The full 1,000,000,000 VEY sit in an unmined reserve that only proof-of-work blocks can release.</li>
+<li><strong>Hardware that ordinary people own.</strong> Mining is bound by memory latency, not raw arithmetic throughput, so that a normal PC with enough RAM is competitive. This narrows, but does not remove, the advantage of GPUs, ASICs and data centers.</li>
+<li><strong>Honest verification.</strong> Every node verifies everything: proof of work, difficulty, signatures, nullifiers and the supply invariant. A node can run as archive, pruned or light node.</li>
+<li><strong>Crypto-agility.</strong> Keys, signatures and proofs carry algorithm identifiers so that algorithms can be added, migrated and retired by miner vote without a chain reset.</li>
+<li><strong>Truthful disclosure.</strong> Components that are not audited, not zero-knowledge or not finished are labelled as such in this paper, on the website and in the machine-readable <code>network.json</code>.</li>
+</ol>
+<h2 id="3-post-quantum-cryptography">3. Post-Quantum Cryptography</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Algorithm</th>
+<th>Standard</th>
+<th>Status at Mainnet v2.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account and transaction signatures</td>
+<td>ML-DSA-65 (public key 1,952 bytes, signature 3,309 bytes)</td>
+<td>NIST FIPS 204</td>
+<td>Active at genesis</td>
+</tr>
+<tr>
+<td>Backup signatures</td>
+<td>SLH-DSA-SHAKE-128s (hash-based)</td>
+<td>NIST FIPS 205</td>
+<td>Implemented, not active at genesis; activation by miner vote</td>
+</tr>
+<tr>
+<td>High-value accounts</td>
+<td>Hybrid: ML-DSA-65 and SLH-DSA both must verify</td>
+<td>FIPS 204 + 205</td>
+<td>Implemented, not active at genesis; activation by miner vote</td>
+</tr>
+<tr>
+<td>Note encryption (shielded outputs)</td>
+<td>ML-KEM-768 (ciphertext 1,088 bytes)</td>
+<td>NIST FIPS 203</td>
+<td>Active at genesis</td>
+</tr>
+<tr>
+<td>Hashing, Merkle trees, IDs, PoW core</td>
+<td>BLAKE3, domain-separated</td>
+<td>n/a</td>
+<td>Active at genesis</td>
+</tr>
+<tr>
+<td>In-circuit hash for shielded proofs</td>
+<td>Rescue-Prime (f128, width 6, 15 rounds, alpha 3)</td>
+<td>n/a</td>
+<td>Active at genesis; not externally reviewed</td>
+</tr>
+<tr>
+<td>P2P direct links</td>
+<td>ML-DSA-65 signed hello; optional <code>pq://</code> transport using ML-KEM</td>
+<td>n/a</td>
+<td>Present in node code; public seeds use <code>wss://</code> (classical TLS at the edge)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Addresses.</strong> Mainnet addresses start with <code>vey1</code> and carry a network-bound checksum, so a testnet address (<code>veyt1</code>) fails to decode as a mainnet address and the reverse. The public testnet-v2 is a separate chain with separate coins that have no value.</p>
+<p><strong>Key sizes have a cost.</strong> An ML-DSA-65 signature is 3,309 bytes, against about 64 bytes for Ed25519. A Veylon block therefore holds fewer transactions per byte than a classical chain. The consensus limit is 500 transactions per block, and the size of real blocks is bounded in practice by signature and proof size.</p>
+<p><strong>Crypto-agility.</strong> Each public key, signature and proof is tagged with an algorithm ID. An algorithm moves through <em>Active → Migrating → Retired</em>, activated and retired only by BIP9-style miner signalling. A key-migration transaction type (<code>KeyMigrate</code>) lets an owner move funds to a new algorithm. The proof-of-ownership path for fully retired keys is planned, not built.</p>
+<p><strong>Hash functions.</strong> Grover's algorithm gives a quadratic speed-up against hashing, so 256-bit BLAKE3 outputs keep about 128 bits of quantum security. Veylon does not use a new or home-made primitive for signatures, encryption or hashing: the signature and KEM algorithms are the NIST standards through the <code>fips204</code>, <code>fips203</code> and <code>fips205</code> crates, and BLAKE3 is an existing standard hash.</p>
+<h2 id="4-qv-ram-v1-proof-of-work-and-monetary-policy">4. QV-RAM v1 Proof of Work and Monetary Policy</h2>
+<h3 id="41-the-qv-ram-v1-work-function">4.1 The QV-RAM v1 work function</h3>
+<p>QV-RAM v1 is a "proof of RAM" work function built only from BLAKE3. It is not new cryptography; it is a work function whose speed is bounded by memory latency.</p>
+<ol>
+<li><strong>Epoch cache (256 MiB).</strong> Filled sequentially, then mixed by three data-dependent passes from an epoch seed (the hash of a block about 64 blocks before the epoch start). An epoch lasts 2,048 blocks.</li>
+<li><strong>Dataset (2 GiB).</strong> Dataset item <em>i</em> is a BLAKE3 chain over 8 pseudo-randomly chosen cache items. Miners keep the whole 2 GiB dataset in RAM ("fast mode").</li>
+<li><strong>Hash.</strong> A hash performs 2,048 <em>dependent</em> random 64-byte reads: the address of the next read depends on the data just read, so one hash cannot be parallelised and is bounded by DRAM latency.</li>
+<li><strong>State binding.</strong> Every 16 reads, the walk also mixes in a pseudo-randomly selected note commitment from the chain's commitment list, as of a deep ancestor (64-block state epoch, 64-block lag). Without that list (about 32 bytes per note ever created) the hash cannot be computed, so a miner has to hold recent chain state, that is, to run a real full node.</li>
+<li><strong>Light verification.</strong> A verifier recomputes only the items a hash touches from the 256 MiB cache (milliseconds per hash). Every node, including a small one, can therefore verify proof of work without the 2 GiB dataset.</li>
+</ol>
+<p><strong>Honest limits.</strong> Memory-latency-bound work narrows, but does not eliminate, the advantage of specialised hardware. No GPU or ASIC hash-rate measurements exist for QV-RAM v1. The mainnet genesis contains a GPU algorithm parameter set, but the GPU algorithm is <strong>off</strong> at Mainnet v2.0.0: all blocks are CPU QV-RAM blocks.</p>
+<h3 id="42-difficulty-and-block-time">4.2 Difficulty and block time</h3>
+<ul>
+<li>Target block time: <strong>10 seconds</strong>.</li>
+<li>Difficulty adjusts every block with <strong>LWMA</strong> (linearly weighted moving average) over a 45-block window.</li>
+<li>Per-block downward step is capped at 10%. If the last 6 blocks average less than one fifth of the target interval, an emergency escalation raises difficulty.</li>
+<li>Block timestamps must exceed the median of the previous 11 blocks and may not lie more than 120 seconds in the future.</li>
+<li>Maximum reorganisation depth is 100 blocks. Finality is probabilistic, as in Bitcoin; waiting for about 10 confirmations (roughly 100 seconds) is a sensible minimum for small payments and more for large ones.</li>
+</ul>
+<h3 id="43-supply-and-emission">4.3 Supply and emission</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hard cap</td>
+<td>1,000,000,000 VEY (1 VEY = 10^9 base units, 9 decimals)</td>
+</tr>
+<tr>
+<td>Premine</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Dev fee / treasury cut</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Release mechanism</td>
+<td>Unmined reserve of 1,000,000,000 VEY, released only by mining</td>
+</tr>
+<tr>
+<td>Per-block subsidy</td>
+<td><code>unmined_reserve / 18,211,197</code></td>
+</tr>
+<tr>
+<td>Slow start</td>
+<td>Linear ramp over the first 1,577,880 blocks (6 months at 10 s): subsidy × (height + 1) / 1,577,880</td>
+</tr>
+<tr>
+<td>Half-life</td>
+<td>The unmined reserve halves about every 12.6 million blocks (4 years)</td>
+</tr>
+<tr>
+<td>Block fees</td>
+<td>Paid to the miner on top of the subsidy</td>
+</tr>
+</tbody>
+</table></div>
+<p>The subsidy is a fixed function of block height and cannot be changed by hash rate. The following figures are computed from the consensus formula, assuming blocks exactly at the 10-second target (real timing will vary):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Point in time</th>
+<th>Cumulative mined</th>
+<th>Next full-rate subsidy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block 0</td>
+<td>0 VEY</td>
+<td>about 0.00003 VEY (slow start)</td>
+</tr>
+<tr>
+<td>End of slow start (6 months)</td>
+<td>about 42.4 million VEY (4.2%)</td>
+<td>about 52.6 VEY per block</td>
+</tr>
+<tr>
+<td>1 year</td>
+<td>about 121.9 million VEY (12.2%)</td>
+<td>about 48.2 VEY per block</td>
+</tr>
+<tr>
+<td>2 years</td>
+<td>about 261.6 million VEY (26.2%)</td>
+<td>about 40.5 VEY per block</td>
+</tr>
+<tr>
+<td>4 years</td>
+<td>about 477.9 million VEY (47.8%)</td>
+<td>about 28.7 VEY per block</td>
+</tr>
+<tr>
+<td>8 years</td>
+<td>about 738.9 million VEY (73.9%)</td>
+<td>about 14.3 VEY per block</td>
+</tr>
+<tr>
+<td>12 years</td>
+<td>about 869.5 million VEY (86.9%)</td>
+<td>about 7.2 VEY per block</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because the slow start delays emission, slightly less than half of the supply is mined by the 4-year mark. The decay never reaches exactly zero; the total approaches, but never exceeds, 1,000,000,000 VEY. The code checks the supply invariant after every block: shielded pool + accounts + unclaimed vesting + bonded stake + unbonding + reward reserve + burned + HTLC-locked equals exactly 1,000,000,000 VEY. Fee burns reduce circulating supply below the cap; they never increase it.</p>
+<h3 id="44-mining-and-the-built-in-pool">4.4 Mining and the built-in pool</h3>
+<p>Anyone can mine with <code>veylon-node mine</code> or the <code>veylon-miner</code> binary. Every <code>veylon-node</code> also contains an optional <strong>pool server</strong> (off by default). It pays a <strong>PPLNS</strong> split (pay per last N shares; default window of 200 shares, weighted by share difficulty) directly in the block's coinbase. The pool operator can set a pool fee between 0 and 5%; the default is 0, and the protocol itself has no dev fee. Pool endpoints run on the node's existing RPC port.</p>
+<p><strong>Launch gate.</strong> Before the genesis time, nodes run RPC and P2P but refuse mining and transactions. The gate opens by itself at 2026-12-12 10:12:00 UTC; no restart is needed. The public seeds do not mine, so the chain advances only when miners run nodes.</p>
+<h2 id="5-block-and-transaction-architecture">5. Block and Transaction Architecture</h2>
+<h3 id="51-block-header">5.1 Block header</h3>
+<p>A Veylon proof-of-work header contains: chain ID, version (low 16 bits protocol version, higher bits miner signalling), height, parent hash, transaction root (BLAKE3 over the ordered transaction hashes), timestamp, algorithm ID, difficulty and nonce. There is <strong>no state root in the header yet</strong>. As a consequence, light clients can verify headers, proof of work and transaction inclusion, but account-balance proofs are not trustless until a state root is committed by a future consensus upgrade.</p>
+<h3 id="52-transaction-types">5.2 Transaction types</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Transactions</th>
+<th>Authorization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transparent accounts</td>
+<td><code>Transfer</code>, <code>TokenCreate</code>, <code>TokenTransfer</code>, <code>DomainRegister</code>, <code>L2Commit</code>, <code>KeyMigrate</code></td>
+<td>ML-DSA-65 (or algorithm-tagged) signature</td>
+</tr>
+<tr>
+<td>Block reward</td>
+<td><code>Coinbase</code></td>
+<td>Created by the miner: pays the subsidy and fees as shielded notes (amounts public, recipients hidden)</td>
+</tr>
+<tr>
+<td>Shielded</td>
+<td><code>Shielded</code> (shielded transfer), <code>Unshield</code> (move value to a transparent account)</td>
+<td>STARK proof + one-time ML-DSA-65 binding signature</td>
+</tr>
+<tr>
+<td>EVM</td>
+<td><code>EvmDeploy</code>, <code>EvmCall</code></td>
+<td>ML-DSA-65 account signature; value must be 0</td>
+</tr>
+<tr>
+<td>Atomic swaps</td>
+<td><code>HtlcCreate</code>, <code>HtlcClaim</code>, <code>HtlcRefund</code></td>
+<td>ML-DSA-65</td>
+</tr>
+<tr>
+<td>Bridges</td>
+<td><code>BridgeDeposit</code>, <code>BridgeWithdraw</code>, <code>BridgeRelease</code>, <code>BridgeForcedExit</code></td>
+<td>Present in the protocol; rejected at genesis (Section 7.3)</td>
+</tr>
+<tr>
+<td>Staking and governance (legacy PoS scaffold)</td>
+<td><code>Stake</code>, <code>Unstake</code>, <code>RegisterValidator</code>, <code>GovPropose</code>, <code>GovVote</code>, ...</td>
+<td>Scaffold only; not active</td>
+</tr>
+</tbody>
+</table></div>
+<p>The minimum transaction fee is <strong>0.00001 VEY</strong> (10,000 base units) and is paid to the miner. A block holds at most 500 transactions. Token creation costs 0.1 VEY (50% burned), and token transfers and L2 data commitments are priced by the fee schedule v2 (<code>docs/FEE-SCHEDULE-V2.md</code>). Fees are protocol rules, so a later protocol version can change them by miner vote.</p>
+<h3 id="53-transaction-lifecycle">5.3 Transaction lifecycle</h3>
+<ol>
+<li>The wallet builds and signs the transaction locally; keys never leave the device.</li>
+<li>The transaction is submitted to any node (<code>POST /api/submit</code> or JSON-RPC <code>veylon_submitTx</code>) and validated against the node's speculative state.</li>
+<li>It is gossiped through the peer-to-peer mesh.</li>
+<li>A miner includes it in a block and searches for a valid QV-RAM nonce.</li>
+<li>Every node verifies the proof of work, the difficulty, the signatures, the nullifiers and the supply invariant. The heaviest valid chain wins.</li>
+</ol>
+<h3 id="54-upgrades-and-governance">5.4 Upgrades and governance</h3>
+<p>There are no admin keys and no kill switch. Protocol changes follow the QIP (Veylon Improvement Proposal) process and activate by BIP9-style miner signalling: a 2,016-block window, 90% of blocks must signal, and a deployment that does not reach the threshold in time is marked failed. Nodes that fall behind a required upgrade stop rather than follow a chain they cannot validate.</p>
+<h2 id="6-shielded-transactions-and-honest-proof-system-status">6. Shielded Transactions and Honest Proof-System Status</h2>
+<h3 id="61-note-model">6.1 Note model</h3>
+<p>A shielded payment spends notes and creates new ones. Each note has a value and an owner tag, and appears on chain only as a <strong>commitment</strong> in a depth-32 Merkle tree. Spending reveals a <strong>nullifier</strong>, which prevents double spends without naming the note. Outputs are encrypted to the recipient with ML-KEM-768. A shielded bundle has up to 4 inputs and 4 outputs, an anchor (a Merkle root), a fee, a proof and a one-time ML-DSA-65 binding signature. A wallet finds its notes by trial decryption.</p>
+<h3 id="62-what-the-proof-system-is">6.2 What the proof system is</h3>
+<p>The proof system accepted by consensus at Mainnet v2.0.0 is <strong>Winterfell STARK v2</strong>, with identifier <code>veylon-stark-v2-rp128</code>. It proves in a single circuit that: each input note is in the tree under the anchor (32 Merkle levels), each nullifier is correctly derived, the spender knows the owner secret, each output commitment is well formed with its rho derived from the first nullifier, every value is a 64-bit number, and the balance holds: inputs = outputs + fee + public output.</p>
+<p>Measured on the project's build machine (single thread, release build): proving about 346 to 388 ms, verification about 4 ms, proof size about 65 KB, 127 bits of conjectured security (the proven bounds are lower: 71 bits in the list-decoding regime and 41 bits in the unique-decoding regime). There is no trusted setup. Adversarial tests (forged notes, wrong Merkle paths, wrong keys, forged nullifiers, value imbalance and 20,000 random single-bit flips) were all rejected.</p>
+<h3 id="63-what-it-is-not">6.3 What it is not</h3>
+<ul>
+<li>It is <strong>not zero-knowledge.</strong> Winterfell 0.13 does not mask the execution trace, so a proof may leak information about the witness (amounts and notes). The proof gives soundness; it does not give privacy against someone who reads the proof.</li>
+<li>It is <strong>not externally audited.</strong> Neither the circuit, nor the Rescue-Prime instantiation, nor the wallet code has had an independent review.</li>
+<li>Veylon is <strong>not private by default</strong>, and nothing in this paper promises confidentiality. Block rewards are created as shielded notes whose amounts are public. The shipped CLI and web wallets send ordinary payments as shielded transactions while shielded transactions are enabled (a transparent <code>Transfer</code> exists in the protocol, but neither wallet builds it at genesis). Because the proof is not zero-knowledge, treat amounts and notes in shielded transactions as potentially exposed.</li>
+<li>A <strong>v3-zk</strong> prover (a masked, zero-knowledge variant of the same circuit) exists in the source code, but it is <strong>not part of consensus</strong>. Activating it needs a QIP, miner signalling and a coordinated upgrade.</li>
+<li>Moving value between the transparent and shielded sides is visible: an <em>Unshield</em> transaction reveals its public amount.</li>
+</ul>
+<p>The shielded pool is enabled at genesis by owner decision, knowing these limits. Treat it as an experimental feature, not as a guarantee of confidentiality.</p>
+<h2 id="7-evm-sandbox-htlcs-and-bridges">7. EVM Sandbox, HTLCs and Bridges</h2>
+<h3 id="71-evm-sandbox">7.1 EVM sandbox</h3>
+<p>Veylon embeds the <strong>revm</strong> EVM (Prague rules, pure-Rust precompiles, no C crypto backends) in a deterministic, gas-metered sandbox. Contracts are deployed with <code>EvmDeploy</code> and called with <code>EvmCall</code>, both signed by an ML-DSA-65 account and paid in VEY. The relevant limits: gas price 1 base unit per gas, <strong>30,000,000 gas per block</strong>, code size at most 24,576 bytes, calldata at most 128 KiB, memory at most 16 MiB. The Ethereum-compatible chain ID reported on mainnet is <code>0x56450001</code>.</p>
+<p>Current restrictions:</p>
+<ul>
+<li><strong>Value must be 0.</strong> At Mainnet v2.0.0 an EVM transaction cannot transfer VEY; it pays its fee in VEY.</li>
+<li>EVM state is kept apart from VEY balances; a failed or reverted call changes nothing except the gas charged.</li>
+<li>Engine panics are contained and returned as errors. A flaw in the EVM would be a consensus failure, so this module is a high-risk surface.</li>
+<li>Dependency advisory: the EVM path pulls in <code>crypto-bigint 0.5.5</code> through <code>revm</code> and <code>k256</code> (RUSTSEC-2026-0387, timing variability). Veylon never uses secp256k1 keys for signing, and the EVM uses these crates only for public-data <code>ecrecover</code>, so no secret passes through them. It stays on the tracked-risk list until upstream moves to a fixed version.</li>
+</ul>
+<h3 id="72-htlc-atomic-swaps">7.2 HTLC atomic swaps</h3>
+<p>A hash-time-locked contract locks VEY under a hash lock until a refund height. The recipient claims with the preimage before that height; the sender refunds after it. Supported hash locks are <strong>SHA-256</strong>, <strong>HASH160</strong> (RIPEMD-160 of SHA-256) and <strong>BLAKE3</strong>, so a swap can pair with Bitcoin-style scripts on the other chain. HTLCs are created and settled by the CLI wallet; the web wallet does not build them.</p>
+<h3 id="73-bridges-flag-on-nothing-live">7.3 Bridges: flag on, nothing live</h3>
+<p>The bridges flag is <strong>on</strong> at genesis, but the genesis state contains <strong>0 relayer committees</strong> and no Ethereum or Solana lock contracts exist. Federated bridge deposits and withdrawals are therefore <strong>rejected</strong>: the node answers that there is no committee for the network. Adding a committee needs a protocol upgrade. Do not expect bridged assets at launch.</p>
+<h2 id="8-vey-naming-and-node-modes">8. .vey Naming and Node Modes</h2>
+<h3 id="81-vey-names">8.1 .vey names</h3>
+<p><code>.vey</code> names map a human-readable name to an account. A name is registered for a term with <code>DomainRegister</code> and paid from the transparent account:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Name length</th>
+<th>Price per term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 characters</td>
+<td>20 VEY</td>
+</tr>
+<tr>
+<td>4 characters</td>
+<td>5 VEY</td>
+</tr>
+<tr>
+<td>5 or more characters</td>
+<td>1 VEY</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registration needs a transparent balance (see Section 9.3). Fifty percent of each price is burned and fifty percent returns to the mining reward reserve, so name fees increase future miner rewards instead of funding an owner. Names resolve through the node API, which can return a phishing warning for look-alike names.</p>
+<h3 id="82-node-modes">8.2 Node modes</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Flag</th>
+<th>Stores</th>
+<th>Serves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Archive</strong> (default)</td>
+<td><code>--archive</code></td>
+<td>Every block body</td>
+<td>All blocks and transaction proofs for every height</td>
+</tr>
+<tr>
+<td><strong>Pruned</strong></td>
+<td><code>--pruned</code> (keeps the last 2,048 bodies by default)</td>
+<td>All headers, one state snapshot, recent bodies</td>
+<td>Full validation and mining; proofs for recent blocks</td>
+</tr>
+<tr>
+<td><strong>Light</strong></td>
+<td><code>--light-node</code></td>
+<td>Verified headers and note commitments only</td>
+<td>Verifies transaction proofs against its own headers; cannot mine</td>
+</tr>
+</tbody>
+</table></div>
+<p>Measured in the project's tests: a pruned node's disk use was about 27% of an archive node's on a 600-block test chain and converged to the same tip and state digest after a power cut with a torn final record. A light node synced and fully checked 640 headers in 16 ms and rejected forged proofs. Projections for one year of 10-second blocks, with the small test blocks: about 0.97 GB pruned against 9.6 GB archive. These are projections from test-chain data, not mainnet measurements, and real blocks with transactions are larger.</p>
+<h2 id="9-mainnet-v200-genesis-and-security-disclosure">9. Mainnet v2.0.0 Genesis and Security Disclosure</h2>
+<h3 id="91-genesis">9.1 Genesis</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>2.0.0</td>
+</tr>
+<tr>
+<td>Chain ID</td>
+<td><code>veylon-mainnet</code></td>
+</tr>
+<tr>
+<td>Start (genesis time)</td>
+<td><strong>2026-12-12 10:12:00 UTC</strong> = 12:12:00 EET; <code>genesis_time_ms = 1797070320000</code></td>
+</tr>
+<tr>
+<td>Genesis hash</td>
+<td><code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code></td>
+</tr>
+<tr>
+<td>Reproduce</td>
+<td><code>veylon-node mainnet-genesis --launch-time-ms 1797070320000</code></td>
+</tr>
+<tr>
+<td>Supply at genesis</td>
+<td>1,000,000,000 VEY in the unmined reserve; 0 accounts, 0 notes, 0 validators</td>
+</tr>
+<tr>
+<td>Address prefix</td>
+<td><code>vey1</code></td>
+</tr>
+<tr>
+<td>RPC / API port</td>
+<td>9545</td>
+</tr>
+<tr>
+<td>Public seeds</td>
+<td><code>https://qv-main-seed-production.up.railway.app</code> and <code>https://qv-main-seed-render.onrender.com</code> (read-only RPC, no mining, no faucet)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The genesis block is built into the binary; a node refuses a peer whose genesis hash differs. The web wallet and node software only accept the <code>veylon-mainnet</code> chain with this hash.</p>
+<h3 id="92-feature-status-at-genesis">9.2 Feature status at genesis</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>State</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mining, ML-DSA-65 accounts, transparent <code>Transfer</code> protocol rule</td>
+<td><strong>Live</strong></td>
+<td>Not externally audited; shipped wallets do not build <code>Transfer</code> while shielded is on</td>
+</tr>
+<tr>
+<td><code>.vey</code> names</td>
+<td><strong>Live</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Shielded transactions (Winterfell STARK v2)</td>
+<td><strong>Live, high risk</strong></td>
+<td>Not zero-knowledge, not audited, not private by default</td>
+</tr>
+<tr>
+<td>EVM sandbox (<code>EvmDeploy</code> / <code>EvmCall</code>)</td>
+<td><strong>Live, high risk</strong></td>
+<td>Value 0 only; not audited</td>
+</tr>
+<tr>
+<td>HTLC atomic swaps</td>
+<td><strong>Live, high risk</strong></td>
+<td>CLI only; not audited</td>
+</tr>
+<tr>
+<td>Built-in PPLNS pool; archive, pruned and light nodes</td>
+<td><strong>Live</strong></td>
+<td>Pool off by default</td>
+</tr>
+<tr>
+<td>Bridges</td>
+<td><strong>Flag on, inactive</strong></td>
+<td>0 relayer committees, no lock contracts; deposits and withdrawals rejected</td>
+</tr>
+<tr>
+<td>PoS staking</td>
+<td><strong>Scaffold only</strong></td>
+<td>Not active</td>
+</tr>
+<tr>
+<td>VRC tokens</td>
+<td>In code, UI off</td>
+<td>Tokens and Forge L2 UI not enabled at launch</td>
+</tr>
+<tr>
+<td>GPU mining algorithm</td>
+<td>Off</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="93-software-and-wallets">9.3 Software and wallets</h3>
+<p>Releases <strong>v2.0.0</strong> are published for <strong>Linux x86-64</strong> and <strong>Windows x86-64</strong>, with SHA-256 checksums on the download page. The Windows build is cross-compiled and was tested <strong>under Wine only</strong>, not on a native Windows machine. There is no macOS build. The <strong>web wallet</strong> supports Mainnet (<code>vey1...</code>) addresses with a 24-word BIP-39 seed phrase and a <code>.txt</code> backup, keeps keys encrypted in the browser, and scans shielded notes and builds shielded payments locally; <code>.vey</code> registration spends from the transparent account. Unshield, EVM and HTLC operations are CLI only. A miner's rewards arrive as shielded notes in the node wallet; the CLI <code>unshield</code> command moves value to the transparent account where a transparent balance is needed (for example to pay for a <code>.vey</code> name). The CLI keystore is encrypted with Argon2id and AES-256-GCM. Neither wallet has been externally audited.</p>
+<h3 id="94-security-and-audit-status">9.4 Security and audit status</h3>
+<ul>
+<li><strong>No external security audit</strong> has been completed for any part of Veylon. Shielded transactions, EVM and HTLCs are enabled at genesis without one, by owner decision. The chain holds real value: bugs may cause loss of funds, a chain split or a halt. <strong>Start with small amounts.</strong></li>
+<li>Internal checks before launch: 166 automated tests passed, 0 failed, 1 ignored (<code>cargo test --release --workspace</code>); <code>clippy</code> with warnings denied was clean; a 4-node mainnet-rules dry run passed 17 of 17 checks and kept the supply invariant on every node; pre-audit scripts found no committed secrets. These are the developers' own tests, not an audit.</li>
+<li>Known dependency advisory: <code>crypto-bigint</code> RUSTSEC-2026-0387 via <code>revm</code> and <code>k256</code> (Section 7.1), plus 8 informational warnings (unmaintained or yanked crates), all documented in <code>docs/AUDIT-DEPENDENCIES.md</code>.</li>
+<li>No mainnet miner is guaranteed. If nobody mines, the chain stays at height 0.</li>
+<li>P2P between public seeds uses classical TLS (<code>wss://</code>); the post-quantum transport exists for direct peer links.</li>
+<li>Not yet built: a denial-of-service, Sybil and eclipse-attack test suite, an AI sentinel, an offline-first mode and a state root in the header.</li>
+</ul>
+<h2 id="10-roadmap">10. Roadmap</h2>
+<p>The roadmap lists intent, not promises. Items are ordered by priority and carry no dates, because several depend on audits, miner adoption and funding that Veylon does not control.</p>
+<p><strong>Now (at launch)</strong>
+- Run Mainnet v2.0.0 from 2026-12-12 10:12 UTC; keep public seeds, downloads, explorer and web wallet available.
+- Publish honest status updates, including any incident, on the website.</p>
+<p><strong>Next</strong>
+- Independent third-party security audit of consensus, the shielded circuit, the EVM integration, HTLCs and the wallets.
+- Activate the zero-knowledge (<code>v3-zk</code>) prover through a QIP and miner signalling after review, so shielded payments become private against proof observers.
+- Commit a state root in the block header (consensus upgrade) so light clients get trustless account proofs.
+- Wallet builders for transparent transfers, and EVM, HTLC and unshield support in the web wallet.
+- Native Windows testing and a macOS build.
+- A denial-of-service, Sybil and eclipse-attack test suite.</p>
+<p><strong>Later (research and design)</strong>
+- Bridge relayer committees and Ethereum and Solana lock contracts, after an audit.
+- Value-carrying EVM transactions and higher-level token standards (VRC family), Forge L2 and DEX interfaces.
+- A GPU algorithm only if it can be added without displacing CPU miners.
+- Proof-of-stake modules remain a scaffold; none is scheduled.</p>
+<h2 id="appendix-a-parameter-summary">Appendix A. Parameter Summary</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chain ID</td>
+<td><code>veylon-mainnet</code></td>
+</tr>
+<tr>
+<td>Genesis time</td>
+<td>2026-12-12 10:12:00 UTC (<code>1797070320000</code> ms)</td>
+</tr>
+<tr>
+<td>Block target</td>
+<td>10 s</td>
+</tr>
+<tr>
+<td>Difficulty algorithm</td>
+<td>LWMA, 45-block window, 10% maximum downward step, emergency factor 5</td>
+</tr>
+<tr>
+<td>Max future timestamp</td>
+<td>120 s</td>
+</tr>
+<tr>
+<td>Max reorg depth</td>
+<td>100 blocks</td>
+</tr>
+<tr>
+<td>Max transactions per block</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Minimum fee</td>
+<td>0.00001 VEY (10,000 base units)</td>
+</tr>
+<tr>
+<td>PoW</td>
+<td>QV-RAM v1, 2 GiB dataset, 256 MiB light cache, 2,048 dependent reads, epoch 2,048 blocks</td>
+</tr>
+<tr>
+<td>Cap</td>
+<td>1,000,000,000 VEY (9 decimals)</td>
+</tr>
+<tr>
+<td>Emission</td>
+<td>reserve / 18,211,197 per block, linear slow start over 1,577,880 blocks</td>
+</tr>
+<tr>
+<td>Premine / dev fee</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>Signatures</td>
+<td>ML-DSA-65 (FIPS 204)</td>
+</tr>
+<tr>
+<td>Note encryption</td>
+<td>ML-KEM-768 (FIPS 203)</td>
+</tr>
+<tr>
+<td>Shielded proofs</td>
+<td>Winterfell STARK v2 (<code>veylon-stark-v2-rp128</code>), non-ZK</td>
+</tr>
+<tr>
+<td>Upgrades</td>
+<td>BIP9-style: 2,016-block window, 90% threshold</td>
+</tr>
+<tr>
+<td>Address prefix</td>
+<td><code>vey1</code></td>
+</tr>
+<tr>
+<td>EVM chain ID</td>
+<td><code>0x56450001</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appendix-b-verify-it-yourself">Appendix B. Verify It Yourself</h2>
+<ol>
+<li>Download Veylon v2.0.0 from the download page and check the SHA-256 checksum against the value printed there.</li>
+<li>Run <code>veylon-node mainnet-genesis --launch-time-ms 1797070320000</code>. The output must contain the genesis hash from Section 9.1.</li>
+<li>Start a node (<code>veylon-node init --network mainnet</code>, then <code>veylon-node start</code>) and compare <code>/api/status</code> with the genesis hash; check <code>/api/supply</code> for <code>invariant_ok: true</code> and <code>premine: 0</code>.</li>
+<li>Read <code>network.json</code> on the website for the current machine-readable status, including the lists of partial and not-yet-built features.</li>
+</ol>
+<h2 id="appendix-c-references">Appendix C. References</h2>
+<ul>
+<li>NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA).</li>
+<li>BLAKE3 hash function; Rescue-Prime hash function; Winterfell STARK library (Facebook/Meta open source).</li>
+<li>BIP9 (version bits) for the activation mechanism; LWMA difficulty algorithm.</li>
+<li>Project documents: <code>docs/ARCHITECTURE.md</code>, <code>docs/FEE-SCHEDULE-V2.md</code>, <code>docs/STORAGE-BUDGET.md</code>, <code>docs/MAINNET-V2-LAUNCH-REPORT.md</code>, <code>docs/AUDIT-DEPENDENCIES.md</code>.</li>
+</ul>
+<p><em>Veylon is experimental software. Nothing in this paper is investment advice, an offer or a promise of value.</em></p>
+<p class="row wp-end"><a class="btn" href="./Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF</a><a class="btn sec" href="./download.html">Download Veylon v2.0.0</a></p>
+</article></section>
+
+</main>
+<script src="./assets/site.js" data-root="./"></script>
+<script>veyHeader('whitepaper.html'); veyFooter();</script>
+
+</body></html>
