@@ -4,6 +4,7 @@
 #   irm https://aegisai-sol.github.io/veylon-site/install.ps1 | iex
 #
 # Options (when saved as a file):  .\install.ps1 -NoStart [-Mine]
+# Installs to %LOCALAPPDATA%\Veylon\app and creates 3 desktop apps: Veylon Node, Veylon Miner, Veylon Wallet (no browser).
 # When run through "irm | iex", set $env:VEYLON_NO_START = "1" to install without starting,
 # or $env:VEYLON_MINE = "1" to start in mining mode.
 # The download is always checked against SHA256SUMS.txt automatically (Get-FileHash).
@@ -58,68 +59,34 @@ try {
   }
   try { Get-ChildItem -Path $App -Recurse -File | Unblock-File -ErrorAction SilentlyContinue } catch { }
 
-  # Mainnet launcher. The bundled Start-Veylon-*.bat files set up testnet v2, so this launcher runs mainnet.
-  $Launcher = Join-Path $App "Start-Veylon-Mainnet.bat"
-  $bat = @"
-@echo off
-rem Veylon mainnet launcher (created by install.ps1). Usage: Start-Veylon-Mainnet.bat [start|mine]
-setlocal
-set "APP=%~dp0"
-set "DATA=%LOCALAPPDATA%\Veylon\mainnet"
-set "RPC=127.0.0.1:9545"
-set "MODE=%~1"
-if "%MODE%"=="" set "MODE=start"
-title Veylon mainnet
-echo ================================================================
-echo   Veylon mainnet v$Version  (real value)
-echo   shielded, EVM and bridges are enabled WITHOUT an external audit
-echo ================================================================
-if not exist "%DATA%\node.toml" (
-  echo First run: preparing your mainnet node in %DATA% ...
-  "%APP%veylon-node.exe" init --network mainnet --yes --dir "%DATA%" --rpc %RPC% --web-root "%APP%web"
-  if errorlevel 1 goto fail
-)
-"%APP%veylon-node.exe" status --rpc %RPC% >nul 2>&1
-if not errorlevel 1 goto up
-if /i "%MODE%"=="mine" (
-  start "Veylon Mainnet Node - keep this window open" /min "%APP%veylon-node.exe" mine --dir "%DATA%" --threads 2
-) else (
-  start "Veylon Mainnet Node - keep this window open" /min "%APP%veylon-node.exe" start --dir "%DATA%"
-)
-set /a N=0
-:wait
-set /a N+=1
-"%APP%veylon-node.exe" status --rpc %RPC% >nul 2>&1
-if not errorlevel 1 goto up
-if %N% GEQ 90 goto nostart
-ping -n 2 127.0.0.1 >nul
-goto wait
-:up
-echo Veylon mainnet node is running. Opening the wallet at http://%RPC%/wallet/
-if not "%VEYLON_NO_BROWSER%"=="1" start "" "http://%RPC%/wallet/"
-ping -n 6 127.0.0.1 >nul
-exit /b 0
-:nostart
-echo ERROR: the node did not answer within 90 seconds. Look at the "Veylon Mainnet Node" window.
-:fail
-echo.
-pause
-exit /b 1
-"@
-  [IO.File]::WriteAllText($Launcher, ($bat -replace "(?<!`r)`n", "`r`n"), [Text.Encoding]::ASCII)
-
-  # Desktop shortcut
-  try {
-    $Desktop = [Environment]::GetFolderPath("Desktop")
-    $Wsh = New-Object -ComObject WScript.Shell
-    $Lnk = $Wsh.CreateShortcut((Join-Path $Desktop "Veylon Mainnet.lnk"))
-    $Lnk.TargetPath = $Launcher
-    $Lnk.WorkingDirectory = $App
-    $Lnk.Description = "Start the Veylon mainnet node and open the wallet"
-    $Lnk.IconLocation = (Join-Path $App "veylon-node.exe") + ",0"
-    $Lnk.Save()
-    Say "Desktop shortcut created: Veylon Mainnet"
-  } catch { Say "Could not create the desktop shortcut ($($_.Exception.Message)). Start with $Launcher" }
+  # Remove launchers from older v2.0.0 packages (they opened the browser).
+  foreach ($old in @('veylon-launch.cmd', 'Start-Veylon-Mainnet.bat')) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $App $old) }
+  $Ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+  $Desktop = [Environment]::GetFolderPath("Desktop")
+  $Menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Veylon"
+  New-Item -ItemType Directory -Force -Path $Menu | Out-Null
+  $Wsh = New-Object -ComObject WScript.Shell
+  $Apps = @(
+    @{ Name = "Veylon Node"; Script = "veylon-node-gui.ps1"; Desc = "Veylon mainnet full node (desktop app)" },
+    @{ Name = "Veylon Miner"; Script = "veylon-miner-gui.ps1"; Desc = "Veylon CPU miner (desktop app)" },
+    @{ Name = "Veylon Wallet"; Script = "veylon-wallet-gui.ps1"; Desc = "Veylon post-quantum wallet (desktop app)" }
+  )
+  foreach ($a in $Apps) {
+    foreach ($dir in @($Desktop, $Menu)) {
+      try {
+        $Lnk = $Wsh.CreateShortcut((Join-Path $dir ($a.Name + ".lnk")))
+        $Lnk.TargetPath = $Ps
+        $Lnk.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + (Join-Path $App ("gui\" + $a.Script)) + '"'
+        $Lnk.WorkingDirectory = $App
+        $Lnk.Description = $a.Desc
+        $Lnk.WindowStyle = 7
+        $Lnk.IconLocation = (Join-Path $App "gui\veylon.ico") + ",0"
+        $Lnk.Save()
+      } catch { Say "Could not create shortcut $($a.Name) in $dir ($($_.Exception.Message))" }
+    }
+  }
+  foreach ($stale in @("Veylon Mainnet.lnk")) { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $Desktop $stale) }
+  Say "Desktop + Start menu shortcuts: Veylon Node, Veylon Miner, Veylon Wallet"
 
   $Ver = (& (Join-Path $App "veylon-node.exe") --version) -join " "
   Say "Installed $Ver into $App"
@@ -131,11 +98,11 @@ exit /b 1
   } else { Say "Existing mainnet node folder kept: $Data" }
 
   if ($NoStart) {
-    Say "Start the node with: `"$Launcher`""
+    Say "Done. Open Veylon Node, Veylon Miner or Veylon Wallet from your desktop."
   } else {
-    $arg = if ($Mine) { "mine" } else { "start" }
-    Start-Process -FilePath $Launcher -ArgumentList $arg -WorkingDirectory $App
-    Say "Veylon is starting. Use the 'Veylon Mainnet' desktop shortcut next time."
+    $gui = if ($Mine) { "veylon-miner-gui.ps1" } else { "veylon-node-gui.ps1" }
+    Start-Process -FilePath $Ps -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-WindowStyle", "Hidden", "-File", ('"' + (Join-Path $App ("gui\" + $gui)) + '"')) -WorkingDirectory $App
+    Say "Veylon is starting. Next time use the Veylon Node / Miner / Wallet shortcuts on your desktop."
   }
 } finally {
   Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue

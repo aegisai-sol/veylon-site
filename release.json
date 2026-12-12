@@ -20,14 +20,14 @@
   {
    "platform": "linux-x86_64",
    "file": "veylon-2.0.0-linux-x86_64.tar.gz",
-   "size": 14040938,
-   "sha256": "3dc90af965bb418eded1977999a069ab83f2ba3f51ec9bcb01a4fdc339bd8263",
+   "size": 14088678,
+   "sha256": "c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011",
    "contains": [
     "veylon-node",
     "veylon-wallet",
     "veylon-miner",
-    "install-veylon.sh",
-    "app-menu launchers",
+    "desktop apps: Veylon Node, Veylon Miner, Veylon Wallet (no browser)",
+    "1-click installer support",
     "web apps"
    ],
    "status": "tested",
@@ -37,14 +37,14 @@
   {
    "platform": "windows-x86_64",
    "file": "veylon-2.0.0-windows-x86_64.zip",
-   "size": 19410354,
-   "sha256": "76d4a5b4621d945c82028c541e07ee6dac79294df729320536001fb9556e96a9",
+   "size": 19490928,
+   "sha256": "04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd",
    "contains": [
-    "veylon-node.exe",
-    "veylon-wallet.exe",
-    "veylon-miner.exe",
-    "Start-Veylon-Wallet/Node/Miner.bat",
-    "Veylon-Console.bat",
+    "veylon-node",
+    "veylon-wallet",
+    "veylon-miner",
+    "desktop apps: Veylon Node, Veylon Miner, Veylon Wallet (no browser)",
+    "1-click installer support",
     "web apps"
    ],
    "status": "cross-compiled",
@@ -65,5 +65,10 @@
    "platform": "ios-native",
    "reason": "iOS uses the installable web wallet (PWA); iOS does not allow background mining."
   }
- ]
+ ],
+ "repack": "2026-12-12: native desktop apps (Veylon Node / Miner / Wallet), 1-click installers; binaries byte-identical",
+ "installers": {
+  "windows": "downloads/Install-Veylon-Windows.bat",
+  "linux": "downloads/Install-Veylon-Linux.sh"
+ }
 }

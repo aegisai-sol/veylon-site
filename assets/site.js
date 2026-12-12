@@ -34,10 +34,18 @@ function veyHeader(active) {
   veySetMode(VEY.mode);
   veyLive();
 }
+// Live status bar: refreshed every 10 s from the connected node (real chain data, no placeholders).
 async function veyLive() {
-  const el = document.getElementById('vey-live');
-  try { const s = await veyApi('/api/status'); el.innerHTML = `<span class="dot ok"></span>node connected &middot; height ${s.height}<span class="advi"> &middot; ${veyShort(VEY.endpoint)}</span>`; }
-  catch (e) { el.innerHTML = `<span class="dot bad"></span>no node reachable &middot; <a href="#" id="vey-rpc-set">connect</a>`; document.getElementById('vey-rpc-set').onclick = ev => { ev.preventDefault(); veyRpcDialog(); }; }
+  const el = document.getElementById('vey-live'); if (!el) return;
+  try {
+    const s = await veyApi('/api/status');
+    const net = s.network_kind === 'mainnet' ? 'mainnet' : veyEsc(s.chain_id || '');
+    el.innerHTML = `<span class="dot ok"></span>live ${net} &middot; block ${Number(s.height).toLocaleString('en-US')} &middot; ${s.peers} peers<span class="advi"> &middot; ${veyShort(VEY.endpoint)}</span>`;
+  } catch (e) {
+    VEY.endpoint = null;
+    el.innerHTML = `<span class="dot bad"></span>no node reachable &middot; <a href="#" id="vey-rpc-set">connect</a>`; document.getElementById('vey-rpc-set').onclick = ev => { ev.preventDefault(); veyRpcDialog(); };
+  }
+  if (!VEY._liveT) VEY._liveT = setInterval(() => { if (!document.hidden) veyLive(); }, 10000);
 }
 function veyShort(u) { return (u || '').replace(/^https?:\/\//, ''); }
 // Candidate node endpoints, in order: user setting, this site's own origin (when the node serves the site), local node, public list.

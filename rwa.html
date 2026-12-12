@@ -22,7 +22,7 @@
 <h3 style="margin-top:12px">VRC-4 descriptor</h3><pre id="out"></pre></div></div></section>
 
 </main>
-<script src="./assets/site.js" data-root="./"></script>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('rwa.html'); veyFooter();</script>
 <script>const q = id => document.getElementById(id);
 function upd() { q('out').textContent = JSON.stringify({standard: 'VRC-4', version: 1, network: 'testnet-v2', name: q('a-name').value, symbol: q('a-sym').value.toUpperCase(), units: +q('a-units').value, issuer: q('a-iss').value, jurisdiction: q('a-jur').value, document_sha256: q('a-hash').value || null,

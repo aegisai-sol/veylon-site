@@ -14,16 +14,18 @@
 
  <div class="card hl"><span class="pill live">Windows 10 / 11 (64-bit)</span>
   <h2 style="margin-top:12px">Windows</h2>
-  <p class="mut">Downloads, verifies and installs the node, wallet and miner, adds a <b>Veylon Mainnet</b> desktop shortcut and starts the node.</p>
-  <div class="row"><a class="btn big" href="downloads/veylon-2.0.0-windows-x86_64.zip" download>Download for Windows</a></div>
+  <p class="mut"><b>1-click installer:</b> download one file and double-click it. It downloads and verifies (SHA-256) Veylon, installs it and puts 3 desktop apps on your desktop: <b>Veylon Node</b>, <b>Veylon Miner</b> and <b>Veylon Wallet</b>. Native Windows windows, no browser.</p>
+  <div class="row"><a class="btn big" href="downloads/Install-Veylon-Windows.bat" download>1-Click Installer for Windows (.bat)</a></div>
+  <p class="small mut" style="margin-top:10px">Manual: <a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a> (extract, then double-click Start-Veylon-Node.bat, Start-Veylon-Miner.bat or Start-Veylon-Wallet.bat).</p>
   <p class="small mut" style="margin-top:14px">Or one command: open PowerShell and paste</p>
   <pre id="cmd-win">irm https://aegisai-sol.github.io/veylon-site/install.ps1 | iex</pre>
   <button class="btn sec" data-copy="cmd-win">Copy command</button>
-  <p class="small mut" style="margin-top:10px">If Windows SmartScreen appears for the ZIP: <i>More info</i> &rarr; <i>Run anyway</i> (builds are not code-signed yet). The Windows build was tested under Wine, not yet on a native Windows PC.</p></div>
+  <p class="small mut" style="margin-top:10px">If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i> (builds are not code-signed yet). Honest status: the binaries were tested under Wine and the desktop apps were syntax-checked; neither has been run on a native Windows PC by us yet.</p></div>
 
  <div class="card hl"><span class="pill live">Linux desktop &amp; server (64-bit x86_64)</span>
   <h2 style="margin-top:12px">Linux</h2>
-  <p class="mut">Open a terminal and paste one command. It downloads, verifies and installs Veylon, prepares the mainnet node and starts it.</p>
+  <p class="mut"><b>1-click installer:</b> download <a href="downloads/Install-Veylon-Linux.sh" download>Install-Veylon-Linux.sh</a> and run <code>sh Install-Veylon-Linux.sh</code>, or paste one command. It verifies the download, installs to <code>~/.veylon</code> and adds the desktop apps <b>Veylon Node</b>, <b>Veylon Miner</b> and <b>Veylon Wallet</b> (Tk windows; terminal mode on servers).</p>
+  <div class="row"><a class="btn big" href="downloads/Install-Veylon-Linux.sh" download>1-Click Installer for Linux (.sh)</a></div>
   <p class="small mut">Desktop or server:</p>
   <pre id="cmd-linux">curl -fsSL https://aegisai-sol.github.io/veylon-site/install.sh | sh</pre>
   <button class="btn sec" data-copy="cmd-linux">Copy command</button>
@@ -42,27 +44,27 @@
 </div></section>
 
 <section><h2>After installing</h2><div class="grid two">
- <div class="card"><h3>Linux</h3><pre>~/.veylon/veylon-mainnet.sh start    # start the node
-~/.veylon/veylon-mainnet.sh mine     # start + mine (after 12:12 EET)
-~/.veylon/veylon-mainnet.sh status
-~/.veylon/veylon-mainnet.sh stop</pre><p class="small mut">Dashboard and wallet: <code>http://127.0.0.1:9545/wallet/</code>. Root installs use <code>/opt/veylon</code>.</p></div>
- <div class="card"><h3>Windows</h3><p class="mut">Double-click <b>Veylon Mainnet</b> on your desktop. The node runs in a minimized window; close it to stop the node. The wallet opens at <code>http://127.0.0.1:9545/wallet/</code>.</p><p class="small mut">Installed in <code>%LOCALAPPDATA%\Veylon\app</code>. Note: the <code>Start-Veylon-*.bat</code> files inside the ZIP set up the testnet v2 node; use the <b>Veylon Mainnet</b> shortcut for mainnet.</p></div>
+ <div class="card"><h3>Windows</h3><p class="mut">Double-click <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> on your desktop. Each is a native desktop app with a colored connection bar: <span style="color:#22c55e">green</span> = connected and synced, <span style="color:#eab308">yellow</span> = waiting for peers or block #1, <span style="color:#ef4444">red</span> = disconnected (with the reason). <b>Veylon Miner</b> fills in your node wallet address with one click, then Start Mining. Pure console mining: <code>Start-Veylon-Miner-Console.bat</code>.</p><p class="small mut">Installed in <code>%LOCALAPPDATA%\Veylon\app</code>, node data and logs in <code>%LOCALAPPDATA%\Veylon\mainnet</code>.</p></div>
+ <div class="card"><h3>Linux</h3><p class="mut">Open <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> from the app menu or desktop (needs <code>python3-tk</code>). Terminal / servers:</p><pre>veylon-node-app          # node with live status
+veylon-miner-console     # pure terminal miner
+veylon-wallet-app        # wallet (terminal menu without a display)
+~/.veylon/veylon-mainnet.sh start|mine|status|stop</pre></div>
 </div>
-<p class="small mut">Mining needs about 3 GB of free memory. Your node wallet key is secret: back it up and never share it.</p></section>
+<p class="small mut">Mining needs about 3 GB of free memory (or light mode). Your node wallet key is secret: back it up and never share it. A website cannot start programs on your computer, so mining always runs in the Veylon Miner desktop app or console.</p></section>
 
 <section><details>
  <summary><b>Advanced: manual checksums &amp; release metadata</b></summary>
  <p class="small mut" style="margin-top:10px">Not needed for the one-click installers, which verify SHA-256 automatically. For manual verification:</p>
  <div class="card tscroll"><table>
   <tr><th>File</th><th>SHA-256</th></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k" data-sha="veylon-2.0.0-linux-x86_64.tar.gz">3dc90af965bb418eded1977999a069ab83f2ba3f51ec9bcb01a4fdc339bd8263</td></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k" data-sha="veylon-2.0.0-windows-x86_64.zip">76d4a5b4621d945c82028c541e07ee6dac79294df729320536001fb9556e96a9</td></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k" data-sha="veylon-2.0.0-linux-x86_64.tar.gz">c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011</td></tr>
+  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k" data-sha="veylon-2.0.0-windows-x86_64.zip">04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd</td></tr>
  </table></div>
  <p class="small mut"><code>sha256sum -c SHA256SUMS.txt</code> (Linux) or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> (Windows). <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/release.json">release.json</a> &middot; <a href="install.sh">install.sh</a> &middot; <a href="install.ps1">install.ps1</a></p>
 </details></section>
 
 </main>
-<script src="./assets/site.js" data-root="./"></script>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
 <script>
 // Checksums are read from the published SHA256SUMS.txt so they can never be out of date (this page ships inside the bundles, which cannot contain their own hash).

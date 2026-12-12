@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Veylon: post-quantum private Layer 1</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta name="theme-color" content="#120A2E">
+<title>Veylon: post-quantum private Layer 1</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Veylon: post-quantum private Layer 1"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Public beta testnet v2."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Veylon: post-quantum private Layer 1"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
 
@@ -10,8 +10,8 @@
  <h1>Private money for the <span class="grad">post-quantum</span> era.</h1>
  <p class="lead">Veylon is a Layer 1 blockchain built from the first block on NIST post-quantum cryptography, with shielded transactions, EVM and HTLC swaps enabled at mainnet genesis, mined fairly with no premine.</p>
  <div class="row simple-only" style="margin-top:22px"><a class="btn big" id="cta-dl" href="download.html">Download Veylon</a><a class="btn sec big" href="wallet/">Open web wallet</a><a class="btn sec big" href="whitepaper.html">Read the whitepaper</a></div>
- <div class="adv" style="margin-top:22px"><pre>curl -s http://127.0.0.1:8545/api/status            # REST
-curl -s -X POST http://127.0.0.1:8545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'   # JSON-RPC 2.0
+ <div class="adv" style="margin-top:22px"><pre>curl -s http://127.0.0.1:9545/api/status            # REST (mainnet node)
+curl -s -X POST http://127.0.0.1:9545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'   # JSON-RPC 2.0
 curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (read-only + signed-tx submit)</pre>
  <div class="row"><a class="btn" href="download.html">Binaries &amp; checksums</a><a class="btn sec" href="whitepaper.html">Whitepaper</a><a class="btn sec" href="docs.html#api">API reference</a><a class="btn sec" href="agent.json">agent.json</a></div></div>
  <p class="small mut" style="margin-top:14px">Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC). No blocks or transactions are accepted before that moment. Shielded transactions, EVM and bridges/HTLCs are enabled at genesis WITHOUT an external third-party audit (owner decision 2026-12-12): high risk, use small amounts.</p>
@@ -21,8 +21,8 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
  <p class="small mut" id="net-msg" style="margin-top:10px"></p>
 </section>
 <section><h2>Everything you need</h2><div class="grid">
- <a class="card" href="wallet/" style="color:inherit"><div class="ico">&#9673;</div><h3>Wallet</h3><p class="mut">Create a post-quantum wallet in your browser or phone. Keys never leave your device.</p><span class="pill live">Live on testnet</span></a>
- <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">One download for Windows or Linux. Double-click to run a full node, mine, and open the wallet.</p><span class="pill live">Linux &amp; Windows</span></a>
+ <a class="card" href="wallet/" style="color:inherit"><div class="ico">&#9673;</div><h3>Wallet</h3><p class="mut">Create a post-quantum wallet in your browser or phone. Keys never leave your device.</p><span class="pill live">Live on mainnet</span></a>
+ <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">One-click installer for Windows or Linux with 3 desktop apps: Veylon Node, Veylon Miner and Veylon Wallet. No browser needed.</p><span class="pill live">Linux &amp; Windows</span></a>
  <a class="card" href="explorer.html" style="color:inherit"><div class="ico">&#9636;</div><h3>Explorer</h3><p class="mut">Blocks, transactions and network health, straight from a live node. Amounts stay private.</p><span class="pill live">Live</span></a>
  <a class="card" href="forge.html" style="color:inherit"><div class="ico">&#10022;</div><h3>Forge</h3><p class="mut">Create native VRC-1 tokens and anchor Layer 2 / Layer 3 rollups on Veylon.</p><span class="pill live">Live on testnet</span></a>
  <a class="card" href="dex.html" style="color:inherit"><div class="ico">&#8646;</div><h3>DEX</h3><p class="mut">Native AMM pools and cross-chain atomic swaps. Design stage, nothing simulated.</p><span class="pill prev">Preview</span></a>
@@ -49,7 +49,7 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 </table></div></section>
 
 </main>
-<script src="./assets/site.js" data-root="./"></script>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('home.html'); veyFooter();</script>
 <script>
 (async () => {
@@ -70,7 +70,7 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
       document.getElementById('net-msg').textContent = 'No node reachable right now, so no numbers are shown. Run your own node (Download) or set a node via "Node connection" at the bottom.';
     }
   }
-  tick(); setInterval(tick, 15000);
+  tick(); setInterval(() => { if (!document.hidden) tick(); }, 10000);
 })();
 </script>
 </body></html>

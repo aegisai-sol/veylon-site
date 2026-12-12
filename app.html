@@ -49,8 +49,12 @@ async function setMining(body) {
 }
 $('th').oninput = () => $('th-v').textContent = $('th').value; $('cp').oninput = () => $('cp-v').textContent = $('cp').value;
 $('th').max = Math.max(2, navigator.hardwareConcurrency || 4);
-$('m-on').onclick = () => setMining({enabled: true, threads: +$('th').value, cpu_percent: +$('cp').value});
-$('m-off').onclick = () => setMining({enabled: false});
+// A website cannot start a program on your computer: mining controls only work on the dashboard served by your own node.
+if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) {
+  $('mcard').innerHTML = '<h3>Mining <span class="pill warn">desktop app</span></h3><p class="mut">Mining runs on your own computer, not in this website (a browser cannot start a program on your PC). Install the free <b>Veylon Miner</b> desktop app with the 1-click installer, open it, click <b>Use Local Node Wallet Address</b> and then <b>Start Mining</b>.</p><div class="row" style="margin-top:12px"><a class="btn" href="download.html">Get the Veylon Miner app</a></div>';
+}
+if ($('m-on')) $('m-on').onclick = () => setMining({enabled: true, threads: +$('th').value, cpu_percent: +$('cp').value});
+if ($('m-off')) $('m-off').onclick = () => setMining({enabled: false});
 tick(); setInterval(tick, 5000);
 // opened by the "Veylon Miner" launcher: start mining once (local node only)
 if (new URLSearchParams(location.search).get('mine') === '1') veyApi('/api/mining').then(m => { if (!m.enabled) setMining({enabled: true, threads: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), cpu_percent: 100}); history.replaceState(null, '', 'app.html'); }).catch(() => {});

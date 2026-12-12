@@ -9,7 +9,7 @@
 <section><h2>Whitepaper</h2><div class="card hl"><h3>Veylon Mainnet v2.0.0 Whitepaper</h3><p class="mut">The official specification: post-quantum cryptography, QV-RAM v1 mining, monetary policy, shielded transactions and their honest proof-system status, EVM, HTLCs, node modes, genesis and the security and audit disclosure.</p><div class="row"><a class="btn" href="whitepaper.html">Read online</a><a class="btn sec" href="Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF (Veylon-Whitepaper-v2.0.0.pdf)</a></div></div></section>
 <section><h2>Quick start</h2><div class="grid">
  <div class="card"><h3>Just a wallet</h3><p class="mut">Open the <a href="wallet/">web wallet</a>, choose a password, save your recovery key. On a phone: add it to your home screen.</p></div>
- <div class="card"><h3>Run a node / mine</h3><p class="mut"><a href="download.html">Download</a> for Windows or Linux, then open Veylon Node or Veylon Miner. A dashboard opens in your browser.</p></div>
+ <div class="card"><h3>Run a node / mine</h3><p class="mut">Run the 1-click installer from <a href="download.html">Download</a> (Windows <code>Install-Veylon-Windows.bat</code>, Linux <code>Install-Veylon-Linux.sh</code>). It adds 3 desktop apps: <b>Veylon Node</b>, <b>Veylon Miner</b> (one click uses your node wallet address, then Start Mining) and <b>Veylon Wallet</b>. No browser needed; a green/yellow/red bar shows the connection. Always-on public node on a VPS: see <a href="https://github.com/aegisai-sol/veylon-site/blob/main/docs/PUBLIC-NODE-VPS-GUIDE.md">Public node / VPS guide</a>.</p></div>
  <div class="card"><h3>Create a token</h3><p class="mut">Wallet &rarr; Tokens &rarr; Create. Costs 0.1 VEY on mainnet (1 VEY on the public testnet v2). See <a href="forge.html">Forge</a>.</p></div>
 </div></section>
 <section><h2>Network facts</h2><div class="card tscroll"><table>
@@ -50,7 +50,7 @@ curl -s -X POST 127.0.0.1:8545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_
 <section class="adv"><h2>Source &amp; governance</h2><div class="card"><p class="mut">Rust workspace with 14 crates (<code>veylon-node</code>, <code>veylon-wallet</code>, <code>veylon-miner</code>, <code>veylon-chain</code>, <code>veylon-crypto</code>, ...). Source snapshots: project Drive folder <b>Veylon-Source</b> (see <code>CODE_LOCATION.md</code>). Changes to consensus follow the QIP process with BIP9-style activation (2016-block window, 90% threshold).</p></div></section>
 
 </main>
-<script src="./assets/site.js" data-root="./"></script>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('docs.html'); veyFooter();</script>
 
 </body></html>

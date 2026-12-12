@@ -13,6 +13,7 @@
 #   --help       show this help
 #
 # Environment: VEYLON_DIR (install folder), VEYLON_DATA (mainnet node folder), VEYLON_BASE_URL (download mirror).
+# Installs the desktop apps Veylon Node, Veylon Miner and Veylon Wallet (menu + desktop shortcuts; no browser).
 # The download is always checked against SHA256SUMS.txt automatically; nothing has to be checked by hand.
 set -eu
 
@@ -88,12 +89,15 @@ SRC="$TMP/veylon-${VERSION}-linux-x86_64"
 mkdir -p "$APP" "$BINDIR"
 rm -rf "$APP/bin" "$APP/web"
 cp -R "$SRC/bin" "$SRC/web" "$APP/"
-for f in veylon-start.sh install-veylon.sh uninstall-veylon.sh icon.png README.txt; do
+rm -rf "$APP/gui"; [ -d "$SRC/gui" ] && cp -R "$SRC/gui" "$APP/"
+rm -f "$APP/veylon-start.sh"
+for f in Start-Veylon-Node.sh Start-Veylon-Miner.sh Start-Veylon-Wallet.sh Start-Veylon-Miner-Console.sh install-veylon.sh uninstall-veylon.sh icon.png README.txt; do
   [ -f "$SRC/$f" ] && cp "$SRC/$f" "$APP/"
 done
+chmod +x "$APP"/Start-Veylon-*.sh "$APP/gui/veylon_gui.py" 2>/dev/null || true
 chmod +x "$APP"/bin/* 2>/dev/null || true
 
-# Mainnet launcher (the bundled veylon-start.sh targets testnet v2; this one runs the mainnet node).
+# Mainnet command-line launcher (start|mine|status|stop). Desktop apps: Start-Veylon-Node.sh, -Miner.sh, -Wallet.sh.
 cat > "$APP/veylon-mainnet.sh" <<EOF
 #!/bin/sh
 # Veylon mainnet launcher: veylon-mainnet.sh [start|mine|status|stop]
@@ -130,31 +134,44 @@ else
   n=0; while [ "\$n" -lt 90 ]; do up && break; n=\$((n+1)); sleep 1; done
   up || { echo "[veylon] the node did not start, see \$DATA/node.log" >&2; exit 1; }
 fi
-echo "[veylon] Veylon mainnet node is running. Dashboard: http://\$RPC/   Wallet: http://\$RPC/wallet/"
+echo "[veylon] Veylon mainnet node is running (API http://\$RPC)."
 echo "[veylon] Log: \$DATA/node.log   Stop: \$APP/veylon-mainnet.sh stop"
-if [ -z "\${VEYLON_NO_BROWSER:-}" ] && [ -n "\${DISPLAY:-}\${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null 2>&1; then
-  ( xdg-open "http://\$RPC/wallet/" >/dev/null 2>&1 & )
-fi
+echo "[veylon] Desktop apps: \$APP/Start-Veylon-Node.sh, Start-Veylon-Miner.sh, Start-Veylon-Wallet.sh"
 EOF
 chmod +x "$APP/veylon-mainnet.sh"
 
 for b in veylon-node veylon-wallet veylon-miner; do ln -sf "$APP/bin/$b" "$BINDIR/$b"; done
 ln -sf "$APP/veylon-mainnet.sh" "$BINDIR/veylon-mainnet"
 
-# Desktop menu entries (non-root desktop installs), pointing at the mainnet launcher.
+for m in node miner wallet; do
+  M="$(printf '%s' "$m" | cut -c1 | tr a-z A-Z)$(printf '%s' "$m" | cut -c2-)"
+  printf '#!/bin/sh\nexec "%s/Start-Veylon-%s.sh" "$@"\n' "$APP" "$M" > "$BINDIR/veylon-$m-app"
+  chmod +x "$BINDIR/veylon-$m-app"
+done
+printf '#!/bin/sh\nexec "%s/Start-Veylon-Miner-Console.sh" "$@"\n' "$APP" > "$BINDIR/veylon-miner-console"; chmod +x "$BINDIR/veylon-miner-console"
+
+# Desktop apps (non-root desktop installs): Veylon Node, Veylon Miner, Veylon Wallet (native windows, no browser).
 if [ "$ROOT" = 0 ] && [ "$SERVER" = 0 ]; then
   MENU="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   mkdir -p "$MENU"
-  cat > "$MENU/veylon-mainnet.desktop" <<EOF
+  rm -f "$MENU/veylon-mainnet.desktop"
+  DESK=""; command -v xdg-user-dir >/dev/null 2>&1 && DESK="$(xdg-user-dir DESKTOP 2>/dev/null)"; [ -n "$DESK" ] || DESK="$HOME/Desktop"
+  for m in Node Miner Wallet; do
+    lc="$(printf '%s' "$m" | tr A-Z a-z)"
+    cat > "$MENU/veylon-$lc.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Veylon Mainnet Node
-Comment=Start the Veylon mainnet node and open the wallet
-Exec="$APP/veylon-mainnet.sh" start
+Name=Veylon $m
+Comment=Veylon $m (mainnet desktop app)
+Exec="$APP/Start-Veylon-$m.sh"
 Icon=$APP/icon.png
-Terminal=true
+Terminal=false
 Categories=Office;Finance;
 EOF
+    chmod +x "$MENU/veylon-$lc.desktop"
+    if [ -d "$DESK" ]; then cp "$MENU/veylon-$lc.desktop" "$DESK/" && chmod +x "$DESK/veylon-$lc.desktop"; fi
+  done
+  if ! python3 -c "import tkinter" 2>/dev/null; then say "For the desktop windows install Tk: sudo apt install python3-tk (without it the apps run in a terminal)."; fi
 fi
 
 say "Installed Veylon $("$APP/bin/veylon-node" --version 2>/dev/null || echo "$VERSION") into $APP"
@@ -222,6 +239,7 @@ case ":$PATH:" in *":$BINDIR:"*) ;; *) say "Note: add $BINDIR to PATH to use the
 
 if [ "$START" = 1 ] && [ "$SERVER" = 0 ]; then
   if [ "$MINE" = 1 ]; then "$APP/veylon-mainnet.sh" mine; else "$APP/veylon-mainnet.sh" start; fi
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [ -z "${VEYLON_NO_GUI:-}" ]; then ( VEYLON_DATA="$DATA" nohup "$APP/Start-Veylon-Node.sh" >/dev/null 2>&1 & ); say "Opening the Veylon Node desktop app."; fi
 else
   if [ "$MINE" = 1 ]; then
     say "Start mining with: $APP/veylon-mainnet.sh mine"
