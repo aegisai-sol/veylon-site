@@ -15,6 +15,11 @@
 .seedbox{font-family:var(--mono);font-size:.95rem;word-break:break-all;background:#07040f;border:1px dashed var(--warn);border-radius:12px;padding:14px;color:#fde68a;letter-spacing:.04em}
 .hidden{display:none!important}
 .dom-res{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dom-name{font-family:var(--mono);font-size:1.15rem;color:var(--t);word-break:break-all}
+.words{list-style:none;margin:12px 0 0;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;background:#07040f;border:1px dashed var(--warn);border-radius:12px}
+.words li{font-family:var(--mono);font-size:.95rem;color:#fde68a;display:flex;gap:6px;align-items:baseline}
+.words li .n{color:var(--t2);font-size:.75rem;min-width:1.6em;text-align:right}
+@media(max-width:420px){.words{grid-template-columns:repeat(2,1fr)}}
+.hexdet{margin-top:10px}.hexdet summary{cursor:pointer;color:var(--t2);font-size:.9rem}
 .dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
 </style></head><body>
 <main class="wrap"><div class="wl">
@@ -36,17 +41,19 @@
   <h3>Step 1 of 2: choose a password</h3><p class="mut small">The password protects the wallet on this device (AES-256-GCM, key derived with PBKDF2-SHA256, 310,000 rounds). If you forget it, you can restore from your recovery key.</p>
   <label>Password (at least 8 characters)</label><input type="password" id="c-pw" autocomplete="new-password">
   <label>Repeat password</label><input type="password" id="c-pw2" autocomplete="new-password">
-  <div id="c-restore-box" class="hidden"><label>Recovery key (64 characters)</label><textarea id="c-seed" rows="3" autocomplete="off" spellcheck="false"></textarea></div>
+  <div id="c-restore-box" class="hidden"><label for="c-seed">Seed phrase (24 words) or recovery key (64 hex characters)</label><textarea id="c-seed" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Seed phrase (24 words) or recovery key (64 hex characters)"></textarea></div>
   <p class="notice err hidden" id="c-err"></p>
   <div class="row" style="margin-top:14px"><button class="btn" id="c-go">Continue</button><button class="btn sec" id="c-back">Back</button></div>
  </div>
 
  <div id="v-backup" class="hidden card">
-  <h3>Step 2 of 2: write down your recovery key</h3>
-  <p class="mut small">This key is the only way to recover the wallet if this device is lost. Anyone who has it can spend your coins. Never share it, never type it into a website you do not trust.</p>
-  <div class="seedbox" id="bk-seed"></div>
-  <div class="row" style="margin:12px 0"><button class="btn sec" data-copy="bk-seed">Copy</button></div>
-  <label style="display:flex;gap:8px;align-items:center;color:var(--t)"><input type="checkbox" id="bk-ok" style="width:auto"> I have saved my recovery key in a safe place.</label>
+  <h3>Step 2 of 2: write down your 24-word seed phrase</h3>
+  <p class="mut small">Your 24-word seed phrase is the only way to recover the wallet if this device is lost. Anyone who has it can spend your coins. Never share it, never type it into a website you do not trust. Write the words down in order, on paper.</p>
+  <ol class="words" id="bk-words" aria-label="24-word seed phrase"></ol>
+  <div class="row" style="margin:12px 0"><button class="btn sec" id="bk-copy" type="button">Copy 24 words</button><button class="btn sec" id="bk-save" type="button">Save seed phrase (.txt)</button></div>
+  <p class="small mut" id="bk-msg" role="status"></p>
+  <details class="hexdet" id="bk-hexdet"><summary>Show 64-char hex key (advanced)</summary><p class="small mut">The same recovery key in the older 64-character format. It restores the same wallet.</p><div class="seedbox" id="bk-seed"></div></details>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t);margin-top:14px"><input type="checkbox" id="bk-ok" style="width:auto"> I have saved my seed phrase in a safe place.</label>
   <button class="btn block" id="bk-go" disabled style="margin-top:12px">Open my wallet</button>
  </div>
 
@@ -120,8 +127,15 @@
   <div class="pane" id="t-settings">
    <p><b>Node connection</b><br><span class="small mut" id="st-node"></span></p>
    <button class="btn sec" id="st-node-b">Change node</button>
-   <p style="margin-top:18px"><b>Recovery key</b><br><span class="small mut">Shown only after you re-enter your password.</span></p>
-   <button class="btn sec" id="st-seed-b">Show recovery key</button>
+   <p style="margin-top:18px"><b>Recovery phrase</b><br><span class="small mut">Shown only after you re-enter your password.</span></p>
+   <button class="btn sec" id="st-seed-b">Show recovery phrase</button>
+   <div id="st-seed-box" class="hidden" style="margin-top:12px">
+    <p class="small mut">24-word seed phrase (BIP-39). Anyone who has it can spend your coins.</p>
+    <ol class="words" id="st-words" aria-label="24-word seed phrase"></ol>
+    <div class="row" style="margin:12px 0"><button class="btn sec" id="st-copy" type="button">Copy 24 words</button><button class="btn sec" id="st-save" type="button">Save seed phrase (.txt)</button><button class="btn sec" id="st-hide" type="button">Hide</button></div>
+    <p class="small mut" id="st-msg" role="status"></p>
+    <p class="small mut" style="margin-top:8px">64-char hex key (advanced), same wallet:</p><div class="seedbox" id="st-hex"></div>
+   </div>
    <div class="adv" style="margin-top:18px"><p><b>Developer</b></p>
     <button class="btn sec" id="st-vk">Export viewing key (view-only, cannot spend)</button>
     <button class="btn sec" id="st-notes">Show notes</button><button class="btn sec" id="st-resync">Re-scan from genesis</button>
@@ -132,5 +146,6 @@
 </div></main>
 <script src="../assets/site.js" data-root="../"></script>
 <script>veyHeader('wallet/'); veyFooter();</script>
+<script src="bip39-en.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>

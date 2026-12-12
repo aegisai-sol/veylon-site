@@ -7,6 +7,56 @@ const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-
 const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
 const err = (id, m) => { const e = $(id); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
 const SW_VERSION = 2;
+
+// ---------- 24-word seed phrase (BIP-39 English, bip39-en.js) + backup file ----------
+// The 24 words encode the same 32-byte recovery key (64 hex chars) that the wallet already uses.
+let BK = null, ST = null; // {hex, words, addr} while shown; cleared when hidden
+function renderWords(olId, words) {
+  const ol = $(olId); ol.textContent = '';
+  words.split(' ').forEach((w, i) => { const li = document.createElement('li'); const n = document.createElement('span'); n.className = 'n'; n.textContent = (i + 1) + '. '; li.appendChild(n); li.appendChild(document.createTextNode(w)); ol.appendChild(li); });
+}
+async function makeBackup(hex) { return {hex, words: await VeylonBip39.seedHexToMnemonic(hex), addr: W.address()}; }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.value = ''; ta.remove(); return ok;
+}
+function backupFileText(b) {
+  const lines = b.words.split(' ').map((w, i) => String(i + 1).padStart(2, ' ') + '. ' + w);
+  return ['Veylon wallet backup', '====================', '',
+    'Created: ' + new Date().toISOString(),
+    'Wallet address: ' + b.addr, '',
+    '24-word seed phrase (BIP-39 English, in order):', ...lines, '',
+    'Seed phrase on one line:', b.words, '',
+    '64-character hex recovery key (same wallet, older format):', b.hex, '',
+    'SECURITY WARNING',
+    '- Anyone who has this seed phrase or recovery key can spend all coins in this wallet.',
+    '- Keep this file offline in a safe place. Do not upload it to cloud storage, email or chat.',
+    '- Veylon will never ask you for your seed phrase or recovery key.',
+    '- The 24 words are the standard BIP-39 encoding of the Veylon 64-character recovery key.', ''].join('\n');
+}
+function saveBackupFile(b) {
+  const url = URL.createObjectURL(new Blob([backupFileText(b)], {type: 'text/plain;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'veylon-seed-backup.txt'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function clearBackupViews() {
+  BK = null; ST = null;
+  for (const id of ['bk-words', 'bk-seed', 'st-words', 'st-hex', 'bk-msg', 'st-msg']) if ($(id)) $(id).textContent = '';
+  if ($('bk-hexdet')) $('bk-hexdet').open = false;
+  if ($('st-seed-box')) $('st-seed-box').classList.add('hidden');
+}
+async function parseRestoreInput(raw) {
+  const t = String(raw || '').trim();
+  const compact = t.replace(/\s+/g, '');
+  if (/^[0-9a-fA-F]{64}$/.test(compact)) return compact.toLowerCase();
+  if (!window.VeylonBip39) throw new Error('The seed phrase module did not load. Reload the page, or restore with the 64-character recovery key.');
+  const ws = VeylonBip39.normalizeWords(t);
+  if (ws.length === 24 || (ws.length > 1 && !/^[0-9a-fA-F]+$/.test(compact))) return VeylonBip39.mnemonicToSeedHex(t);
+  throw new Error('Enter your 24-word seed phrase or your recovery key (64 hex characters, 0-9 and a-f).');
+}
 let W = null, AES = null, GEN = null, MINFEE = 100000, restoring = false, syncing = false;
 
 // ---------- encryption at rest (WebCrypto) ----------
@@ -234,24 +284,29 @@ async function main() {
     if (pw.length < 8) return err('c-err', 'Password must have at least 8 characters.');
     if (pw !== $('c-pw2').value) return err('c-err', 'Passwords do not match.');
     try {
-      if (restoring) { const s = $('c-seed').value.trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(s)) throw new Error('The recovery key must be 64 characters (0-9, a-f).'); W = WebWallet.from_seed(s); }
+      if (restoring) { const s = await parseRestoreInput($('c-seed').value); W = WebWallet.from_seed(s); }
       else W = new WebWallet();
       const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)};
       await persist(); $('c-pw').value = $('c-pw2').value = $('c-seed').value = '';
       if (restoring) return openMain();
-      $('bk-seed').textContent = W.seed(); show('v-backup');
+      BK = await makeBackup(W.seed()); renderWords('bk-words', BK.words); $('bk-seed').textContent = BK.hex; $('bk-msg').textContent = ''; $('bk-ok').checked = false; $('bk-go').disabled = true; show('v-backup');
     } catch (e) { err('c-err', e.message || String(e)); }
   };
   $('bk-ok').onchange = () => $('bk-go').disabled = !$('bk-ok').checked;
-  $('bk-go').onclick = () => { $('bk-seed').textContent = ''; openMain(); };
+  $('bk-go').onclick = () => { clearBackupViews(); openMain(); };
+  $('bk-copy').addEventListener('click', async () => { if (!BK) return; $('bk-msg').textContent = (await copyText(BK.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });
+  $('bk-save').addEventListener('click', () => { if (!BK) return; saveBackupFile(BK); $('bk-msg').textContent = 'Saved veylon-seed-backup.txt on this device (nothing was uploaded). Move it to a safe offline place.'; });
+  $('st-copy').addEventListener('click', async () => { if (!ST) return; $('st-msg').textContent = (await copyText(ST.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });
+  $('st-save').addEventListener('click', () => { if (!ST) return; saveBackupFile(ST); $('st-msg').textContent = 'Saved veylon-seed-backup.txt on this device (nothing was uploaded).'; });
+  $('st-hide').addEventListener('click', () => { ST = null; $('st-words').textContent = ''; $('st-hex').textContent = ''; $('st-msg').textContent = ''; $('st-seed-box').classList.add('hidden'); });
   $('u-go').onclick = async () => { err('u-err'); $('u-go').disabled = true; try { await unlock($('u-pw').value); $('u-pw').value = ''; openMain(); } catch (e) { err('u-err', e.message); } $('u-go').disabled = false; };
   $('u-pw').onkeydown = e => { if (e.key === 'Enter') $('u-go').click(); };
   $('u-forget').onclick = forget; $('st-del').onclick = forget;
-  $('m-refresh').onclick = sync; $('m-lock').onclick = () => location.reload();
+  $('m-refresh').onclick = sync; $('m-lock').onclick = () => { clearBackupViews(); location.reload(); };
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
   $('s-go').onclick = send; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();
-  $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery key'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); const o = $('st-out'); o.textContent = 'Recovery key (keep secret): ' + W.seed(); o.classList.remove('hidden'); if (VEY.mode !== 'adv') veySetMode('adv'); } catch (_) { alert('Wrong password.'); } };
+  $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery phrase'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); ST = await makeBackup(W.seed()); renderWords('st-words', ST.words); $('st-hex').textContent = ST.hex; $('st-msg').textContent = ''; $('st-seed-box').classList.remove('hidden'); } catch (_) { alert('Wrong password.'); } };
   $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };
   $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };
   $('st-resync').onclick = async () => { W.reset_state(); await sync(); };
