@@ -6,7 +6,7 @@
 <main class="wrap">
 
 <div class="hero"><h1>Technology <span class="pill pq">Post-quantum</span></h1>
-<p>Every layer that depends on public-key cryptography uses NIST post-quantum standards, and every key, signature and proof carries an algorithm ID, so the chain can move to newer algorithms by miner vote without a reset. We use standard, reviewed crates for all cryptography; we never invent crypto. Where something is not finished, this page says so.</p><div class="row"><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn sec" href="Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF</a></div></div>
+<p>Every layer that depends on public-key cryptography uses NIST post-quantum standards, and every key, signature and proof carries an algorithm ID, so the chain can move to newer algorithms by miner vote without a reset. We use standard, reviewed crates for all cryptography; there are no custom cryptographic primitives. Every component shows its current status.</p><div class="row"><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn sec" href="Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF</a></div></div>
 
 <section><h2>Stack</h2><div class="tbl"><table>
 <tr><th>Layer</th><th>Technology</th><th>Why it matters</th><th>Status</th></tr>
@@ -39,16 +39,7 @@
  <div class="step"><b>6. Finality</b><br><span class="mut">Heaviest chain wins; probabilistic like Bitcoin. 10 confirmations recommended (~100 s at 10 s blocks).</span></div>
 </div></section>
 
-<section><h2>Comparison (public facts)</h2><div class="tbl"><table>
-<tr><th></th><th>Veylon</th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr>
-<tr><td>Signatures</td><td>ML-DSA-65 (post-quantum)</td><td>ECDSA / Schnorr on secp256k1</td><td>ECDSA on secp256k1</td><td>Ed25519</td></tr>
-<tr><td>Consensus</td><td>Proof of work (QV-RAM)</td><td>Proof of work (SHA-256)</td><td>Proof of stake (since 2022)</td><td>Proof of stake + Proof of History</td></tr>
-<tr><td>Block time</td><td>10 s target (mainnet)</td><td>~10 min</td><td>12 s slots</td><td>~0.4 s slots</td></tr>
-<tr><td>Privacy</td><td>Shielded notes ON at mainnet genesis (unaudited)</td><td>Transparent</td><td>Transparent</td><td>Transparent</td></tr>
-<tr><td>Supply</td><td>1B cap, no premine</td><td>21M cap, no premine</td><td>No fixed cap</td><td>Inflationary, no fixed cap</td></tr>
-<tr><td>Crypto-agility</td><td>Algorithm IDs + key migration built in</td><td>Would need new address types via soft fork</td><td>Research stage</td><td>Research stage</td></tr>
-<tr><td>Maturity</td><td><b>Mainnet since 2026-12-12, not audited</b></td><td>Since 2009</td><td>Since 2015</td><td>Since 2020</td></tr>
-</table></div><p class="mut">Veylon is new and unaudited; the others have years of real-world security. Post-quantum signatures are larger (ML-DSA-65: 3,309 bytes vs 64-72 bytes), so blocks carry fewer transactions per byte; see PARAMETERS.md for realistic throughput.</p></section>
+<section><h2>Comparison</h2><div class="card"><p>Veylon next to Bitcoin, Ethereum, Solana, Cardano, Algorand, Monero, Zcash and QRL, including where the others are stronger.</p><div class="row"><a class="btn" href="compare.html">See the comparison</a></div></div></section>
 
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>

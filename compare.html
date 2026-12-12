@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compare: Veylon and other blockchains</title><meta name="description" content="Veylon compared with Bitcoin, Ethereum, Solana, Cardano, Algorand, Monero, Zcash and QRL, including where the others are stronger."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Compare: Veylon and other blockchains"><meta property="og:description" content="Technology and data side by side, including where the others are stronger."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css">
+<style>
+.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:.88rem}
+.cmp th,.cmp td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+.cmp th:first-child,.cmp td:first-child{position:sticky;left:0;background:#120A2E;font-weight:700;z-index:1}
+.cmp tr.me td{background:linear-gradient(90deg,rgba(139,92,246,.30),rgba(34,211,238,.16))}
+.cmp tr.me td:first-child{background:#3b2784}
+.cmp tbody tr{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.c{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.g{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.45)}
+.y{background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.45)}
+.r{background:rgba(248,113,113,.16);color:#fca5a5;border:1px solid rgba(248,113,113,.45)}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
+.bar i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,#64748b,#94a3b8);width:var(--w);min-width:4px;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+.bar.me i{background:linear-gradient(90deg,#8b5cf6,#22d3ee)}
+.bar.me b{color:#67e8f9}
+@keyframes grow{from{width:0}}
+@media (max-width:640px){.bar{grid-template-columns:104px 1fr 74px}}
+@media (prefers-reduced-motion:reduce){.cmp tbody tr,.bar i{animation:none}}
+</style></head><body>
+<main class="wrap">
+<div class="hero" style="padding-bottom:10px"><h1>Veylon and other blockchains</h1><p class="lead">Technology and data side by side, including where the others are stronger. Position as of 13 December 2026.</p>
+<p><span class="c g">available</span> <span class="c y">partial, optional or unaudited</span> <span class="c r">not available</span></p></div>
+
+<section><h2>Layer 1 networks</h2><div class="card tscroll"><table class="cmp">
+<thead><tr><th>Network</th><th>Quantum-resistant signatures</th><th>Consensus</th><th>Block time</th><th>Privacy</th><th>Smart contracts</th><th>Max supply</th><th>Track record</th></tr></thead>
+<tbody>
+<tr class="me"><td>Veylon</td><td><span class="c g">all, from genesis</span><br>ML-DSA-65</td><td>Proof of work, QV-RAM</td><td>10 s target</td><td><span class="c y">shielded, not zero-knowledge yet</span></td><td><span class="c y">EVM, unaudited</span></td><td>1 billion</td><td><span class="c r">new (2026), no external audit</span></td></tr>
+<tr style="animation-delay:.05s"><td>Bitcoin</td><td><span class="c r">no</span><br>ECDSA / Schnorr; BIP-360 is a draft</td><td>Proof of work, SHA-256</td><td>~10 min</td><td><span class="c r">transparent</span></td><td><span class="c y">limited scripts</span></td><td>21 million</td><td><span class="c g">since 2009</span></td></tr>
+<tr style="animation-delay:.1s"><td>Ethereum</td><td><span class="c r">no</span><br>ECDSA / BLS; upgrade planned</td><td>Proof of stake</td><td>12 s</td><td><span class="c r">transparent</span></td><td><span class="c g">yes, EVM</span></td><td>no cap</td><td><span class="c g">since 2015</span></td></tr>
+<tr style="animation-delay:.15s"><td>Solana</td><td><span class="c y">opt-in vault only</span><br>Ed25519 by default</td><td>Proof of stake + Proof of History</td><td>~0.4 s</td><td><span class="c r">transparent</span></td><td><span class="c g">yes</span></td><td>no cap</td><td><span class="c g">since 2020</span></td></tr>
+<tr style="animation-delay:.2s"><td>Cardano</td><td><span class="c r">no</span><br>Ed25519</td><td>Proof of stake, Ouroboros</td><td>~20 s</td><td><span class="c r">transparent</span></td><td><span class="c g">yes, Plutus</span></td><td>45 billion</td><td><span class="c g">since 2017</span></td></tr>
+<tr style="animation-delay:.25s"><td>Algorand</td><td><span class="c y">optional accounts</span><br>Falcon-1024; Ed25519 by default</td><td>Pure proof of stake</td><td>~3 s</td><td><span class="c r">transparent</span></td><td><span class="c g">yes, AVM</span></td><td>10 billion</td><td><span class="c g">since 2019</span></td></tr>
+<tr style="animation-delay:.3s"><td>Monero</td><td><span class="c r">no</span><br>elliptic-curve ring signatures</td><td>Proof of work, RandomX</td><td>~2 min</td><td><span class="c g">private by default</span></td><td><span class="c r">no</span></td><td>no cap</td><td><span class="c g">since 2014</span></td></tr>
+<tr style="animation-delay:.35s"><td>Zcash</td><td><span class="c r">no</span><br>upgrade planned</td><td>Proof of work, Equihash</td><td>75 s</td><td><span class="c g">zero-knowledge, optional</span></td><td><span class="c r">no</span></td><td>21 million</td><td><span class="c g">since 2016</span></td></tr>
+<tr style="animation-delay:.4s"><td>QRL</td><td><span class="c g">all, from genesis</span><br>XMSS (hash-based)</td><td>Proof of work; 2.0 (testnet) uses proof of stake</td><td>~60 s</td><td><span class="c r">transparent</span></td><td><span class="c y">in 2.0 testnet</span></td><td>105 million</td><td><span class="c g">since 2018</span></td></tr>
+</tbody></table></div>
+<p class="small mut">Veylon is not the only network with post-quantum signatures from genesis: QRL has run since 2018, and several newer projects also make this claim.</p></section>
+
+<section><h2>Signature size</h2><div class="card">
+<div class="bar"><span>Ed25519</span><i style="--w:2%"></i><span>64 B</span></div>
+<div class="bar"><span>ECDSA</span><i style="--w:2.2%"></i><span>~71 B</span></div>
+<div class="bar"><span>Falcon-1024</span><i style="--w:39%"></i><span>~1,280 B</span></div>
+<div class="bar"><span>XMSS (QRL)</span><i style="--w:76%"></i><span>~2,500 B</span></div>
+<div class="bar me"><b>ML-DSA-65</b><i style="--w:100%"></i><span>3,309 B</span></div>
+<p class="small mut">Smaller is better for throughput. This is the price of Veylon's signature choice: fewer transactions fit in each block.</p></div></section>
+
+<section><h2>Years in operation</h2><div class="card">
+<div class="bar"><span>Bitcoin</span><i style="--w:100%"></i><span>~18</span></div>
+<div class="bar"><span>Monero</span><i style="--w:70%"></i><span>~12</span></div>
+<div class="bar"><span>Ethereum</span><i style="--w:64%"></i><span>~11</span></div>
+<div class="bar"><span>Zcash</span><i style="--w:56%"></i><span>~10</span></div>
+<div class="bar"><span>QRL</span><i style="--w:47%"></i><span>~8</span></div>
+<div class="bar me"><b>Veylon</b><i style="--w:0.5%"></i><span>under 1</span></div>
+<p class="small mut">The established networks have years of attacks behind them and far more nodes. Veylon does not yet.</p></div></section>
+
+<section><h2>Keeping data: erasure coding</h2><p class="mut">Erasure coding splits data into pieces so that only some of them are needed to rebuild it.</p><div class="card tscroll"><table class="cmp">
+<thead><tr><th>Network</th><th>What is stored</th><th>Method</th><th>How it is checked</th><th>Status</th></tr></thead>
+<tbody>
+<tr class="me"><td>Veylon holographic</td><td>chain history and files</td><td>Reed-Solomon, any 4 of 6 pieces</td><td>BLAKE3 Merkle proof on every piece</td><td><span class="c y">tested with 3 nodes on one computer; not yet in the public apps; no storage rewards</span></td></tr>
+<tr><td>Filecoin</td><td>paid files</td><td>replicated copies</td><td>proofs of replication and space-time</td><td><span class="c g">live</span></td></tr>
+<tr><td>Arweave</td><td>permanent files</td><td>full copies held by miners</td><td>proof of access</td><td><span class="c g">live</span></td></tr>
+<tr><td>Storj</td><td>paid files</td><td>Reed-Solomon, any 29 of 80 pieces</td><td>audits</td><td><span class="c g">live</span></td></tr>
+<tr><td>Sia</td><td>paid files</td><td>Reed-Solomon across hosts</td><td>storage proofs on chain</td><td><span class="c g">live</span></td></tr>
+<tr><td>Ethereum PeerDAS</td><td>rollup data</td><td>any 64 of 128 columns</td><td>KZG commitments and sampling</td><td><span class="c g">live</span></td></tr>
+<tr><td>Celestia</td><td>rollup data</td><td>two-dimensional Reed-Solomon</td><td>sampling and fraud proofs</td><td><span class="c g">live</span></td></tr>
+<tr><td>Solana Turbine</td><td>new blocks in transit</td><td>Reed-Solomon shreds</td><td>signed Merkle shreds</td><td><span class="c g">live</span></td></tr>
+</tbody></table></div></section>
+
+<section><h2>Sources</h2><div class="card small"><ul>
+<li><a href="https://starkware.co/blog/what-chains-can-become-post-quantum/" rel="noopener noreferrer">StarkWare: which chains can become post-quantum</a></li>
+<li><a href="https://cryptoslate.com/ethereum-and-solana-accelerate-quantum-security-upgrades-as-bitcoin-faces-a-tougher-choice/" rel="noopener noreferrer">CryptoSlate: Ethereum, Solana and Bitcoin quantum upgrades</a></li>
+<li><a href="https://algorand.co/technology/post-quantum" rel="noopener noreferrer">Algorand: post-quantum technology</a></li>
+<li><a href="https://www.theqrl.org/2/" rel="noopener noreferrer">QRL 2.0</a></li>
+<li><a href="https://ethereum.org/en/roadmap/fusaka/peerdas/" rel="noopener noreferrer">ethereum.org: PeerDAS</a></li>
+<li><a href="https://storj.io/blog/replication-is-bad-for-decentralized-storage-part-1-erasure-codes-for-fun-and-profit" rel="noopener noreferrer">Storj: erasure codes</a></li>
+</ul><p class="mut">Networks change. Check each project's own documentation before relying on a figure.</p></div></section>
+</main>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
+<script>veyHeader('compare.html'); veyFooter();</script>
+</body></html>

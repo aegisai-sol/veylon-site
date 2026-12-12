@@ -67,13 +67,13 @@
   "staking": "scaffold-only",
   "modules_on": [
    "transparent PoW (QV-RAM v1, CPU), ML-DSA-65 accounts, 0 premine",
-   "shielded transactions: enabled at genesis by owner decision; consensus uses the Winterfell STARK v2 proof system (proof_system veylon-stark-v2-rp128), which is NOT zero-knowledge and NOT externally audited; the zero-knowledge property is unverified; a v3-zk prover exists in code but is NOT in consensus and needs a QIP / coordinated upgrade; Veylon is NOT private by default",
+   "shielded transactions: enabled at genesis; consensus uses the Winterfell STARK v2 proof system (proof_system veylon-stark-v2-rp128), which is NOT zero-knowledge and NOT externally audited; the zero-knowledge property is unverified; a v3-zk prover exists in code but is NOT in consensus and needs a QIP / coordinated upgrade; Veylon is NOT private by default",
    "EVM (EvmDeploy / EvmCall) - NOT externally audited",
    ".vey domains",
    "HTLC atomic swaps (SHA-256 / HASH160 / BLAKE3) - NOT externally audited",
    "built-in PPLNS pool, pruned / light / archive nodes"
   ],
-  "audit_disclosure": "Owner decision 2026-12-12: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party security audit. High risk: bugs may cause loss of funds. Use small amounts.",
+  "audit_disclosure": "Shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party security audit. High risk: bugs may cause loss of funds. Use small amounts.",
   "note": "Mining and transactions are refused before 2026-12-12T10:12:00Z (launch gate); nodes, RPC and P2P run before that.",
   "modules_partial": [
    "public seeds use wss:// (classical TLS at the edge), not pq://; the post-quantum transport (pq://) exists in the node code for direct peer links",

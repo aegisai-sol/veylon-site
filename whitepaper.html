@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Whitepaper: Veylon</title><meta name="description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an honest security disclosure."><meta name="theme-color" content="#120A2E">
+<title>Whitepaper: Veylon</title><meta name="description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an security disclosure."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Whitepaper: Veylon"><meta property="og:description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an honest security disclosure."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Whitepaper: Veylon"><meta property="og:description" content="Veylon Mainnet v2.0.0 whitepaper: post-quantum proof-of-work Layer 1, QV-RAM v1 mining, fixed 1B supply, shielded transactions, EVM, HTLCs and an security disclosure."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
 
@@ -17,7 +17,7 @@
 <li><a href="#3-post-quantum-cryptography">3. Post-Quantum Cryptography</a></li>
 <li><a href="#4-qv-ram-v1-proof-of-work-and-monetary-policy">4. QV-RAM v1 Proof of Work and Monetary Policy</a></li>
 <li><a href="#5-block-and-transaction-architecture">5. Block and Transaction Architecture</a></li>
-<li><a href="#6-shielded-transactions-and-honest-proof-system-status">6. Shielded Transactions and Honest Proof-System Status</a></li>
+<li><a href="#6-shielded-transactions-and-proof-system-status">6. Shielded Transactions and Proof-System Status</a></li>
 <li><a href="#7-evm-sandbox-htlcs-and-bridges">7. EVM Sandbox, HTLCs and Bridges</a></li>
 <li><a href="#8-vey-naming-and-node-modes">8. .vey Naming and Node Modes</a></li>
 <li><a href="#9-mainnet-v200-genesis-and-security-disclosure">9. Mainnet v2.0.0 Genesis and Security Disclosure</a></li>
@@ -30,7 +30,7 @@
 </aside>
 <article class="wp">
 
-<div class="notice wp-warn"><p><strong>Read this first.</strong> Veylon Mainnet v2.0.0 holds real value and has <strong>not</strong> had an external, third-party security audit. Shielded transactions, the EVM and HTLC atomic swaps are enabled at genesis by owner decision, without an audit. The shielded proof system is <strong>not zero-knowledge</strong> and Veylon is <strong>not private by default</strong>. Bugs may cause loss of funds. Start with small amounts. Section 9 lists what is live, what is partial and what is not built.</p></div>
+<div class="notice wp-warn"><p><strong>Read this first.</strong> Veylon Mainnet v2.0.0 holds real value and has <strong>not</strong> had an external, third-party security audit. Shielded transactions, the EVM and HTLC atomic swaps are enabled at genesis, without an audit. The shielded proof system is <strong>not zero-knowledge</strong> and Veylon is <strong>not private by default</strong>. Bugs may cause loss of funds. Start with small amounts. Section 9 lists what is live, what is partial and what is not built.</p></div>
 <h2 id="1-abstract">1. Abstract</h2>
 <p>Veylon is a Layer 1 blockchain designed from scratch so that its public-key cryptography does not rely on elliptic curves or RSA, which a large quantum computer running Shor's algorithm would break. Accounts and transactions are signed with <strong>ML-DSA-65 (NIST FIPS 204)</strong>. Payment notes in the shielded pool are encrypted to their recipient with <strong>ML-KEM-768 (NIST FIPS 203)</strong>. Hashing uses <strong>BLAKE3</strong> with domain separation.</p>
 <p>Blocks are produced by CPU-oriented, memory-bound <strong>proof of work (QV-RAM v1)</strong> with a 10-second target block time. The supply is capped at <strong>1,000,000,000 VEY</strong>, with <strong>0 premine</strong>, <strong>0 dev fee</strong>, a 6-month linear slow start and a smooth emission whose unmined reserve halves every 4 years. Every coin is released by mining; no allocation exists at genesis.</p>
@@ -40,7 +40,7 @@
 <li><strong>Quantum-resistant authorization.</strong> No transaction on Veylon is authorized by ECDSA, Ed25519 or any other discrete-log scheme. EVM contracts may call the Ethereum <code>ecrecover</code> precompile for compatibility, but an ECDSA signature never authorizes movement of VEY.</li>
 <li><strong>Fair launch.</strong> No premine, no team allocation, no investor allocation, no protocol dev fee. The full 1,000,000,000 VEY sit in an unmined reserve that only proof-of-work blocks can release.</li>
 <li><strong>Hardware that ordinary people own.</strong> Mining is bound by memory latency, not raw arithmetic throughput, so that a normal PC with enough RAM is competitive. This narrows, but does not remove, the advantage of GPUs, ASICs and data centers.</li>
-<li><strong>Honest verification.</strong> Every node verifies everything: proof of work, difficulty, signatures, nullifiers and the supply invariant. A node can run as archive, pruned or light node.</li>
+<li><strong>Full verification.</strong> Every node verifies everything: proof of work, difficulty, signatures, nullifiers and the supply invariant. A node can run as archive, pruned or light node.</li>
 <li><strong>Crypto-agility.</strong> Keys, signatures and proofs carry algorithm identifiers so that algorithms can be added, migrated and retired by miner vote without a chain reset.</li>
 <li><strong>Truthful disclosure.</strong> Components that are not audited, not zero-knowledge or not finished are labelled as such in this paper, on the website and in the machine-readable <code>network.json</code>.</li>
 </ol>
@@ -113,7 +113,7 @@
 <li><strong>State binding.</strong> Every 16 reads, the walk also mixes in a pseudo-randomly selected note commitment from the chain's commitment list, as of a deep ancestor (64-block state epoch, 64-block lag). Without that list (about 32 bytes per note ever created) the hash cannot be computed, so a miner has to hold recent chain state, that is, to run a real full node.</li>
 <li><strong>Light verification.</strong> A verifier recomputes only the items a hash touches from the 256 MiB cache (milliseconds per hash). Every node, including a small one, can therefore verify proof of work without the 2 GiB dataset.</li>
 </ol>
-<p><strong>Honest limits.</strong> Memory-latency-bound work narrows, but does not eliminate, the advantage of specialised hardware. No GPU or ASIC hash-rate measurements exist for QV-RAM v1. The mainnet genesis contains a GPU algorithm parameter set, but the GPU algorithm is <strong>off</strong> at Mainnet v2.0.0: all blocks are CPU QV-RAM blocks.</p>
+<p><strong>Limits.</strong> Memory-latency-bound work narrows, but does not eliminate, the advantage of specialised hardware. No GPU or ASIC hash-rate measurements exist for QV-RAM v1. The mainnet genesis contains a GPU algorithm parameter set, but the GPU algorithm is <strong>off</strong> at Mainnet v2.0.0: all blocks are CPU QV-RAM blocks.</p>
 <h3 id="42-difficulty-and-block-time">4.2 Difficulty and block time</h3>
 <ul>
 <li>Target block time: <strong>10 seconds</strong>.</li>
@@ -277,7 +277,7 @@
 </ol>
 <h3 id="54-upgrades-and-governance">5.4 Upgrades and governance</h3>
 <p>There are no admin keys and no kill switch. Protocol changes follow the QIP (Veylon Improvement Proposal) process and activate by BIP9-style miner signalling: a 2,016-block window, 90% of blocks must signal, and a deployment that does not reach the threshold in time is marked failed. Nodes that fall behind a required upgrade stop rather than follow a chain they cannot validate.</p>
-<h2 id="6-shielded-transactions-and-honest-proof-system-status">6. Shielded Transactions and Honest Proof-System Status</h2>
+<h2 id="6-shielded-transactions-and-proof-system-status">6. Shielded Transactions and Proof-System Status</h2>
 <h3 id="61-note-model">6.1 Note model</h3>
 <p>A shielded payment spends notes and creates new ones. Each note has a value and an owner tag, and appears on chain only as a <strong>commitment</strong> in a depth-32 Merkle tree. Spending reveals a <strong>nullifier</strong>, which prevents double spends without naming the note. Outputs are encrypted to the recipient with ML-KEM-768. A shielded bundle has up to 4 inputs and 4 outputs, an anchor (a Merkle root), a fee, a proof and a one-time ML-DSA-65 binding signature. A wallet finds its notes by trial decryption.</p>
 <h3 id="62-what-the-proof-system-is">6.2 What the proof system is</h3>
@@ -291,7 +291,7 @@
 <li>A <strong>v3-zk</strong> prover (a masked, zero-knowledge variant of the same circuit) exists in the source code, but it is <strong>not part of consensus</strong>. Activating it needs a QIP, miner signalling and a coordinated upgrade.</li>
 <li>Moving value between the transparent and shielded sides is visible: an <em>Unshield</em> transaction reveals its public amount.</li>
 </ul>
-<p>The shielded pool is enabled at genesis by owner decision, knowing these limits. Treat it as an experimental feature, not as a guarantee of confidentiality.</p>
+<p>The shielded pool is enabled at genesis, knowing these limits. Treat it as an experimental feature, not as a guarantee of confidentiality.</p>
 <h2 id="7-evm-sandbox-htlcs-and-bridges">7. EVM Sandbox, HTLCs and Bridges</h2>
 <h3 id="71-evm-sandbox">7.1 EVM sandbox</h3>
 <p>Veylon embeds the <strong>revm</strong> EVM (Prague rules, pure-Rust precompiles, no C crypto backends) in a deterministic, gas-metered sandbox. Contracts are deployed with <code>EvmDeploy</code> and called with <code>EvmCall</code>, both signed by an ML-DSA-65 account and paid in VEY. The relevant limits: gas price 1 base unit per gas, <strong>30,000,000 gas per block</strong>, code size at most 24,576 bytes, calldata at most 128 KiB, memory at most 16 MiB. The Ethereum-compatible chain ID reported on mainnet is <code>0x56450001</code>.</p>
@@ -479,7 +479,7 @@
 <p>Releases <strong>v2.0.0</strong> are published for <strong>Linux x86-64</strong> and <strong>Windows x86-64</strong>, with SHA-256 checksums on the download page. The Windows build is cross-compiled and was tested <strong>under Wine only</strong>, not on a native Windows machine. There is no macOS build. The <strong>web wallet</strong> supports Mainnet (<code>vey1...</code>) addresses with a 24-word BIP-39 seed phrase and a <code>.txt</code> backup, keeps keys encrypted in the browser, and scans shielded notes and builds shielded payments locally; <code>.vey</code> registration spends from the transparent account. Unshield, EVM and HTLC operations are CLI only. A miner's rewards arrive as shielded notes in the node wallet; the CLI <code>unshield</code> command moves value to the transparent account where a transparent balance is needed (for example to pay for a <code>.vey</code> name). The CLI keystore is encrypted with Argon2id and AES-256-GCM. Neither wallet has been externally audited.</p>
 <h3 id="94-security-and-audit-status">9.4 Security and audit status</h3>
 <ul>
-<li><strong>No external security audit</strong> has been completed for any part of Veylon. Shielded transactions, EVM and HTLCs are enabled at genesis without one, by owner decision. The chain holds real value: bugs may cause loss of funds, a chain split or a halt. <strong>Start with small amounts.</strong></li>
+<li><strong>No external security audit</strong> has been completed for any part of Veylon. Shielded transactions, EVM and HTLCs are enabled at genesis without one. The chain holds real value: bugs may cause loss of funds, a chain split or a halt. <strong>Start with small amounts.</strong></li>
 <li>Internal checks before launch: 166 automated tests passed, 0 failed, 1 ignored (<code>cargo test --release --workspace</code>); <code>clippy</code> with warnings denied was clean; a 4-node mainnet-rules dry run passed 17 of 17 checks and kept the supply invariant on every node; pre-audit scripts found no committed secrets. These are the developers' own tests, not an audit.</li>
 <li>Known dependency advisory: <code>crypto-bigint</code> RUSTSEC-2026-0387 via <code>revm</code> and <code>k256</code> (Section 7.1), plus 8 informational warnings (unmaintained or yanked crates), all documented in <code>docs/AUDIT-DEPENDENCIES.md</code>.</li>
 <li>No mainnet miner is guaranteed. If nobody mines, the chain stays at height 0.</li>
@@ -490,7 +490,7 @@
 <p>The roadmap lists intent, not promises. Items are ordered by priority and carry no dates, because several depend on audits, miner adoption and funding that Veylon does not control.</p>
 <p><strong>Now (at launch)</strong>
 - Run Mainnet v2.0.0 from 2026-12-12 10:12 UTC; keep public seeds, downloads, explorer and web wallet available.
-- Publish honest status updates, including any incident, on the website.</p>
+- Publish status updates, including any incident, on the website.</p>
 <p><strong>Next</strong>
 - Independent third-party security audit of consensus, the shielded circuit, the EVM integration, HTLCs and the wallets.
 - Activate the zero-knowledge (<code>v3-zk</code>) prover through a QIP and miner signalling after review, so shielded payments become private against proof observers.
