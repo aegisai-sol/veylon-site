@@ -1,123 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Explorer: Veylon Mainnet v2.0.0</title><meta name="description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta name="theme-color" content="#120A2E">
+<title>Explorer: Veylon Mainnet</title><meta name="description" content="Veylon Mainnet Explorer: live 3D view of the blockchain, network status, blocks and peers, read directly from Veylon nodes."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Explorer: Veylon Mainnet v2.0.0"><meta property="og:description" content="Veylon: post-quantum private Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"></head><body>
+<meta property="og:title" content="Explorer: Veylon Mainnet"><meta property="og:description" content="Live 3D Veylon Mainnet explorer: network status, blocks, peers and supply."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/explorer.css?v=ql39"></head><body>
 <main class="wrap">
-
-<div class="hero" style="padding:40px 0 10px"><h1>Explorer</h1><p class="lead">Live view of Veylon Mainnet, read directly from a node (refreshes every 10 s). Shielded amounts and parties are never visible.</p>
- <div class="row" style="margin-top:14px"><input id="q" placeholder="Block height, block hash, transaction hash or account id" style="flex:1;min-width:220px"><button class="btn" id="qb">Search</button></div></div>
+<div class="hero" style="padding:26px 0 0"><h1>Explorer</h1><p class="lead">Live view of Veylon Mainnet, read directly from the network&rsquo;s nodes. Shielded amounts and parties are never shown.</p>
+ <div class="xstat y" id="xstat" role="status" aria-live="polite" data-state="waiting"><span class="lamp" aria-hidden="true"></span><div><div class="tt" id="xs-title">Connecting&hellip;</div><div class="dd" id="xs-detail">Contacting the Veylon Mainnet seeds.</div></div><div class="chips" id="xs-chips"></div></div>
+ <div class="seeds" id="seeds"></div>
+</div>
 <p class="notice err" id="off" style="display:none"></p>
-<section style="padding-top:18px"><div class="grid two" style="align-items:stretch">
- <div class="card" style="padding:0;overflow:hidden;position:relative;min-height:340px"><canvas id="viz" style="width:100%;height:100%;display:block;min-height:340px" aria-label="Live visualization of Layer 1 blocks and Layer 2 rollups"></canvas>
-  <div style="position:absolute;left:14px;bottom:10px;font-size:.75rem" class="mut"><span style="color:var(--c)">&#9679;</span> L1 blocks (last 30) &nbsp; <span style="color:var(--v2)">&#9679;</span> L2 orbit: rollups &amp; tokens &nbsp; pulse = new block</div>
-  <div style="position:absolute;right:14px;top:10px;font-size:.75rem" class="mut" id="viz-l"></div></div>
- <div class="card"><h3>Network <span class="pill" id="np">connecting</span></h3><div class="tscroll"><table id="metrics"><tr><td class="mut">Waiting for node data&hellip;</td></tr></table></div></div>
+<section style="padding-top:18px"><div class="xtop">
+ <div class="card vizcard" id="vizwrap"><canvas id="viz" tabindex="0" role="img" aria-label="Interactive 3D view of the Veylon core, the ring of recent blocks and connected network nodes. Drag to rotate, hover a block for details."></canvas>
+  <div class="vz-top"><span class="vz-badge" id="vz-badge">Connecting&hellip;</span><span class="mut" id="viz-l" style="text-align:right"></span></div>
+  <div class="vz-tip" id="vz-tip" role="tooltip"></div>
+  <button class="vz-reset" id="vz-reset" type="button">Reset view</button>
+  <div class="vz-leg"><span><i style="background:#2dd4bf"></i>Coinbase only</span><span><i style="background:#a78bfa"></i>Shielded</span><span><i style="background:#93c5fd"></i>Transparent</span><span><i style="background:#f472b6"></i>Contract / other</span><span><i style="background:#34d399;border-radius:50%"></i>Seed node</span><span>Drag to rotate &middot; hover a block</span></div></div>
+ <div><div class="xcards" id="cards"><div class="xc wide"><h4>Waiting for node data</h4><div class="sub">Connecting&hellip;</div></div></div>
+  <div class="xadv adv" id="adv"></div></div>
 </div></section>
-<section><div class="kpi" id="kpi"></div></section>
+<section style="padding-top:8px"><div class="row"><input id="q" placeholder="Search: block number, block hash, transaction hash or account id" style="flex:1;min-width:220px" aria-label="Search the chain"><button class="btn" id="qb">Search</button></div></section>
 <section><h2>Latest blocks</h2><div class="card tscroll"><table id="blocks"><tr><td class="mut">Loading&hellip;</td></tr></table></div></section>
-<section><div class="grid two"><div class="card"><h3>Tokens (VRC-1)</h3><div class="tscroll" id="tokens">&hellip;</div></div><div class="card"><h3>Layer 2 / Layer 3 rollups</h3><div class="tscroll" id="rollups">&hellip;</div></div></div></section>
+<section class="adv"><div class="grid two"><div class="card"><h3>Tokens (VRC-1)</h3><div class="tscroll" id="tokens">&hellip;</div></div><div class="card"><h3>Layer 2 / Layer 3 rollups</h3><div class="tscroll" id="rollups">&hellip;</div></div></div></section>
 <section id="detail-s" style="display:none"><h2>Details</h2><div class="card fade" id="detail"></div></section>
-
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
+<script src="./assets/explorer-net.js?v=ql39"></script>
 <script>veyHeader('explorer.html'); veyFooter();</script>
-<script>
-const $ = id => document.getElementById(id);
-const S = {blocks: [], tip: null, pulses: [], l2: 0, tokens: 0, peersHist: [], first: true};
-const TRANSPARENT = new Set(['transfer']), SYSTEM = new Set(['coinbase']);
-function ago(ms) { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
-function row(k, v, cls) { return `<tr><th style="width:42%">${k}</th><td class="${cls || ''}">${v}</td></tr>`; }
-async function refresh() {
-  let s, bl, peers, tok, rol, sup;
-  try {
-    [s, bl] = await Promise.all([veyApi('/api/status'), veyApi('/api/blocks/latest?limit=30')]);
-    [peers, tok, rol, sup] = await Promise.all([veyApi('/api/peers').catch(() => null), veyApi('/api/tokens').catch(() => []), veyApi('/api/rollups').catch(() => []), veyApi('/api/supply').catch(() => null)]);
-  } catch (e) {
-    $('off').style.display = ''; $('off').textContent = 'Not connected to a node: ' + e.message + '. No data is shown rather than made-up numbers. Start your own node (Download) or choose a node under "Node connection".';
-    $('np').className = 'pill bad'; $('np').textContent = 'offline'; return;
-  }
-  $('off').style.display = 'none'; $('np').className = 'pill live'; $('np').textContent = 'live';
-  const newTip = s.tip !== S.tip; if (newTip && !S.first) S.pulses.push({t: performance.now()}); S.first = false; S.tip = s.tip;
-  S.blocks = bl; S.l2 = rol.length; S.tokens = tok.length;
-  const kinds = bl.flatMap(b => b.tx_kinds || []);
-  const tr = kinds.filter(k => TRANSPARENT.has(k)).length, cb = kinds.filter(k => SYSTEM.has(k)).length, enc = kinds.length - tr - cb;
-  const user = tr + enc; const privacy = user ? Math.round(100 * enc / user) + '% of user transactions encrypted' : 'no user transactions in the last ' + bl.length + ' blocks';
-  const ts = bl.map(b => b.timestamp_ms).sort((a, b) => a - b); const avg = ts.length > 1 ? (ts[ts.length - 1] - ts[0]) / (ts.length - 1) / 1000 : 0;
-  const pc = peers ? (peers.outbound || 0) + (peers.inbound || 0) : s.peers; S.peersHist.push(pc); if (S.peersHist.length > 40) S.peersHist.shift();
-  const deps = Object.values(s.deployments || {}).map(d => `${veyEsc(d.name)} <span class="mut">(${veyEsc(d.status)})</span>`).join('<br>');
-  const l2c = rol.reduce((a, r) => a + (r.commits || 0), 0);
-  $('metrics').innerHTML =
-    row('Chain', `${veyEsc(s.chain_id)} ${s.network_kind === 'mainnet' ? '<span class="pill live">mainnet &middot; real value</span>' : '<span class="pill warn">testnet &middot; no value</span>'}`) +
-    row('Consensus', `${veyEsc(s.consensus).toUpperCase()} &middot; ${veyEsc(s.pow || '')}`) +
-    row('Post-quantum stack', 'ML-DSA-65 signatures &middot; ML-KEM-768 note encryption &middot; BLAKE3 hashing') +
-    row('Crypto-agility deployments', deps || '<span class="mut">none</span>') +
-    row('Privacy (last ' + bl.length + ' blocks)', `${enc} encrypted/shielded &middot; ${tr} transparent &middot; ${cb} coinbase<br><span class="mut">${privacy}</span>`) +
-    row('Proof system', `${veyEsc(s.proof_system)} <span class="pill warn">Winterfell STARK, not zero-knowledge, not audited</span>`) +
-    row('Block time', `${avg ? avg.toFixed(1) + ' s average' : '&ndash;'} (target ${s.target_block_ms / 1000} s)`) +
-    row('Load', `mempool ${s.mempool} tx &middot; ${(kinds.length / Math.max(1, bl.length)).toFixed(2)} tx/block`) +
-    row('Hashrate', Math.round((s.network_hashrate || {}).cpu || 0).toLocaleString('en-US') + ' H/s (CPU, QV-RAM)') +
-    row('Peers (this node)', `${pc} connected &middot; ${peers ? peers.known_addresses : '&ndash;'} known <span class="mut">(trend since page opened: ${S.peersHist[0]} &rarr; ${pc})</span>`) +
-    row('Layer 2', `${rol.length} rollup(s) &middot; ${l2c} L2 commit(s) &middot; ${tok.length} token(s)`) +
-    `<tr class="adv"><th>Endpoint</th><td class="k">${veyEsc(VEY.endpoint)}</td></tr>`;
-  $('kpi').innerHTML = [['Height', s.height.toLocaleString('en-US')], ['Difficulty', (s.difficulty || {}).cpu], ['Mined', veyFmt(s.mined_total)], ['Shielded pool', veyFmt(s.shielded_pool)], ['Notes', s.notes], ['Nullifiers', s.nullifiers], ['Supply check', sup ? (sup.invariant_ok ? 'OK' : 'MISMATCH') : '&ndash;'], ['Reorgs', s.reorgs]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
-  $('blocks').innerHTML = '<tr><th>Height</th><th>Age</th><th>Transactions</th><th>Size</th><th class="adv">Hash</th></tr>' + bl.map((b, i) => `<tr class="${newTip && i === 0 ? 'new' : ''}"><td><a href="#" data-b="${b.height}">${b.height}</a></td><td>${ago(b.timestamp_ms)}</td><td>${b.tx_count} <span class="mut small">${veyEsc((b.tx_kinds || []).join(', '))}</span></td><td>${(b.size_bytes / 1024).toFixed(1)} KB</td><td class="adv k small">${b.hash.slice(0, 20)}&hellip;</td></tr>`).join('');
-  $('tokens').innerHTML = tok.length ? '<table><tr><th>Symbol</th><th>Name</th><th>Supply</th><th>Since</th></tr>' + tok.map(t => `<tr><td><b>${veyEsc(t.symbol)}</b></td><td>${veyEsc(t.name)}</td><td>${(t.supply / 10 ** t.decimals).toLocaleString('en-US')}</td><td>#${t.created_height}</td></tr>`).join('') + '</table>' : '<p class="mut small">No tokens on this chain yet. <a href="forge.html">Create the first one with Forge</a>.</p>';
-  $('rollups').innerHTML = rol.length ? '<table><tr><th>Rollup</th><th>L2 height</th><th>Commits</th><th>Last L1</th></tr>' + rol.map(r => `<tr><td>#${r.rollup}</td><td>${r.l2_height}</td><td>${r.commits}</td><td>#${r.last_l1_height}</td></tr>`).join('') + '</table>' : '<p class="mut small">No L2 / L3 rollup has anchored a state root yet.</p>';
-  $('viz-l').textContent = `height ${s.height} · ${S.l2} rollups · ${S.tokens} tokens`;
-}
-async function show(kind, id) {
-  $('detail-s').style.display = ''; $('detail').innerHTML = '<p class="mut">Loading&hellip;</p>'; $('detail-s').scrollIntoView({behavior: 'smooth'});
-  try {
-    const d = await veyApi(kind === 'block' ? '/api/block/' + id : kind === 'tx' ? '/api/tx/' + id : '/api/account/' + id);
-    let h = '';
-    if (kind === 'block') h = `<h3>Block ${d.height}</h3><table>${row('Hash', d.hash, 'k')}${row('Parent', d.parent, 'k')}${row('Time', new Date(d.timestamp_ms).toISOString())}${row('Transactions', d.tx_count + ' (' + (d.tx_kinds || []).join(', ') + ')')}${row('Mining algorithm', veyEsc(d.algo))}${row('Difficulty', d.difficulty)}</table>`;
-    else if (kind === 'tx') h = `<h3>Transaction</h3><table>${row('Status', veyEsc(d.status))}${row('Block', d.height || '&ndash;')}${row('Confirmations', d.confirmations || 0)}${row('Kind', veyEsc(d.kind || ''))}</table>`;
-    else h = `<h3>Account</h3><p class="mut small">Transparent account view. Shielded balances are private and not visible here.</p>`;
-    $('detail').innerHTML = h + `<details class="adv" style="margin-top:12px" open><summary class="small mut">Raw JSON</summary><pre>${veyEsc(JSON.stringify(d, null, 1))}</pre></details>`;
-  } catch (e) { $('detail').innerHTML = `<p class="notice err">Not found: ${veyEsc(e.message)}</p>`; }
-}
-$('qb').onclick = () => { const v = $('q').value.trim(); if (!v) return; if (/^\d+$/.test(v)) return show('block', v); if (/^[0-9a-f]{64}$/i.test(v)) { veyApi('/api/block/' + v).then(() => show('block', v)).catch(() => veyApi('/api/tx/' + v).then(() => show('tx', v)).catch(() => show('account', v))); } else show('account', v); };
-$('q').onkeydown = e => { if (e.key === 'Enter') $('qb').click(); };
-document.addEventListener('click', e => { const a = e.target.closest('[data-b]'); if (a) { e.preventDefault(); show('block', a.dataset.b); } });
-// ---------- visualization: L1 veil core + block ring + L2 orbit (all counts from live data) ----------
-(function viz() {
-  const c = $('viz'), x = c.getContext('2d'); let W, H, dpr;
-  const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  fit(); addEventListener('resize', fit);
-  const still = VEY_RM;
-  function veil(cx, cy, r, t) {
-    for (let k = 0; k < 5; k++) {
-      const sway = Math.sin(t / 1400 + k) * r * 0.05;
-      const g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, `rgba(139,92,246,${.55 - k * .08})`); g.addColorStop(1, `rgba(34,211,238,${.55 - k * .08})`);
-      x.strokeStyle = g; x.lineWidth = 2.2 - k * .3; x.beginPath();
-      x.moveTo(cx - r * 0.78, cy - r * 0.62 + k * 3); x.bezierCurveTo(cx - r * 0.3 + sway, cy - r * 0.5, cx - r * 0.25, cy + r * 0.2, cx, cy + r * 0.72);
-      x.moveTo(cx + r * 0.78, cy - r * 0.62 + k * 3); x.bezierCurveTo(cx + r * 0.3 - sway, cy - r * 0.5, cx + r * 0.25, cy + r * 0.2, cx, cy + r * 0.72); x.stroke();
-    }
-  }
-  function frame(t) {
-    if (!document.hidden) {
-      x.clearRect(0, 0, W, H); const cx = W / 2, cy = H / 2 + 6, R = Math.min(W, H) * 0.28;
-      const glow = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6); glow.addColorStop(0, 'rgba(124,58,237,.30)'); glow.addColorStop(.5, 'rgba(34,211,238,.08)'); glow.addColorStop(1, 'transparent');
-      x.fillStyle = glow; x.fillRect(0, 0, W, H);
-      veil(cx, cy, R * 0.62, still ? 0 : t);
-      // L1 ring of recent real blocks (dot size ~ tx count)
-      const n = S.blocks.length; x.strokeStyle = 'rgba(34,211,238,.18)'; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
-      S.blocks.forEach((b, i) => { const a = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2 + (still ? 0 : t / 60000); const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
-        x.fillStyle = i === 0 ? '#22D3EE' : `rgba(34,211,238,${.85 - i / n * .6})`; x.beginPath(); x.arc(px, py, i === 0 ? 4.5 : 2 + Math.min(3, (b.tx_count || 1) - 1), 0, 7); x.fill(); });
-      // L2 orbit (tilted ellipse); one satellite per real rollup/token
-      x.save(); x.translate(cx, cy); x.rotate(-0.35); x.strokeStyle = 'rgba(139,92,246,.35)'; x.setLineDash(S.l2 + S.tokens ? [] : [4, 6]); x.beginPath(); x.ellipse(0, 0, R * 1.55, R * 0.55, 0, 0, 7); x.stroke(); x.setLineDash([]);
-      const sats = S.l2 + S.tokens; for (let i = 0; i < sats; i++) { const a = (i / sats) * Math.PI * 2 + (still ? 0 : t / 9000); x.fillStyle = i < S.l2 ? '#A78BFA' : '#C4B5FD'; x.shadowColor = '#8B5CF6'; x.shadowBlur = 10; x.beginPath(); x.arc(Math.cos(a) * R * 1.55, Math.sin(a) * R * 0.55, 3.5, 0, 7); x.fill(); x.shadowBlur = 0; }
-      x.restore();
-      x.fillStyle = 'rgba(196,181,253,.7)'; x.font = '11px system-ui'; x.fillText(sats ? 'L2 / L3' : 'L2 / L3 (no rollups yet)', cx + R * 1.1, cy - R * 0.95);
-      // pulses for new real blocks
-      S.pulses = S.pulses.filter(p => t - p.t < 1800);
-      for (const p of S.pulses) { const k = (t - p.t) / 1800; x.strokeStyle = `rgba(34,211,238,${(1 - k) * .7})`; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R * (0.3 + k * 1.2), 0, 7); x.stroke(); }
-    }
-    if (!still) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame); if (still) setInterval(() => frame(0), 5000);
-})();
-refresh(); setInterval(refresh, 10000);
-</script>
+<script src="./assets/explorer-viz.js?v=ql39"></script>
+<script src="./assets/explorer.js?v=ql39"></script>
 </body></html>
