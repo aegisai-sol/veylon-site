@@ -1,5 +1,5 @@
 /* Veylon splash portal: logo only. Dark violet / cyan brand. No inline styles, no external resources. */
-:root{--bg:#0B0618;--bg2:#120A2E;--v:#7C3AED;--v2:#8B5CF6;--c:#22D3EE;--s:clamp(170px,46vmin,520px);--safe:max(4vmin,24px);--t:10s}
+:root{--bg:#0B0618;--bg2:#120A2E;--v:#7C3AED;--v2:#8B5CF6;--c:#22D3EE;--s:clamp(170px,46vmin,520px);--safe:max(4vmin,24px);--t:5s}
 @media (orientation:portrait){:root{--s:clamp(170px,64vw,440px)}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg)}
@@ -47,3 +47,5 @@ body.splash.leaving{opacity:0!important;animation:none}
   .halo,.orbit,.portal,.tile,.sheen,.glow,.ring{animation:none!important}
   .ring{opacity:.5}.sheen{display:none}.timer-arc{animation:none;stroke-dashoffset:0;opacity:.35}
 }
+.enter{position:absolute;left:50%;bottom:calc(var(--safe) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;padding:12px 44px;border-radius:999px;border:1px solid rgba(34,211,238,.6);background:rgba(18,10,46,.75);color:#F5F3FF;font:600 17px system-ui,sans-serif;text-decoration:none}
+.enter:hover,.enter:focus-visible{background:#7C3AED;outline:2px solid #22D3EE}

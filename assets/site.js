@@ -20,8 +20,8 @@ function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
   sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet v2.0.0 &middot; real value &middot; shielded, EVM and bridges are not externally audited</span>
-    <span class="st-main"><span class="dot warn"></span>Genesis: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
-    <span class="st-main"><span class="dot warn"></span>Mainnet: 2026-12-12 12:12 EET</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
+    <span class="st-main"><span class="dot warn"></span>Launched 2026-12-12</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+    <span class="st-main"><span class="dot warn"></span>Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
   h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
@@ -134,7 +134,7 @@ async function veyCopy(t) { try { await navigator.clipboard.writeText(t); veyToa
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) { const s = document.getElementById(b.dataset.copy); veyCopy(s ? (s.value || s.textContent) : b.dataset.copy); } });
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
-  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum private Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
+  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
     <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
     <p class="small" style="margin-top:12px">Prototype software, not audited. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
     No premine, no token sale, zero admin keys. Privacy proofs: Phase 2 Winterfell STARK (in-circuit Merkle membership, nullifiers &amp; ownership; non-ZK; shielded is ON at mainnet genesis WITHOUT an external audit, high risk); holographic N-of-K erasure-coded archive storage (T6) runs on testnet.</p></div>`;

@@ -1,7 +1,9 @@
-/* Veylon splash: enter on click / tap / Enter / Space / TV remote OK, or automatically after 10 s. No external code. */
+/* Veylon splash: enter on click / tap / Enter / Space / TV remote OK, or automatically after 5 s; only on the first visit. No external code. */
 (function () {
   'use strict';
-  var TARGET = 'home.html', WAIT = 10000;
+  var TARGET = 'home.html', WAIT = 5000, seen = false;
+  try { seen = localStorage.getItem('vey.seen') === '1'; localStorage.setItem('vey.seen', '1'); } catch (e) {}
+  if (seen && location.search !== '?intro') { location.replace(TARGET); return; }
   var portal = document.getElementById('enter-portal');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var left = false;

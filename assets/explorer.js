@@ -140,7 +140,7 @@ async function show(kind, id) {
     const d = await veyApi(kind === 'block' ? '/api/block/' + id : kind === 'tx' ? '/api/tx/' + id : '/api/account/' + id); let h = '';
     if (kind === 'block') h = '<h3>Block #' + num(d.height) + '</h3><table>' + row2('Hash', esc(d.hash), 'k') + row2('Parent block', esc(d.parent), 'k') + row2('Time', esc(utc(d.timestamp_ms)) + ' (' + esc(ago(d.timestamp_ms)) + ')') + row2('Transactions', esc(d.tx_count) + ' ' + chipsFor(d.tx_kinds || [])) + row2('Mining algorithm', esc(d.algo)) + row2('Difficulty', num(d.difficulty)) + '</table>';
     else if (kind === 'tx') h = '<h3>Transaction</h3><table>' + row2('Status', esc(d.status)) + row2('In block', d.height != null ? '#' + num(d.height) : '&ndash;') + row2('Confirmations', num(d.confirmations || 0)) + row2('Kind', esc(d.kind || '')) + '</table>';
-    else h = '<h3>Account</h3><p class="mut small">Transparent account view. Shielded balances are private and not visible here.</p>';
+    else h = '<h3>Account</h3><p class="mut small">Transparent account view. Shielded balances are not shown here.</p>';
     $('detail').innerHTML = h + '<details class="adv" style="margin-top:12px" open><summary class="small mut">Raw JSON</summary><pre>' + esc(JSON.stringify(d, null, 1)) + '</pre></details>';
   } catch (e) { $('detail').innerHTML = '<p class="notice err">Not found: ' + esc(e.message) + '</p>'; }
 }

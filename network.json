@@ -15,7 +15,7 @@
    "wss://qv-v2-seed-production.up.railway.app/p2p/ws",
    "wss://qv-v2-seed-render.onrender.com/p2p/ws"
   ],
-  "note": "Two public seed / RPC nodes are online (Railway and Render, read-only RPC, no mining, no faucet). The chain only advances when miners run nodes: download the node and mine. Your own local node at http://127.0.0.1:8545 is tried first.",
+  "note": "One public seed / RPC node is online (Railway; the Render one is suspended). Read-only RPC, no mining, no faucet. The chain only advances when miners run nodes: download the node and mine. Your own local node at http://127.0.0.1:8545 is tried first.",
   "local_endpoints": [
    "http://127.0.0.1:8545"
   ],
@@ -24,18 +24,17 @@
  "mainnet": {
   "id": "mainnet",
   "chain_id": "veylon-mainnet",
-  "status": "scheduled-live",
+  "status": "live",
   "label": "MAINNET v2.0.0 (genesis 2026-12-12 10:12 UTC / 12:12 EET)",
   "warning": "real value",
   "address_prefix": "vey1",
   "rpc_port": 9545,
   "endpoints": [
-   "https://qv-main-seed-production.up.railway.app",
-   "https://qv-main-seed-render.onrender.com"
+   "https://qv-main-seed-production.up.railway.app"
   ],
   "seeds": [
-   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
-   "wss://qv-main-seed-render.onrender.com/p2p/ws"
+   "https://qv-main-seed-production.up.railway.app",
+   "wss://qv-main-seed-production.up.railway.app/p2p/ws"
   ],
   "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
   "params": {
@@ -91,7 +90,11 @@
    "DoS / Sybil / eclipse test suite",
    "external human security audit of shielded / EVM / bridges / HTLC"
   ],
-  "proof_system": "veylon-stark-v2-rp128"
+  "proof_system": "veylon-stark-v2-rp128",
+  "suspended_seeds": [
+   "https://qv-main-seed-render.onrender.com"
+  ],
+  "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://qv-main-seed-production.up.railway.app and the node syncs over plain HTTPS."
  },
  "release": {
   "tag": "v2.0.0",
