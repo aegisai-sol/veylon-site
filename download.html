@@ -1,90 +1,38 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet v2.0.0 node, wallet and miner."><meta name="theme-color" content="#120A2E">
+<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.3.0."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet v2.0.0 node, wallet and miner."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.3.0."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
+<div class="hero"><h1>Download Veylon <span class="grad">2.3.0</span></h1>
+ <p class="small mut">Latest version, released 2026-12-12. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
+ <p class="small mut">Not externally audited and not code-signed. Shielded transactions, EVM and bridges are enabled WITHOUT an external audit: high risk, use small amounts.</p></div>
 
-<div class="hero" style="padding-bottom:20px"><h1>Get Veylon</h1>
- <p class="lead">One click. Nothing to configure, and no checksum text file to download: the installers verify the download automatically.</p>
- <p class="small mut">Veylon <b>v2.0.0</b> &middot; Mainnet live since 2026-12-12 12:12 EET (10:12 UTC). The chain grows only while miners run.</p>
- <p class="small mut">Honest disclosure: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party audit (owner decision 2026-12-12). High risk: bugs may cause loss of funds. Use small amounts.</p></div>
-
-<div class="card" style="border-color:#eab308;margin:14px 0"><b>Security notice (2026-12-12).</b> The node in version 2.0.0 accepts commands from any web page open in the browser of the same computer, for example a change of the mining payout address. Run node <b>2.1.0</b>: it is inside the <a href="download.html#apps">2.2.0 apps</a>. Until you upgrade, stop the node while you browse, and check your payout address.</div>
-
-<section id="apps" style="padding-top:0"><h2>Recommended: apps 2.2.0 with node 2.1.0</h2><div class="card tscroll">
- <p class="mut">Fixes the security problem above. Every node gets its own permanent address (veylon://node/...), shares it with other nodes and finds them again after their IP address changes. Miner and wallet programs are the unchanged v2.0.0 ones. Preview: not code-signed, not externally audited.</p>
- <table><tr><th>Edition</th><th>Windows</th><th>Linux</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+<section id="apps" style="padding-top:0"><div class="card tscroll">
+ <table><tr><th>Edition</th><th>Windows 10 / 11 (64-bit)</th><th>Linux (x86_64)</th></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
  </table>
- <p class="small mut">Unpack, then run Install.cmd (Windows) or ./install.sh (Linux). Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a>. The 2.1.0 app archives were withdrawn: several of them were missing the app or the node program.</p>
+ <p class="mut">Unpack, then run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux). If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
+ <p class="small mut">Server without a screen (Linux): <code>sudo ./veylon-console service --mine</code></p>
+ <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a> &middot; signed update list: <a href="downloads/updates.json">updates.json</a></p>
 </div></section>
 
-<h2>Older 2.0.0 installers (node without the fix)</h2>
-<section style="padding-top:0"><div class="grid">
-
- <div class="card hl"><span class="pill live">Windows 10 / 11 (64-bit)</span>
-  <h2 style="margin-top:12px">Windows</h2>
-  <p class="mut"><b>1-click installer:</b> download one file and double-click it. It downloads and verifies (SHA-256) Veylon, installs it and puts 3 desktop apps on your desktop: <b>Veylon Node</b>, <b>Veylon Miner</b> and <b>Veylon Wallet</b>. Native Windows windows, no browser.</p>
-  <div class="row"><a class="btn big" href="downloads/Install-Veylon-Windows.bat" download>1-Click Installer for Windows (.bat)</a></div>
-  <p class="small mut" style="margin-top:10px">Manual: <a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a> (extract, then double-click Start-Veylon-Node.bat, Start-Veylon-Miner.bat or Start-Veylon-Wallet.bat).</p>
-  <p class="small mut" style="margin-top:14px">Or one command: open PowerShell and paste</p>
-  <pre id="cmd-win">irm https://aegisai-sol.github.io/veylon-site/install.ps1 | iex</pre>
-  <button class="btn sec" data-copy="cmd-win">Copy command</button>
-  <p class="small mut" style="margin-top:10px">If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i> (builds are not code-signed yet). Honest status: the binaries were tested under Wine and the desktop apps were syntax-checked; neither has been run on a native Windows PC by us yet.</p></div>
-
- <div class="card hl"><span class="pill live">Linux desktop &amp; server (64-bit x86_64)</span>
-  <h2 style="margin-top:12px">Linux</h2>
-  <p class="mut"><b>1-click installer:</b> download <a href="downloads/Install-Veylon-Linux.sh" download>Install-Veylon-Linux.sh</a> and run <code>sh Install-Veylon-Linux.sh</code>, or paste one command. It verifies the download, installs to <code>~/.veylon</code> and adds the desktop apps <b>Veylon Node</b>, <b>Veylon Miner</b> and <b>Veylon Wallet</b> (Tk windows; terminal mode on servers).</p>
-  <div class="row"><a class="btn big" href="downloads/Install-Veylon-Linux.sh" download>1-Click Installer for Linux (.sh)</a></div>
-  <p class="small mut">Desktop or server:</p>
-  <pre id="cmd-linux">curl -fsSL https://aegisai-sol.github.io/veylon-site/install.sh | sh</pre>
-  <button class="btn sec" data-copy="cmd-linux">Copy command</button>
-  <p class="small mut" style="margin-top:14px">Server (prints a systemd unit; installs it when run with sudo):</p>
-  <pre id="cmd-server">curl -fsSL https://aegisai-sol.github.io/veylon-site/install.sh | sh -s -- --server</pre>
-  <button class="btn sec" data-copy="cmd-server">Copy server command</button>
-  <p class="small mut" style="margin-top:14px">Prefer a manual download? <a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></p></div>
-
- <div class="card"><span class="pill live">iPhone &amp; Android</span>
-  <h2 style="margin-top:12px">Mobile</h2>
-  <p class="mut">No download needed. The web wallet runs in your browser and can be added to your home screen as an app.</p>
-  <div class="row"><a class="btn big" href="wallet/">Open the web wallet</a></div>
-  <ol style="margin-top:16px"><li>Tap <b>Open the web wallet</b>.</li><li>iPhone (Safari): <b>Share</b> &rarr; <b>Add to Home Screen</b>. Android (Chrome): <b>&#8942;</b> &rarr; <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
-  <p class="small mut">Phones run the wallet only. Full nodes and mining need a Windows or Linux computer.</p></div>
-
+<section id="new" style="padding-top:0"><h2>What is new in 2.3.0</h2><div class="card">
+ <ul>
+  <li><b>Updates itself.</b> At every start and restart the app looks for a newer version, installs it and restarts your node. Only versions signed with the Veylon update key (ML-DSA-65, post-quantum) are accepted. You can switch this off in Settings.</li>
+  <li><b>Security fix.</b> Web pages open in your browser can no longer send commands to your node (node 2.1.0).</li>
+  <li><b>Permanent node address.</b> Every node has its own <code>veylon://node/...</code> address and remembers other nodes across restarts and IP changes.</li>
+  <li><b>No single server needed.</b> Entry points are built into the node, with a signed seed list and invite links or QR codes. The network is still small.</li>
+ </ul>
+ <p class="small mut">Using an older version? It cannot update itself: download 2.3.0 once. Your wallet and blockchain data stay where they are.</p>
 </div></section>
 
-<section><h2>After installing</h2><div class="grid two">
- <div class="card"><h3>Windows</h3><p class="mut">Double-click <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> on your desktop. Each is a native desktop app with a colored connection bar: <span style="color:#22c55e">green</span> = connected and synced, <span style="color:#eab308">yellow</span> = waiting for peers or block #1, <span style="color:#ef4444">red</span> = disconnected (with the reason). <b>Veylon Miner</b> fills in your node wallet address with one click, then Start Mining. Pure console mining: <code>Start-Veylon-Miner-Console.bat</code>.</p><p class="small mut">Installed in <code>%LOCALAPPDATA%\Veylon\app</code>, node data and logs in <code>%LOCALAPPDATA%\Veylon\mainnet</code>.</p></div>
- <div class="card"><h3>Linux</h3><p class="mut">Open <b>Veylon Node</b>, <b>Veylon Miner</b> or <b>Veylon Wallet</b> from the app menu or desktop (needs <code>python3-tk</code>). Terminal / servers:</p><pre>veylon-node-app          # node with live status
-veylon-miner-console     # pure terminal miner
-veylon-wallet-app        # wallet (terminal menu without a display)
-~/.veylon/veylon-mainnet.sh start|mine|status|stop</pre></div>
-</div>
-<p class="small mut">Mining needs about 3 GB of free memory (or light mode). Your node wallet key is secret: back it up and never share it. A website cannot start programs on your computer, so mining always runs in the Veylon Miner desktop app or console.</p></section>
-
-<section><details>
- <summary><b>Advanced: manual checksums &amp; release metadata</b></summary>
- <p class="small mut" style="margin-top:10px">Not needed for the one-click installers, which verify SHA-256 automatically. For manual verification:</p>
- <div class="card tscroll"><table>
-  <tr><th>File</th><th>SHA-256</th></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-linux-x86_64.tar.gz" download>veylon-2.0.0-linux-x86_64.tar.gz</a></td><td class="k" data-sha="veylon-2.0.0-linux-x86_64.tar.gz">c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011</td></tr>
-  <tr><td><a href="downloads/veylon-2.0.0-windows-x86_64.zip" download>veylon-2.0.0-windows-x86_64.zip</a></td><td class="k" data-sha="veylon-2.0.0-windows-x86_64.zip">04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd</td></tr>
- </table></div>
- <p class="small mut"><code>sha256sum -c SHA256SUMS.txt</code> (Linux) or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> (Windows). <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a> &middot; <a href="downloads/release.json">release.json</a> &middot; <a href="install.sh">install.sh</a> &middot; <a href="install.ps1">install.ps1</a></p>
-</details></section>
-
+<section><h2>Phone</h2><div class="card"><p class="mut">The web wallet runs in your browser and can be added to the home screen. Full nodes and mining need a Windows or Linux computer.</p>
+ <div class="row"><a class="btn big" href="wallet/">Open the web wallet</a></div></div></section>
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
-<script>
-// Checksums are read from the published SHA256SUMS.txt so they can never be out of date (this page ships inside the bundles, which cannot contain their own hash).
-fetch('downloads/SHA256SUMS.txt', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => {
-  const m = {}; t.split(/\r?\n/).forEach(l => { const p = l.trim().split(/\s+/); if (p.length === 2) m[p[1].replace(/^\*/, '')] = p[0]; });
-  document.querySelectorAll('[data-sha]').forEach(td => { td.textContent = m[td.dataset.sha] || 'not listed'; });
-}).catch(() => document.querySelectorAll('[data-sha]').forEach(td => { td.textContent = 'See SHA256SUMS.txt on the online download page (aegisai-sol.github.io/veylon-site/downloads/SHA256SUMS.txt).'; }));
-</script>
 </body></html>
