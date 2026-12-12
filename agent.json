@@ -1,8 +1,8 @@
 {
  "schema": "veylon-agent-discovery/1",
  "name": "Veylon",
- "description": "Post-quantum Layer 1 blockchain (public beta testnet v2). Machine-readable discovery for AI agents and scripts.",
- "updated": "2026-12-11",
+ "description": "Post-quantum Layer 1 blockchain (mainnet live since 2026-12-12; testnet-v2). Machine-readable discovery for AI agents and scripts.",
+ "updated": "2026-12-12",
  "network_status": {
   "testnet-v2": {
    "status": "public beta",
@@ -16,10 +16,11 @@
    ]
   },
   "mainnet": {
-   "status": "STOPPED",
-   "decision": "owner decision of 2026-12-09",
-   "launch_date": null,
-   "note": "Do not attempt to start or join mainnet."
+   "status": "live",
+   "launch_date": "2026-12-12T10:12:00Z",
+   "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
+   "note": "Not externally audited. The chain grows only while miners run. Node 2.0.0 has a local web security problem; use node 2.1.0.",
+   "seed_list": "seedlist-mainnet.json"
   }
  },
  "chains": [
@@ -36,9 +37,10 @@
   {
    "id": "mainnet",
    "chain_id": "veylon-mainnet",
-   "status": "stopped",
+   "status": "live",
    "address_prefix": "vey1",
-   "default_api": "http://127.0.0.1:9545"
+   "default_api": "http://127.0.0.1:9545",
+   "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0"
   }
  ],
  "permissions": {

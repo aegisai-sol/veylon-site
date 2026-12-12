@@ -10,6 +10,20 @@
  <p class="small mut">Veylon <b>v2.0.0</b> &middot; Mainnet live since 2026-12-12 12:12 EET (10:12 UTC). The chain grows only while miners run.</p>
  <p class="small mut">Honest disclosure: shielded transactions, EVM and bridges/HTLCs are enabled at mainnet genesis WITHOUT an external third-party audit (owner decision 2026-12-12). High risk: bugs may cause loss of funds. Use small amounts.</p></div>
 
+<div class="card" style="border-color:#eab308;margin:14px 0"><b>Security notice (2026-12-12).</b> The node in version 2.0.0 accepts commands from any web page open in the browser of the same computer, for example a change of the mining payout address. Run node <b>2.1.0</b>: it is inside the <a href="download.html#apps">2.2.0 apps</a>. Until you upgrade, stop the node while you browse, and check your payout address.</div>
+
+<section id="apps" style="padding-top:0"><h2>Recommended: apps 2.2.0 with node 2.1.0</h2><div class="card tscroll">
+ <p class="mut">Fixes the security problem above. Every node gets its own permanent address (veylon://node/...), shares it with other nodes and finds them again after their IP address changes. Miner and wallet programs are the unchanged v2.0.0 ones. Preview: not code-signed, not externally audited.</p>
+ <table><tr><th>Edition</th><th>Windows</th><th>Linux</th></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.2.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.2.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+ </table>
+ <p class="small mut">Unpack, then run Install.cmd (Windows) or ./install.sh (Linux). Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a>. The 2.1.0 app archives were withdrawn: several of them were missing the app or the node program.</p>
+</div></section>
+
+<h2>Older 2.0.0 installers (node without the fix)</h2>
 <section style="padding-top:0"><div class="grid">
 
  <div class="card hl"><span class="pill live">Windows 10 / 11 (64-bit)</span>
@@ -41,17 +55,6 @@
   <ol style="margin-top:16px"><li>Tap <b>Open the web wallet</b>.</li><li>iPhone (Safari): <b>Share</b> &rarr; <b>Add to Home Screen</b>. Android (Chrome): <b>&#8942;</b> &rarr; <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>
   <p class="small mut">Phones run the wallet only. Full nodes and mining need a Windows or Linux computer.</p></div>
 
-</div></section>
-
-<section><h2>New desktop apps 2.1.0 (preview)</h2><div class="card tscroll">
- <p class="mut">One app per job, plus a text console. The node, miner and wallet programs inside are the unchanged v2.0.0 ones. Adds: invite a friend's node with a link or QR code, and a list of active nodes. Preview: not code-signed, not externally audited.</p>
- <table><tr><th>Edition</th><th>Windows</th><th>Linux</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.1.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.1.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
- </table>
- <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a></p>
 </div></section>
 
 <section><h2>After installing</h2><div class="grid two">
