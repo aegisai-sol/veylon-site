@@ -59,7 +59,7 @@ async function parseRestoreInput(raw) {
   if (ws.length === 24 || (ws.length > 1 && !/^[0-9a-fA-F]+$/.test(compact))) return VeylonBip39.mnemonicToSeedHex(t);
   throw new Error('Enter your 24-word seed phrase or your recovery key (64 hex characters, 0-9 and a-f).');
 }
-let W = null, AES = null, GEN = null, MINFEE = 100000, restoring = false, syncing = false;
+let W = null, AES = null, GEN = null, MINFEE = 10000, restoring = false, syncing = false;
 
 // ---------- encryption at rest (WebCrypto) ----------
 // New wallets and every unlocked old one use Argon2id (in the WebAssembly engine) + AES-256-GCM.
@@ -292,7 +292,7 @@ async function domResolve(label) {
 }
 async function domCheck() {
   const seq = ++domSeq, name = $('d-name').value.trim(), terms = parseInt($('d-terms').value, 10) || 1;
-  err('d-err'); err('d-ok'); err('d-warn'); DOM = null; $('d-go').disabled = true;
+  err('d-err'); err('d-ok'); err('d-warn'); DOM = null; $('d-go').disabled = true; $('d-before').classList.add('hidden');
   if (!name) { $('d-res').classList.add('hidden'); return; }
   let q; try { q = domQuoteLocal(name, terms); } catch (e) { $('d-res').classList.add('hidden'); return err('d-err', e.message); }
   $('d-res').classList.remove('hidden');
@@ -317,8 +317,22 @@ async function domCheck() {
     $('d-state').textContent = mine ? 'Yours (renew)' : 'Available'; $('d-state').className = 'pill ok';
     DOM = {label: q.label, terms, price: Number(q.price_base), available: true};
     $('d-go').textContent = (mine ? 'Renew ' : 'Register ') + q.label + '.vey for ' + fmtVey(q.price_base);
-    $('d-go').disabled = false;
+    await domBefore(seq, q, terms, mine ? rec : null);
+    if (seq === domSeq) $('d-go').disabled = false;
   } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
+}
+// "Before you pay": the same facts the chain applies, shown above the button
+async function domBefore(seq, q, terms, renewing) {
+  const s = await veyApi('/api/status');
+  if (seq !== domSeq) return;
+  const blockSec = VEY.net === 'mainnet' ? 10 : 15, len = 525600 * terms;
+  const end = (renewing ? Number(renewing.expires_at_height) : Number(s.height)) + len;
+  const days = Math.round(len * blockSec / 86400);
+  $('d-b-total').textContent = fmtVey(Number(q.price_base) + Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9));
+  $('d-b-days').textContent = (renewing ? days + ' more days' : 'about ' + days + ' days');
+  $('d-b-until').textContent = new Date(Date.now() + (end - Number(s.height)) * blockSec * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + ' (block ' + end.toLocaleString('en-US') + ')';
+  $('d-b-burn').textContent = fmtVey(q.price_base / 2); $('d-b-res').textContent = fmtVey(q.price_base / 2);
+  $('d-before').classList.remove('hidden');
 }
 async function domRegister() {
   if (!DOM) return;
@@ -335,7 +349,7 @@ async function domRegister() {
   finally { $('d-go').disabled = false; }
 }
 function domInit() {
-  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${(525600 * (i + 1) * (VEY.net === 'mainnet' ? 10 : 15) / 86400) | 0} days)</option>`).join('');
+  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${Math.round(525600 * (i + 1) * (VEY.net === 'mainnet' ? 10 : 15) / 86400)} days)</option>`).join('');
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
   $('d-name').oninput = later; $('d-terms').onchange = domCheck; $('d-go').onclick = domRegister;

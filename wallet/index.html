@@ -104,6 +104,13 @@
     <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
     <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
     <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
+    <div class="card" style="margin-top:12px;padding:14px"><b>Before you pay</b>
+     <ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>One payment of 0.1 VEY plus the network fee: 0.05 is destroyed, 0.05 and the fee go to the miner.</li>
+      <li>The token does not expire. Its name, symbol, supply and creator are <b>public forever</b>.</li>
+      <li>It cannot be edited or deleted, and no more can be minted later. Every full node keeps the record.</li>
+      <li>A new token has no price or value by itself. No refunds.</li>
+     </ul></div>
     <button class="btn block" id="f-go" style="margin-top:12px">Create token</button></div>
    <div class="card adv" style="margin-top:16px"><h3>Send a token</h3>
     <label>Token id (hex)</label><input id="ts-tok" spellcheck="false"><label>Recipient account id (hex, 64 chars)</label><input id="ts-to" spellcheck="false">
@@ -124,6 +131,17 @@
     <div class="adv small mut" id="d-adv" style="margin-top:6px"></div>
    </div>
    <div class="adv"><label for="d-fee">Fee (VEY)</label><input id="d-fee" inputmode="decimal"></div>
+   <div class="card hidden" id="d-before" style="margin-top:12px;padding:14px">
+    <b>Before you pay</b>
+    <ul class="small" style="margin:8px 0 0;padding-left:18px">
+     <li>You pay <b id="d-b-total"></b> in total, including the network fee.</li>
+     <li>The name is yours for <b id="d-b-days"></b>, until about <b id="d-b-until"></b>. It is not permanent, and a permanent name cannot be bought today.</li>
+     <li>After that date there is <b>no grace period</b>: anyone can register it. Only you can renew it, and only before it expires.</li>
+     <li>The name and your account are <b>public forever</b>. Every full node keeps the record.</li>
+     <li>Money: <b id="d-b-burn"></b> is destroyed, <b id="d-b-res"></b> goes to the miners' reward reserve, the network fee goes to the miner. Nobody else receives it.</li>
+     <li>No refunds. A confirmed payment cannot be undone.</li>
+    </ul>
+   </div>
    <p class="notice err hidden" id="d-err"></p><p class="notice ok hidden" id="d-ok"></p>
    <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
    <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 61 days at 10 s blocks)</p>
