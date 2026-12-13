@@ -1,78 +1,86 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Veylon: post-quantum Layer 1</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta name="theme-color" content="#120A2E">
-<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Veylon: post-quantum Layer 1"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
+<title>Veylon: post-quantum Layer 1 with holographic storage</title><meta name="description" content="A post-quantum Layer 1 blockchain with holographic storage that anyone can mine, with no premine. Mainnet live since 12 December 2026, not externally audited."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Veylon: post-quantum Layer 1"><meta property="og:description" content="Post-quantum signatures from the first block, holographic storage, mined by anyone, no premine."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/home.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body class="has-bigsearch">
 <main class="wrap">
-<div class="card" style="border-color:#eab308;margin:14px 0"><b>New: Veylon 2.4.1.</b> Chain split fix: an isolated node pauses mining, warns you, and syncs to the right chain by itself. <a href="download.html">Download</a> (version 2.3.0 or newer updates itself) or <a href="download.html#install">install it on your phone</a>.</div>
-
-<div class="hero">
- <img class="hero-logo" src="assets/logo-192.png" alt="Veylon logo" width="120" height="120">
- <h1>Money built for the <span class="grad">post-quantum</span> era.</h1>
- <p class="lead">Veylon is a Layer 1 blockchain built from the first block on NIST post-quantum cryptography, with shielded transactions, EVM and HTLC swaps enabled at mainnet genesis, mined fairly with no premine.</p>
- <div class="row simple-only" style="margin-top:22px"><a class="btn big" id="cta-dl" href="download.html">Download Veylon</a><a class="btn sec big" href="wallet/">Open web wallet</a><a class="btn sec big" href="download.html#install">Install the phone app</a><a class="btn sec big" href="whitepaper.html">Read the whitepaper</a></div>
- <div class="adv" style="margin-top:22px"><pre>curl -s http://127.0.0.1:9545/api/status            # REST (mainnet node)
+<div class="intro">
+ <h1>A <span class="grad">post-quantum</span> Layer 1 with holographic storage that anyone can mine, with no premine.</h1>
+ <p class="lead">Mainnet has been live since 12 December 2026. It is young software and has not had an external security audit.</p>
+ <div class="row simple-only"><a class="btn big" id="cta-dl" href="download.html">Download Veylon</a><a class="btn sec big" href="wallet/">Open web wallet</a></div>
+ <div class="adv"><pre>curl -s http://127.0.0.1:9545/api/status            # REST (your own mainnet node)
 curl -s -X POST http://127.0.0.1:9545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'   # JSON-RPC 2.0
 curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (read-only + signed-tx submit)</pre>
- <div class="row"><a class="btn" href="download.html">Binaries &amp; checksums</a><a class="btn sec" href="whitepaper.html">Whitepaper</a><a class="btn sec" href="docs.html#api">API reference</a><a class="btn sec" href="agent.json">agent.json</a></div></div>
- <p class="small mut" style="margin-top:14px">Mainnet v2.0.0 launched on 2026-12-12 12:12 EET (10:12 UTC). New blocks appear only while miners run; the live height is shown below. Shielded transactions, EVM and bridges/HTLCs are enabled WITHOUT an external third-party audit: high risk, use small amounts.</p>
+ <div class="row"><a class="btn" href="download.html">Binaries &amp; checksums</a><a class="btn sec" href="docs.html#api">API reference</a><a class="btn sec" href="agent.json">agent.json</a></div></div>
 </div>
-<section><h2>Holographic storage <span class="pill live">On mainnet</span></h2><div class="card hl"><p>The chain history is kept in 6 coded pieces, and <b>any 4 of them rebuild it</b>. Why it matters: the past of the network does not depend on our servers, and it takes less space than extra full copies. It is early: few nodes so far.</p><div class="row"><a class="btn" href="holographic.html">How it works and why</a></div></div></section>
-<section><h2>Live network <span class="pill" id="net-pill">checking</span></h2>
- <div class="kpi" id="kpi"><div><b id="k-h">&ndash;</b><span>Block height</span></div><div><b id="k-bt">&ndash;</b><span>Target block time</span></div><div><b id="k-hr">&ndash;</b><span>Network hashrate</span></div><div><b id="k-peers">&ndash;</b><span>Peers of this node</span></div><div><b id="k-mined">&ndash;</b><span>VEY mined so far</span></div><div><b id="k-sh">&ndash;</b><span>Shielded pool</span></div></div>
- <p class="small mut" id="net-msg" style="margin-top:10px"></p>
+
+<section class="orbsec" aria-label="What you can do with Veylon">
+ <div class="orbbox">
+  <canvas id="orb" aria-hidden="true"></canvas>
+  <div class="orbcore"><img src="assets/veylon-logo.svg" alt="Veylon" width="88" height="88"></div>
+  <nav class="orbnodes" aria-label="Veylon parts">
+   <a href="explorer.html" data-s="live" style="left:50%;top:9%">Explorer<small><span class="dot ok"></span>live</small></a>
+   <a href="wallet/" data-s="live" style="left:82%;top:24.5%">Wallet<small><span class="dot ok"></span>live</small></a>
+   <a href="pool.html" data-s="live" style="left:88.5%;top:59%">Mine<small><span class="dot ok"></span>live</small></a>
+   <a href="download.html" data-s="live" style="left:68%;top:86.5%">Download<small><span class="dot ok"></span>live</small></a>
+   <a href="wallet/#domains" data-s="live" style="left:32%;top:86.5%">Domains<small><span class="dot ok"></span>.vey live</small></a>
+   <a href="dex.html" data-s="design" style="left:11.5%;top:59%">DEX<small><span class="dot off"></span>in design</small></a>
+   <a href="holographic.html" data-s="early" style="left:18%;top:24.5%">Storage<small><span class="dot warn"></span>early</small></a>
+  </nav>
+ </div>
+ <p class="legend"><span><span class="dot ok"></span>working now</span><span><span class="dot warn"></span>early</span><span><span class="dot off"></span>in design</span><span>bright points: <b id="orb-peers">–</b> peers of the node</span></p>
 </section>
-<section><h2>Everything you need</h2><div class="grid">
- <a class="card" href="wallet/" style="color:inherit"><div class="ico">&#9673;</div><h3>Wallet</h3><p class="mut">Create a post-quantum wallet in your browser or phone. Keys never leave your device.</p><span class="pill live">Live on mainnet</span></a>
- <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">Apps 2.4.1 for Windows and Linux: node, miner and wallet. They update themselves.</p><span class="pill live">Linux &amp; Windows</span></a>
- <a class="card" href="explorer.html" style="color:inherit"><div class="ico">&#9636;</div><h3>Explorer</h3><p class="mut">Blocks, transactions and network health, straight from a live node.</p><span class="pill live">Live</span></a>
- <a class="card" href="forge.html" style="color:inherit"><div class="ico">&#10022;</div><h3>Forge</h3><p class="mut">Create native VRC-1 tokens and anchor Layer 2 / Layer 3 rollups on Veylon.</p><span class="pill live">Enabled on mainnet</span></a>
- <a class="card" href="dex.html" style="color:inherit"><div class="ico">&#8646;</div><h3>DEX</h3><p class="mut">Native AMM pools and cross-chain atomic swaps. In design.</p><span class="pill prev">Preview</span></a>
- <a class="card" href="rwa.html" style="color:inherit"><div class="ico">&#9878;</div><h3>Real-world assets</h3><p class="mut">VRC-4 tokens with issuer, documents and compliance hooks.</p><span class="pill prev">Preview</span></a>
+
+<section class="live" id="live">
+ <div class="sec-h"><h2>The network right now</h2><span class="pill" id="net-pill">checking</span></div>
+ <form class="bigsearch" action="explorer.html" role="search"><input name="q" type="search" placeholder="Block, transaction, address or name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"><button class="btn">Search</button></form>
+ <div class="kpi">
+  <div><b id="k-h">–</b><span>Block height</span></div><div><b id="k-age">–</b><span>Since the last block</span></div><div><b id="k-avg">–</b><span>Average block time (last 30)</span></div>
+  <div><b id="k-peers">–</b><span>Peers of this node</span></div><div><b id="k-hr">–</b><span>Network hashrate (estimate)</span></div><div><b id="k-mined">–</b><span>Mined so far</span></div><div><b id="k-sh">–</b><span>Shielded pool</span></div>
+ </div>
+ <p class="notice small" id="net-idle" style="margin:10px 0 0" hidden></p>
+ <div class="tbl" style="margin-top:10px"><table id="blk"><thead><tr><th>Block</th><th>Age</th><th>Txs</th><th class="c-h">Hash</th></tr></thead><tbody><tr><td colspan="4" class="mut">Loading the latest blocks&hellip;</td></tr></tbody></table></div>
+ <p class="small mut" id="net-msg"></p>
+</section>
+
+<div class="card" style="border-color:#eab308;margin:14px 0"><b>New: Veylon 2.4.2.</b> Correct network labels: mainnet now says mainnet everywhere, and a node&rsquo;s dashboard shows its own chain. <a href="download.html">Download</a> (apps 2.3.0 or newer update themselves) or <a href="download.html#install">install it on your phone</a>.</div>
+
+<section><h2>Why it is different</h2><div class="grid">
+ <div class="card"><h3>Holographic storage <span class="pill warn">early</span></h3><p class="mut">The chain history is kept as 6 coded pieces, and any 4 of them rebuild it. The network&rsquo;s past does not depend on our servers, and it takes less space than extra full copies. Few nodes so far.</p><a href="holographic.html">How it works</a></div>
+ <div class="card"><h3>Post-quantum from block one</h3><p class="mut">Every signature is ML-DSA-65 (FIPS 204), encryption is ML-KEM-768 (FIPS 203), hashing is BLAKE3. New algorithms can be added by miner vote without restarting the chain.</p><a href="technology.html">Technology</a></div>
+ <div class="card"><h3>Mined by anyone, no premine</h3><p class="mut">1 billion VEY at most, all of it mined. No premine, no dev fee, no token sale, no admin keys. Mining depends on memory, so ordinary computers can take part.</p><a href="pool.html">Start mining</a></div>
+ <div class="card"><h3>.vey names <span class="pill live">live</span></h3><p class="mut">A readable name for your account, registered on chain for about a year at a time. Half of the fee is burned. Names do not host websites.</p><a href="wallet/#domains">Get a name</a></div>
+ <div class="card"><h3>Tokens and contracts <span class="pill warn">unaudited</span></h3><p class="mut">Native VRC-1 tokens, rollup anchoring and EVM contracts are on at mainnet, without an external audit.</p><a href="forge.html">Open Forge</a></div>
+ <div class="card"><h3>Shielded payments <span class="pill warn">unaudited</span></h3><p class="mut">Optional shielded notes hide amounts and parties. The current proof system is not zero-knowledge yet, so do not treat Veylon as private by default.</p><a href="whitepaper.html">Whitepaper</a></div>
 </div></section>
-<section><h2>Built different</h2><div class="grid two">
- <div class="card"><h3>Post-quantum from genesis</h3><p class="mut">ML-DSA-65 signatures (FIPS 204), ML-KEM-768 encryption (FIPS 203), BLAKE3 hashing. Every key and signature carries an algorithm id, so the chain can adopt new algorithms by miner vote without a reset.</p></div>
- <div class="card"><h3>Shielded transactions (mainnet, unaudited)</h3><p class="mut">Shielded notes are designed to hide amounts and parties. Shielded transactions are enabled at mainnet genesis. Consensus uses the Winterfell STARK v2 proof system, which is NOT zero-knowledge; a zero-knowledge v3 prover exists in code but is not in consensus yet (needs a QIP / coordinated upgrade). The Winterfell STARK proof system has NOT had an external audit; its soundness and zero-knowledge property are unverified by third parties. Veylon is not private by default.</p></div>
- <div class="card"><h3>Fair launch, no admin keys</h3><p class="mut">1,000,000,000 VEY cap, no premine, no dev fee, no token sale. Rules change only through a QIP and 90% miner signalling.</p></div>
- <div class="card"><h3>Proof of RAM</h3><p class="mut">QV-RAM mining is memory-latency bound and tied to recent chain state, so ordinary computers stay competitive and miners run real full nodes.</p></div>
-</div></section>
+
+<section><h2>How to get in</h2><div class="card"><ol class="how">
+ <li><b>Make a wallet</b> in the <a href="wallet/">web wallet</a>, the <a href="download.html#install">phone app</a> or the <a href="download.html">desktop apps</a>. The keys are made and kept on your device: write down the recovery key.</li>
+ <li><b>Get VEY</b> by mining with the desktop apps, or receive it from someone. There is no exchange listing and no token sale.</li>
+ <li><b>Use it:</b> send, register a .vey name, make tokens, check any block in the <a href="explorer.html">Explorer</a>.</li>
+</ol><p class="mut small" style="margin:10px 0 0">Apps 2.4.2 for Windows and Linux: node, miner and wallet. They update themselves.</p></div></section>
+
+<section id="compare"><div class="sec-h"><h2>Veylon next to other blockchains</h2><a class="small" href="compare.html">Full comparison</a></div><div id="cmp"></div></section>
+
 <section><h2>Network status</h2><div class="card tscroll"><table>
  <tr><th>Component</th><th>Status</th></tr>
- <tr><td>Testnet v2 (proof of work)</td><td><span class="pill warn">Public beta</span> <span class="mut small">1 public seed / read-only RPC node online (Railway; the Render one is suspended); chain advances only while miners run nodes</span></td></tr>
  <tr><td>Mainnet v2.0.0</td><td><span class="pill live">Live since 2026-12-12 12:12 EET</span> <span class="mut small">genesis <code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code>; one public seed online, the backup seed is temporarily offline</span></td></tr>
- <tr><td>Bridges</td><td><span class="pill warn">Enabled, no committee</span> <span class="mut small">bridges_enabled=true; HTLC atomic swaps work; federated Ethereum/Solana deposits and withdrawals are rejected until a relayer committee and lock contracts exist (none at genesis)</span></td></tr>
- <tr><td>PoS staking</td><td><span class="pill">Scaffold only</span></td></tr>
+ <tr><td>Testnet v2 (proof of work)</td><td><span class="pill warn">Public beta</span> <span class="mut small">1 public seed / read-only RPC node online (Railway; the Render one is suspended); chain advances only while miners run nodes</span></td></tr>
  <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on mainnet</span></td></tr>
  <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on mainnet</span> <span class="mut small">algorithm ids and key migration; backup and hybrid signatures wait for a miner vote</span></td></tr>
- <tr><td>Shielded transactions (Winterfell STARK)</td><td><span class="pill warn">ON at mainnet genesis, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
- <tr><td>EVM (EvmDeploy / EvmCall)</td><td><span class="pill warn">ON at mainnet genesis, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
+ <tr><td>Shielded transactions (Winterfell STARK)</td><td><span class="pill warn">On, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
+ <tr><td>EVM (EvmDeploy / EvmCall)</td><td><span class="pill warn">On, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
+ <tr><td>Bridges</td><td><span class="pill warn">Enabled, no committee</span> <span class="mut small">HTLC atomic swaps work; Ethereum/Solana deposits and withdrawals are rejected until a relayer committee and lock contracts exist (none at genesis)</span></td></tr>
+ <tr><td>DEX (pools and swaps)</td><td><span class="pill">In design</span> <span class="mut small">testnet first; mainnet only after an external audit and an owner decision</span></td></tr>
+ <tr><td>PoS staking</td><td><span class="pill">Scaffold only</span></td></tr>
  <tr><td>P2P transport encryption</td><td><span class="pill warn">Classical TLS</span> <span class="mut small">post-quantum transport planned</span></td></tr>
- <tr><td>Security audit</td><td><span class="pill">Not yet</span></td></tr>
+ <tr><td>External security audit</td><td><span class="pill">Not yet</span></td></tr>
 </table></div></section>
 
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
-<script>veyHeader('home.html'); veyFooter();</script>
-<script>
-(async () => {
-  const os = veyOS(); const b = document.getElementById('cta-dl');
-  b.textContent = (os === 'android' || os === 'ios') ? 'Get the wallet for ' + VEY_OS_NAME[os] : 'Download for ' + VEY_OS_NAME[os];
-  if (os === 'android' || os === 'ios') b.href = 'wallet/';
-  const set = (id, v) => { const e = document.getElementById(id); if (e.textContent !== String(v)) { e.textContent = v; e.classList.add('tick'); setTimeout(() => e.classList.remove('tick'), 600); } };
-  async function tick() {
-    try {
-      const s = await veyApi('/api/status');
-      const pill = document.getElementById('net-pill'); pill.className = 'pill live'; pill.textContent = 'live data';
-      set('k-h', s.height.toLocaleString('en-US')); set('k-bt', (s.target_block_ms / 1000) + ' s');
-      set('k-hr', Math.round((s.network_hashrate || {}).cpu || 0).toLocaleString('en-US') + ' H/s'); set('k-peers', s.peers);
-      set('k-mined', veyFmt(s.mined_total)); set('k-sh', veyFmt(s.shielded_pool));
-      document.getElementById('net-msg').textContent = 'Source: ' + VEY.endpoint + ' (' + s.chain_id + ', genesis ' + s.genesis_hash.slice(0, 12) + '...)';
-    } catch (e) {
-      const pill = document.getElementById('net-pill'); pill.className = 'pill bad'; pill.textContent = 'offline';
-      document.getElementById('net-msg').textContent = 'No node reachable right now, so no numbers are shown. Run your own node (Download) or set a node via "Node connection" at the bottom.';
-    }
-  }
-  tick(); setInterval(() => { if (!document.hidden) tick(); }, 10000);
-})();
-</script>
+<script src="./assets/orb.js"></script>
+<script src="./assets/compare.js"></script>
+<script>veyHeader('home.html'); veyFooter(); veyCompare(document.getElementById('cmp'));</script>
+<script src="./assets/home.js"></script>
 </body></html>

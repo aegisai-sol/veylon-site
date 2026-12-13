@@ -20,21 +20,33 @@ function veySetMode(m) {
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
-const VEY_PAGES = [['home.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['holographic.html', 'Holographic'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs'], ['compare.html', 'Compare']];
+// Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
+const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
+const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
-  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet v2.0.0 &middot; real value &middot; shielded, EVM and bridges are not externally audited</span>
-    <span class="st-main"><span class="dot warn"></span>Launched 2026-12-12</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
-    <span class="st-main"><span class="dot warn"></span>Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
+  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet v2.0.0 &middot; not externally audited: use small amounts</span>
+    <span class="st-main">Live since 12 Dec 2026</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+    <span class="st-main">Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
-  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="34" height="34">Veylon</a>
+  const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
+  const inMore = active !== 'home.html' && VEY_MORE.some(m => m[0] === active);
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
-    <nav class="main">${VEY_PAGES.map(([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`).join('')}
+    <nav class="main">${VEY_NAV.map(link).join('')}
+    <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}</div></div>
+    <form class="hsearch" action="${R}explorer.html" role="search"><input name="q" type="search" placeholder="Block, tx, address, name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"></form>
     <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
   document.body.prepend(h); document.body.prepend(sb);
-  const nav = h.querySelector('nav'), bg = h.querySelector('.burger');
+  const nav = h.querySelector('nav'), bg = h.querySelector('.burger'), more = h.querySelector('.more'), mb = more.querySelector('button');
   bg.onclick = () => { nav.classList.toggle('open'); bg.setAttribute('aria-expanded', nav.classList.contains('open')); };
+  const closeMore = () => { more.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
+  mb.onclick = ev => { ev.stopPropagation(); more.classList.toggle('open'); mb.setAttribute('aria-expanded', more.classList.contains('open')); };
+  document.addEventListener('click', ev => { if (!more.contains(ev.target)) closeMore(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMore(); });
+  // a link to the page you are on (for example Domains inside the wallet) closes the phone menu
+  nav.addEventListener('click', ev => { if (ev.target.closest('a')) { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); } });
   h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m));
   veySetMode(VEY.mode);
   veyLive();
@@ -180,9 +192,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-copy
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
-    <div><a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
-    <p class="small" style="margin-top:12px">Prototype software, not audited. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded, EVM and bridges/HTLCs are enabled without an external audit (high risk).
-    No premine, no token sale, zero admin keys. Shielded transactions use a proof system that is not zero-knowledge yet.</p></div>`;
+    <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
+    <p class="small" style="margin-top:10px">Young software without an external security audit. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded transactions, EVM and bridges/HTLCs are on (high risk).
+    No premine, no token sale, no admin keys. Shielded transactions use a proof system that is not zero-knowledge yet.</p></div>`;
   document.body.append(f);
   fetch(R + 'ai-review.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
     const p = document.createElement('p'); p.className = 'small';
@@ -192,12 +204,6 @@ function veyFooter() {
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
 }
 const VEY_RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function veyAnimate() {
-  const els = document.querySelectorAll('.card,section h2');
-  if (VEY_RM || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold: .08});
-  els.forEach(e => { e.classList.add('reveal'); io.observe(e); });
-}
 function veyHeroNet() {
   const h = document.querySelector('.hero'); if (!h || VEY_RM) return;
   const c = document.createElement('canvas'); c.id = 'veylon-net'; h.prepend(c); const x = c.getContext('2d');
@@ -214,7 +220,7 @@ function veyHeroNet() {
     requestAnimationFrame(f);
   })();
 }
-document.addEventListener('DOMContentLoaded', () => setTimeout(() => { veyAnimate(); veyHeroNet(); }, 30));
+document.addEventListener('DOMContentLoaded', () => setTimeout(veyHeroNet, 30));
 
 // Phone install button, iPhone steps and app tab bar.
 document.head.append(Object.assign(document.createElement('script'), {src: VEY.root + 'assets/install.js'}));

@@ -1,0 +1,58 @@
+// Home page: the download button for this system, the orb, and live numbers from a node (no reload).
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const os = veyOS(), cta = $('cta-dl');
+  const phone = os === 'android' || os === 'ios';
+  cta.textContent = (phone ? 'Get the wallet for ' : 'Download for ') + VEY_OS_NAME[os];
+  if (phone) cta.href = 'wallet/';
+
+  const orb = VeyOrb.create($('orb'), [...document.querySelectorAll('.orbnodes a')]);
+  let blocks = [], tip = null, busy = false;
+  const num = n => Number(n || 0).toLocaleString('en-US');
+  const amount = v => (Number(v || 0) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' VEY';
+  const ago = s => s < 90 ? Math.max(0, Math.round(s)) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? (s / 3600).toFixed(1) + ' h' : Math.round(s / 86400) + ' d';
+  const set = (id, v) => { const e = $(id); if (e.textContent !== String(v)) { const first = e.textContent === '–'; e.textContent = v; if (!first) { e.classList.add('tick'); setTimeout(() => e.classList.remove('tick'), 700); } } };
+  const pill = (cls, text) => { const p = $('net-pill'); p.className = 'pill ' + cls; p.textContent = text; };
+
+  function ages() {
+    if (!blocks.length) return;
+    const s = (Date.now() - blocks[0].timestamp_ms) / 1000;
+    $('k-age').textContent = ago(s);
+    document.querySelectorAll('#blk td[data-ts]').forEach(td => { td.textContent = ago((Date.now() - Number(td.dataset.ts)) / 1000) + ' ago'; });
+    $('net-idle').hidden = s < 600;
+    if (s >= 600) $('net-idle').textContent = 'No new block for ' + ago(s) + '. Blocks appear only while miners are running.';
+  }
+  function table(fresh) {
+    const rows = blocks.slice(0, 6).map(b => `<tr class="${fresh.has(b.hash) ? 'new' : ''}"><td><a class="num" href="explorer.html?q=${Number(b.height)}">#${num(b.height)}</a></td><td data-ts="${Number(b.timestamp_ms)}"></td><td class="num">${num(b.tx_count)}</td><td class="h c-h">${veyEsc(String(b.hash).slice(0, 20))}&hellip;</td></tr>`).join('');
+    $('blk').tBodies[0].innerHTML = rows || '<tr><td colspan="4" class="mut">Only the first (genesis) block so far.</td></tr>';
+  }
+  async function tick() {
+    if (busy) return; busy = true;
+    try {
+      const s = await veyApi('/api/status');
+      pill('live', 'live data');
+      set('k-h', num(s.height)); set('k-peers', num(s.peers)); set('orb-peers', num(s.peers)); orb.setPeers(Number(s.peers) || 0);
+      set('k-hr', num(Math.round((s.network_hashrate || {}).cpu || 0)) + ' H/s');
+      set('k-mined', amount(s.mined_total)); set('k-sh', amount(s.shielded_pool));
+      $('net-msg').textContent = 'Read from ' + veyShort(VEY.endpoint) + ' (' + s.chain_id + ', genesis ' + String(s.genesis_hash).slice(0, 12) + '…). Updates every 5 seconds.';
+      if (s.tip !== tip || !blocks.length) {
+        const list = await veyApi('/api/blocks/latest?limit=30');
+        const seen = new Set(blocks.map(b => b.hash)), fresh = new Set(blocks.length ? list.filter(b => !seen.has(b.hash)).map(b => b.hash) : []);
+        if (tip !== null && s.tip !== tip) orb.pulse();
+        blocks = list; tip = s.tip;
+        const t = list.map(b => b.timestamp_ms);
+        set('k-avg', t.length > 1 ? ago((Math.max(...t) - Math.min(...t)) / (t.length - 1) / 1000) : '–');
+        table(fresh);
+      }
+      ages();
+    } catch (e) {
+      pill('bad', 'offline');
+      $('net-msg').textContent = 'No node is answering right now, so no numbers are shown. Try again in a moment, or choose a node under “Node connection” at the bottom.';
+    } finally { busy = false; }
+  }
+  tick();
+  setInterval(() => { if (!document.hidden) tick(); }, 5000);
+  setInterval(() => { if (!document.hidden) ages(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
