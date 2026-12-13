@@ -4,7 +4,7 @@
 <meta property="og:title" content="Veylon: post-quantum Layer 1"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet v2.0.0 live since 2026-12-12."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
-<div class="card" style="border-color:#eab308;margin:14px 0"><b>New: Veylon 2.3.0.</b> The apps now update themselves and fix a security problem of older versions. <a href="download.html">Download</a> once and <a href="download.html#new">see what is new</a>.</div>
+<div class="card" style="border-color:#eab308;margin:14px 0"><b>New: Veylon 2.4.0.</b> Holographic storage: your node keeps coded pieces of the chain history, so it survives without the official servers. <a href="download.html">Download</a> (version 2.3.0 updates itself) and <a href="holographic.html">see why it matters</a>.</div>
 
 <div class="hero">
  <img class="hero-logo" src="assets/logo-192.png" alt="Veylon logo" width="120" height="120">
@@ -17,13 +17,14 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
  <div class="row"><a class="btn" href="download.html">Binaries &amp; checksums</a><a class="btn sec" href="whitepaper.html">Whitepaper</a><a class="btn sec" href="docs.html#api">API reference</a><a class="btn sec" href="agent.json">agent.json</a></div></div>
  <p class="small mut" style="margin-top:14px">Mainnet v2.0.0 launched on 2026-12-12 12:12 EET (10:12 UTC). New blocks appear only while miners run; the live height is shown below. Shielded transactions, EVM and bridges/HTLCs are enabled WITHOUT an external third-party audit: high risk, use small amounts.</p>
 </div>
+<section><h2>Holographic storage <span class="pill live">On mainnet</span></h2><div class="card hl"><p>The chain history is kept in 6 coded pieces, and <b>any 4 of them rebuild it</b>. Why it matters: the past of the network does not depend on our servers, and it takes less space than extra full copies. It is early: few nodes so far.</p><div class="row"><a class="btn" href="holographic.html">How it works and why</a></div></div></section>
 <section><h2>Live network <span class="pill" id="net-pill">checking</span></h2>
  <div class="kpi" id="kpi"><div><b id="k-h">&ndash;</b><span>Block height</span></div><div><b id="k-bt">&ndash;</b><span>Target block time</span></div><div><b id="k-hr">&ndash;</b><span>Network hashrate</span></div><div><b id="k-peers">&ndash;</b><span>Peers of this node</span></div><div><b id="k-mined">&ndash;</b><span>VEY mined so far</span></div><div><b id="k-sh">&ndash;</b><span>Shielded pool</span></div></div>
  <p class="small mut" id="net-msg" style="margin-top:10px"></p>
 </section>
 <section><h2>Everything you need</h2><div class="grid">
  <a class="card" href="wallet/" style="color:inherit"><div class="ico">&#9673;</div><h3>Wallet</h3><p class="mut">Create a post-quantum wallet in your browser or phone. Keys never leave your device.</p><span class="pill live">Live on mainnet</span></a>
- <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">Apps 2.3.0 for Windows and Linux: node, miner and wallet. They update themselves.</p><span class="pill live">Linux &amp; Windows</span></a>
+ <a class="card" href="download.html" style="color:inherit"><div class="ico">&#9881;</div><h3>Node &amp; Miner</h3><p class="mut">Apps 2.4.0 for Windows and Linux: node, miner and wallet. They update themselves.</p><span class="pill live">Linux &amp; Windows</span></a>
  <a class="card" href="explorer.html" style="color:inherit"><div class="ico">&#9636;</div><h3>Explorer</h3><p class="mut">Blocks, transactions and network health, straight from a live node.</p><span class="pill live">Live</span></a>
  <a class="card" href="forge.html" style="color:inherit"><div class="ico">&#10022;</div><h3>Forge</h3><p class="mut">Create native VRC-1 tokens and anchor Layer 2 / Layer 3 rollups on Veylon.</p><span class="pill live">Enabled on mainnet</span></a>
  <a class="card" href="dex.html" style="color:inherit"><div class="ico">&#8646;</div><h3>DEX</h3><p class="mut">Native AMM pools and cross-chain atomic swaps. In design.</p><span class="pill prev">Preview</span></a>

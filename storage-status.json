@@ -4,11 +4,11 @@
  "scheme": "Reed-Solomon 4-of-6, BLAKE3 Merkle manifests",
  "nodes": 3,
  "independent_computers": 1,
- "in_public_apps": false,
- "epochs": 37,
- "blocks": 1184,
+ "in_public_apps": true,
+ "epochs": 41,
+ "blocks": 1312,
  "stored_ratio_per_node": 0.5,
  "restore_from_fragments_ms": 492,
  "replay_with_proof_of_work_s": 208,
- "archive_bytes_at_35_epochs": 3410802
+ "archive_bytes": 3995829
 }

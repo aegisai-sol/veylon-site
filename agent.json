@@ -19,7 +19,7 @@
    "status": "live",
    "launch_date": "2026-12-12T10:12:00Z",
    "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-   "note": "Not externally audited. The chain grows only while miners run. Use the latest apps (2.3.0); node 2.0.0 has a local web security problem.",
+   "note": "Not externally audited. The chain grows only while miners run. Use the latest apps (2.4.0); node 2.0.0 has a local web security problem.",
    "seed_list": "seedlist-mainnet.json"
   }
  },
@@ -197,7 +197,7 @@
   ]
  },
  "downloads": {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },

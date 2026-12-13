@@ -1,33 +1,33 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.3.0."><meta name="theme-color" content="#120A2E">
+<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.0."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.3.0."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.0."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"></head><body>
 <main class="wrap">
-<div class="hero"><h1>Download Veylon <span class="grad">2.3.0</span></h1>
- <p class="small mut">Latest version, released 2026-12-12. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
+<div class="hero"><h1>Download Veylon <span class="grad">2.4.0</span></h1>
+ <p class="small mut">Latest version, released 2026-12-13. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
  <p class="small mut">Not externally audited and not code-signed. Shielded transactions, EVM and bridges are enabled WITHOUT an external audit: high risk, use small amounts.</p></div>
 
 <section id="apps" style="padding-top:0"><div class="card tscroll">
  <table><tr><th>Edition</th><th>Windows 10 / 11 (64-bit)</th><th>Linux (x86_64)</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.3.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.3.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
  </table>
  <p class="mut">Unpack, then run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux). If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
  <p class="small mut">Server without a screen (Linux): <code>sudo ./veylon-console service --mine</code></p>
  <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a> &middot; signed update list: <a href="downloads/updates.json">updates.json</a></p>
 </div></section>
 
-<section id="new" style="padding-top:0"><h2>What is new in 2.3.0</h2><div class="card">
+<section id="new" style="padding-top:0"><h2>What is new in 2.4.0</h2><div class="card">
  <ul>
-  <li><b>Updates itself.</b> At every start and restart the app looks for a newer version, installs it and restarts your node. Only versions signed with the Veylon update key (ML-DSA-65, post-quantum) are accepted. You can switch this off in Settings.</li>
-  <li><b>Security fix.</b> Web pages open in your browser can no longer send commands to your node (node 2.1.0).</li>
-  <li><b>Permanent node address.</b> Every node has its own <code>veylon://node/...</code> address and remembers other nodes across restarts and IP changes.</li>
-  <li><b>No single server needed.</b> Entry points are built into the node, with a signed seed list and invite links or QR codes. The network is still small.</li>
+  <li><b>Holographic storage.</b> Your node keeps verified, coded pieces of the chain history: any 4 of 6 pieces rebuild it. On by default for new nodes, up to 2 GB of disk, one button to turn off. In an older installation press <b>Turn on</b> on the Dashboard. <a href="holographic.html">What it gives and why it matters</a>.</li>
+  <li><b>Safer updates and restore.</b> Mining starts again after an update, also when an update fails and the old version stays. Listings from other nodes are size-limited during history restore.</li>
+  <li><b>More ways to find the network.</b> Nodes remember and share more peers, and the web wallet tries another listed node when one does not answer.</li>
  </ul>
- <p class="small mut">Using an older version? It cannot update itself: download 2.3.0 once. Your wallet and blockchain data stay where they are.</p>
+ <p class="small mut"><b>Honest status.</b> Programs are not OS code-signed (a SmartScreen warning is expected) and not externally audited. Holographic storage is live, but the 3 storage nodes of our trial ran on one computer: independent operators are wanted. Peer mesh drills are testnet or simulation; Tor and I2P are untested on the real networks. The STARK proof is sound but not zero-knowledge. Bridge deposits stay closed (0 committees). Staking is a scaffold only. There are no storage rewards. Mainnet consensus rules are unchanged.</p>
+ <p class="small mut">Version 2.3.0 updates itself. Older than 2.3.0: download once. Your wallet and blockchain data stay where they are.</p>
 </div></section>
 
 <section><h2>Phone</h2><div class="card"><p class="mut">The web wallet runs in your browser and can be added to the home screen. Full nodes and mining need a Windows or Linux computer.</p>

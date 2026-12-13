@@ -20,17 +20,17 @@
     {
       "severity": "medium",
       "title": "Storage restore accepted peer answers of unlimited size",
-      "status": "fixed in source, ships with the next release"
+      "status": "fixed, released in apps 2.4.0 and node 2.2.0"
     },
     {
       "severity": "medium",
       "title": "Storage disk limit could drift after a restart",
-      "status": "fixed in source, ships with the next release"
+      "status": "fixed, released in apps 2.4.0 and node 2.2.0"
     },
     {
       "severity": "low",
       "title": "Fragment list would outgrow one network message after about a month",
-      "status": "fixed in source, ships with the next release"
+      "status": "fixed, released in apps 2.4.0 and node 2.2.0"
     },
     {
       "severity": "low",

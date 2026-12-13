@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Holographic storage: Veylon</title><meta name="description" content="How Veylon keeps chain history in coded fragments so any 4 of 6 rebuild it: what it gives, why it matters, and what is live today."><meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Holographic storage: Veylon"><meta property="og:description" content="Veylon: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"></head><body>
+<main class="wrap">
+
+<div class="hero"><h1>Holographic <span class="grad">storage</span></h1>
+<p class="lead">The history of the chain is cut into 6 coded pieces. <b>Any 4 of them rebuild it completely.</b> So the history does not depend on one server, one company or one computer.</p>
+<p><span class="pill live">Running on mainnet</span> <span class="pill warn">Early stage: few nodes, not externally audited</span></p>
+<div class="row"><a class="btn" href="download.html">Download Veylon</a><a class="btn sec" href="explorer.html">See the archive</a></div></div>
+
+<section><h2>How it works</h2>
+<div class="flow">
+ <div class="step"><b>1. Group</b><br><span class="mut">Every 32 blocks form one period. A period is archived after 100 confirmations.</span></div><span class="arr">&rarr;</span>
+ <div class="step"><b>2. Split</b><br><span class="mut">Reed-Solomon coding turns it into 6 pieces; any 4 are enough.</span></div><span class="arr">&rarr;</span>
+ <div class="step"><b>3. Fingerprint</b><br><span class="mut">Every piece gets a BLAKE3 proof, and the list is signed with a post-quantum signature.</span></div><span class="arr">&rarr;</span>
+ <div class="step"><b>4. Rebuild</b><br><span class="mut">A new node collects pieces from others, checks them, then re-checks every block from the start.</span></div>
+</div></section>
+
+<section><h2>What you get</h2><div class="grid">
+ <div class="card"><h3>Survives losses</h3><p class="mut">2 of the 6 pieces can disappear and nothing is lost.</p></div>
+ <div class="card"><h3>Less space, same safety margin</h3><p class="mut">To survive the loss of any 2 holders, full copies need 3 times the space. These pieces need 1.5 times.</p></div>
+ <div class="card"><h3>Fake data is rejected</h3><p class="mut">A changed piece fails its proof. A rebuilt chain must also pass the full proof-of-work check.</p></div>
+ <div class="card"><h3>Ready for quantum computers</h3><p class="mut">Signed with ML-DSA-65 (NIST FIPS 204) and checked with 256-bit hashes.</p></div>
+ <div class="card"><h3>Anyone can help</h3><p class="mut">A normal computer is enough. You choose: on or off, with a 2 GB disk limit.</p></div>
+ <div class="card"><h3>No rule change</h3><p class="mut">It works beside the chain. Blocks, mining and balances stay exactly as they are.</p></div>
+</div></section>
+
+<section><h2>Why it matters</h2><div class="card">
+<p>A blockchain is only as independent as the places that keep its history. If a few official servers hold everything and they go offline, newcomers can no longer verify the past. With coded pieces spread over many computers, the history can be rebuilt without asking us.</p>
+<p>The same idea can later keep websites, files and layer-2 data alive. That part is design work, not a product.</p></div></section>
+
+<section><h2>What is live today</h2><div class="card tscroll"><table>
+<tr><th>Part</th><th>Status</th></tr>
+<tr><td>Archiving chain history on mainnet</td><td><span class="pill live">LIVE</span> 3 storage nodes, all on one computer so far</td></tr>
+<tr><td>On by default for new nodes, one button to turn on or off (apps 2.4.0)</td><td><span class="pill live">LIVE</span></td></tr>
+<tr><td>Rebuild from pieces, without the official seed nodes</td><td><span class="pill warn">TESTNET</span> passed in our own tests</td></tr>
+<tr><td>Independent storage operators</td><td><span class="pill warn">Needed</span> run a node to become one</td></tr>
+<tr><td>Proof of the archive list recorded on chain</td><td><span class="pill">DESIGN</span></td></tr>
+<tr><td>Website hosting in pieces, layer-2 data</td><td><span class="pill">DESIGN</span></td></tr>
+<tr><td>Rewards for storing</td><td><span class="pill">None</span> there are no storage rewards</td></tr>
+</table></div>
+<p class="small mut">It keeps public chain history. It is not a backup of your wallet: your recovery words are still the only way to restore your money.</p></section>
+
+<section><h2>Turn it on</h2><div class="card"><ol>
+<li>Install Veylon 2.4.0 or update to it.</li>
+<li>New nodes start with storage on. In an older installation press <b>Turn on</b> on the Dashboard or on the Node page.</li>
+<li>Start the node. The Node page shows the periods and pieces you keep.</li>
+</ol><p class="mut">Today each new node keeps all 6 pieces, about 1.5 times the history (about 6 MB now). Above 1 GB it keeps only 2 pieces of each new period, and it never goes over the 2 GB limit.</p><div class="adv"><pre>veylon-node storage on     # restart the node to apply
+veylon-node storage off</pre></div></div></section>
+
+</main>
+<script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
+<script>veyHeader('holographic.html'); veyFooter();</script>
+</body></html>

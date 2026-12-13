@@ -17,7 +17,7 @@ function veySetMode(m) {
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
-const VEY_PAGES = [['home.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs'], ['compare.html', 'Compare']];
+const VEY_PAGES = [['home.html', 'Home'], ['download.html', 'Download'], ['wallet/', 'Wallet'], ['explorer.html', 'Explorer'], ['forge.html', 'Forge'], ['dex.html', 'DEX'], ['pool.html', 'Mining'], ['whitepaper.html', 'Whitepaper'], ['technology.html', 'Technology'], ['holographic.html', 'Holographic'], ['rwa.html', 'RWA'], ['roadmap.html', 'Roadmap'], ['docs.html', 'Docs'], ['compare.html', 'Compare']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -74,7 +74,8 @@ async function veyEndpoints() {
 async function veyListedNodes() {
   try {
     const f = await fetch(VEY.root + 'seedlist-mainnet.json', {cache: 'no-store'}).then(r => r.json());
-    return JSON.parse(f.list).nodes.map(n => n.addr).filter(a => /^(wss|https):\/\//.test(a))
+    // quick-tunnel seeds forward peer traffic only, so a browser cannot use them
+    return JSON.parse(f.list).nodes.map(n => n.addr).filter(a => /^(wss|https):\/\//.test(a) && !a.includes('.trycloudflare.com'))
       .map(a => a.replace(/^wss:/, 'https:').replace(/\/p2p\/ws\/?$/, '').replace(/\/$/, ''));
   } catch (_) { return []; }
 }

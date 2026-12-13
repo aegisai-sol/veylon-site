@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-13",
  "phases": [
   {
    "name": "v1 testnet (proof of stake prototype)",
@@ -90,6 +90,37 @@
     ],
     [
      "Browser extension",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "Holographic storage: chain history in coded pieces",
+   "status": "in progress",
+   "pct": 50,
+   "milestones": [
+    [
+     "4-of-6 coding with signed, verified manifests",
+     true
+    ],
+    [
+     "Running on mainnet (3 nodes on one computer)",
+     true
+    ],
+    [
+     "In the apps, on by default for new nodes (2.4.0)",
+     true
+    ],
+    [
+     "Independent storage operators",
+     false
+    ],
+    [
+     "Manifest proof recorded on chain",
+     false
+    ],
+    [
+     "Websites and layer-2 data in pieces",
      false
     ]
    ]
