@@ -1,6 +1,7 @@
 // Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
 import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
+import {b64, unb64, saveState, loadState, dropState} from './store.js';
 const $ = id => document.getElementById(id);
 const KEY = 'vey.wallet.mainnet';
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
@@ -61,8 +62,6 @@ async function parseRestoreInput(raw) {
 let W = null, AES = null, GEN = null, MINFEE = 100000, restoring = false, syncing = false;
 
 // ---------- encryption at rest (WebCrypto) ----------
-const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
-const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // New wallets and every unlocked old one use Argon2id (in the WebAssembly engine) + AES-256-GCM.
 // Records saved before 2.4.1 used PBKDF2; they are re-encrypted after the first successful unlock.
 async function deriveKey(pw, salt, kdf = 'argon2id') {
@@ -76,16 +75,21 @@ async function deriveKey(pw, salt, kdf = 'argon2id') {
 const kdfOf = s => s.v >= 2 ? 'argon2id' : 'pbkdf2';
 async function persist() {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const pt = new TextEncoder().encode(JSON.stringify({seed: W.seed(), state: W.export_state()}));
+  const pt = new TextEncoder().encode(JSON.stringify({seed: W.seed()}));
   const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, AES.key, pt);
   localStorage.setItem(KEY, JSON.stringify({v: 2, kdf: 'argon2id', addr: W.address(), salt: AES.salt, iv: b64(iv), ct: b64(ct)}));
+  // synced coins: only a cache, so a failure here must never stop a sync or a payment
+  try { await saveState(KEY, AES.key, W.export_state()); } catch (e) { console.warn('wallet cache not saved', e); }
 }
 async function unlock(pw) {
   const s = JSON.parse(localStorage.getItem(KEY));
   const key = await deriveKey(pw, unb64(s.salt), kdfOf(s));
   let pt; try { pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, key, unb64(s.ct)); } catch (_) { throw new Error('Wrong password.'); }
   const o = JSON.parse(new TextDecoder().decode(pt));
-  W = WebWallet.from_seed(o.seed); if (o.state) try { W.import_state(o.state); } catch (_) { W.reset_state(); }
+  W = WebWallet.from_seed(o.seed);
+  // records saved by earlier versions still carry the state inside
+  const state = await loadState(KEY, key) || o.state;
+  if (state) try { W.import_state(state); } catch (_) { W.reset_state(); }
   AES = {key, salt: s.salt};
   if (kdfOf(s) !== 'argon2id') { const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)}; await persist(); }
 }
@@ -128,6 +132,7 @@ async function syncNode() {
       $('m-prog').style.width = (j.tip ? Math.min(100, 100 * Number(W.synced_height()) / j.tip) : 100) + '%';
       $('m-sync').textContent = `synced ${W.synced_height()} / ${j.tip}`;
       if (j.to >= j.tip || j.to < from) break;
+      await persist(); // keep the progress if the app is closed during a long sync
     }
     render(); await persist();
 }
@@ -294,7 +299,7 @@ function tabs() {
 }
 function forget() {
   if (!confirm('Remove this wallet from this device? Without your recovery key the coins are lost forever.')) return;
-  localStorage.removeItem(KEY); location.reload();
+  localStorage.removeItem(KEY); dropState(KEY).finally(() => location.reload());
 }
 async function main() {
   try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
