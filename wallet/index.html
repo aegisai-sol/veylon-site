@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Veylon Wallet (Mainnet v2.0.0)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
 <meta name="theme-color" content="#120A2E"><link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
@@ -120,9 +120,8 @@
    <div class="adv"><label for="d-fee">Fee (VEY)</label><input id="d-fee" inputmode="decimal"></div>
    <p class="notice err hidden" id="d-err"></p><p class="notice ok hidden" id="d-ok"></p>
    <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
-   <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 91 days at 15 s blocks)</p>
-    <div class="dom-tiers small"><div><b>100 VEY</b>3 characters</div><div><b>25 VEY</b>4 characters</div><div><b>5 VEY</b>5+ characters</div></div>
-    <p class="small mut">Mainnet fee schedule v2: 20 VEY (3 characters), 5 VEY (4 characters), 1 VEY (5+ characters) per term.</p>
+   <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 61 days at 10 s blocks)</p>
+    <div class="dom-tiers small"><div><b>20 VEY</b>3 characters</div><div><b>5 VEY</b>4 characters</div><div><b>1 VEY</b>5+ characters</div></div>
     <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
   </div>
   <div class="pane" id="t-coins"><div id="coins-body"></div></div>

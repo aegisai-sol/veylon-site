@@ -280,7 +280,7 @@ async function domRegister() {
   finally { $('d-go').disabled = false; }
 }
 function domInit() {
-  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${(525600 * (i + 1) * 15 / 86400) | 0} days)</option>`).join('');
+  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${(525600 * (i + 1) * (VEY.net === 'mainnet' ? 10 : 15) / 86400) | 0} days)</option>`).join('');
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
   $('d-name').oninput = later; $('d-terms').onchange = domCheck; $('d-go').onclick = domRegister;

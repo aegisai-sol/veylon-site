@@ -26,7 +26,7 @@ const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.h
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
-  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet v2.0.0 &middot; not externally audited: use small amounts</span>
+  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet &middot; not externally audited: use small amounts</span>
     <span class="st-main">Live since 12 Dec 2026</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
     <span class="st-main">Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
@@ -191,9 +191,9 @@ async function veyCopy(t) { try { await navigator.clipboard.writeText(t); veyToa
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) { const s = document.getElementById(b.dataset.copy); veyCopy(s ? (s.value || s.textContent) : b.dataset.copy); } });
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
-  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet v2.0.0' : 'public beta testnet'}</div>
+  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
     <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
-    <p class="small" style="margin-top:10px">Young software without an external security audit. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet v2.0.0 genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded transactions, EVM and bridges/HTLCs are on (high risk).
+    <p class="small" style="margin-top:10px">Young software without an external security audit. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded transactions, EVM and bridges/HTLCs are on (high risk).
     No premine, no token sale, no admin keys. Shielded transactions use a proof system that is not zero-knowledge yet.</p></div>`;
   document.body.append(f);
   fetch(R + 'ai-review.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
@@ -221,6 +221,12 @@ function veyHeroNet() {
   })();
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(veyHeroNet, 30));
+
+// A node that serves this website does not carry the large packages: take them from the public site.
+const VEY_DOWNLOADS = 'https://aegisai-sol.github.io/veylon-site/';
+if (location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io'))
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href^="downloads/"]')
+    .forEach(a => { a.href = VEY_DOWNLOADS + a.getAttribute('href'); }));
 
 // Phone install button, iPhone steps and app tab bar.
 document.head.append(Object.assign(document.createElement('script'), {src: VEY.root + 'assets/install.js'}));
