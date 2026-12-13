@@ -9,7 +9,7 @@
 <div class="row"><a class="btn big" href="wallet/#forge">Create a token in my wallet</a><a class="btn sec big" href="explorer.html">See tokens in the Explorer</a></div></div>
 <section><div class="grid">
  <div class="card"><div class="ico">1</div><h3>Open your wallet</h3><p class="mut">Create or unlock your Veylon wallet (web or phone).</p></div>
- <div class="card"><div class="ico">2</div><h3>Have a little VEY</h3><p class="mut">Creating a token costs 0.1 VEY on mainnet (1 VEY on the public testnet v2, which keeps its original fee schedule); half is burned, half goes to the miner. Get test VEY by mining.</p></div>
+ <div class="card"><div class="ico">2</div><h3>Have a little VEY</h3><p class="mut">Creating a token costs 0.1 VEY on mainnet (1 VEY on the public testnet v2, which keeps its original fee schedule); half is burned, half goes to the miner. Get <span class="coin">VEY</span> by mining.</p></div>
  <div class="card"><div class="ico">3</div><h3>Tokens tab &rarr; Create</h3><p class="mut">Pick a symbol, name and supply. The full supply lands in your wallet after the next block.</p></div>
 </div></section>
 <section><div class="grid two">
@@ -39,12 +39,14 @@
 <script>veyHeader('forge.html'); veyFooter();</script>
 <script>
 const q = id => document.getElementById(id);
+// Commands for the network of this page.
+const NET = VEY.net === 'testnet' ? '--network testnet-v2' : '--network mainnet --rpc 127.0.0.1:9545';
 function upd() {
   const sym = q('t-sym').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12), dec = Math.max(0, Math.min(18, parseInt(q('t-dec').value) || 0));
   let sup = '0'; try { sup = (BigInt((q('t-sup').value.match(/\d+/) || ['1'])[0]) * 10n ** BigInt(dec)).toString(); } catch (_) {}
-  q('t-cmd').textContent = `veylon-wallet --network testnet-v2 --wallet wallet.json token-create --symbol ${sym} --name "${q('t-name').value.replace(/"/g, '')}" --decimals ${dec} --supply ${sup} --wait`;
+  q('t-cmd').textContent = `veylon-wallet ${NET} --wallet wallet.json token-create --symbol ${sym} --name "${q('t-name').value.replace(/"/g, '')}" --decimals ${dec} --supply ${sup} --wait`;
   const root = q('l-root').value.trim() || '<state-root-hex>';
-  q('l-cmd').textContent = `veylon-wallet --network testnet-v2 --wallet wallet.json l2-commit --rollup-id ${parseInt(q('l-id').value) || 0} --l2-height ${parseInt(q('l-h').value) || 1} --state-root ${root}${q('l-file').value.trim() ? ' --data-file ' + q('l-file').value.trim() : ''} --wait`;
+  q('l-cmd').textContent = `veylon-wallet ${NET} --wallet wallet.json l2-commit --rollup-id ${parseInt(q('l-id').value) || 0} --l2-height ${parseInt(q('l-h').value) || 1} --state-root ${root}${q('l-file').value.trim() ? ' --data-file ' + q('l-file').value.trim() : ''} --wait`;
 }
 document.querySelectorAll('section.adv input').forEach(i => i.oninput = upd); upd();
 async function load() {

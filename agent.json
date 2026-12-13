@@ -65,7 +65,7 @@
  },
  "api": {
   "rest": {
-   "base": "http://127.0.0.1:8545",
+   "base": "http://127.0.0.1:9545",
    "endpoints": [
     {
      "method": "GET",
@@ -142,7 +142,7 @@
    ]
   },
   "jsonrpc": {
-   "url": "http://127.0.0.1:8545/rpc",
+   "url": "http://127.0.0.1:9545/rpc",
    "version": "2.0",
    "batch_max": 50,
    "methods": [
@@ -173,18 +173,19 @@
   }
  },
  "cli": {
+  "note": "Examples use mainnet (port 9545, addresses vey1...). testnet-v2 uses port 8545 and veyt1... addresses.",
   "veylon-node": [
-   "init --network testnet-v2 --dir DIR [--web-root WEB]",
+   "init --network mainnet|testnet-v2 --dir DIR [--web-root WEB]",
    "start --dir DIR",
    "mine --dir DIR --threads N",
-   "status --rpc 127.0.0.1:8545",
+   "status --rpc 127.0.0.1:9545",
    "bench"
   ],
   "veylon-wallet": [
-   "--network testnet-v2 --wallet FILE new",
+   "--network mainnet|testnet-v2 --wallet FILE new",
    "--wallet FILE address",
    "--wallet FILE balance",
-   "--wallet FILE send --to veyt1... --amount X --wait",
+   "--rpc 127.0.0.1:9545 --wallet FILE send --to vey1... --amount X --wait",
    "--wallet FILE account-id",
    "--wallet FILE tokens",
    "--wallet FILE token-create --symbol S --name N --decimals D --supply BASE_UNITS --wait",
@@ -192,7 +193,7 @@
    "--wallet FILE l2-commit --rollup-id R --l2-height H --state-root HEX --wait"
   ],
   "veylon-miner": [
-   "--url http://127.0.0.1:8545 --address veyt1... --threads N --cpu-percent P",
+   "--url http://127.0.0.1:9545 --address vey1... --threads N --cpu-percent P",
    "--light"
   ]
  },

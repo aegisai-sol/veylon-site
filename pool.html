@@ -15,7 +15,7 @@
 
 <section><h2>Pool node <span class="pill" id="pp">loading</span></h2>
 <div class="card">
- <div class="pool-in"><input id="purl" placeholder="Pool node URL, e.g. http://127.0.0.1:8545 or https://pool.example.org" autocomplete="off" spellcheck="false">
+ <div class="pool-in"><input id="purl" placeholder="Pool node URL, e.g. http://127.0.0.1:9545 or https://pool.example.org" autocomplete="off" spellcheck="false">
  <button class="btn" id="pgo">Connect</button><button class="btn" id="pdef">Use default node</button></div>
  <p class="small mut" id="pmsg"></p>
 </div>
@@ -37,13 +37,13 @@
 <section><h2>Host your own pool</h2><div class="card">
  <p>The pool is part of <b>veylon-node</b> and is <b>off by default</b>. Turn it on with one flag; it is served on the node's existing RPC port (<code>/pool/work</code>, <code>/pool/submit</code>, <code>/api/pool</code>), so no extra firewall port is needed on a Linux server, a Windows PC, Render or Railway.</p>
  <h3>Linux server or PC</h3>
- <div class="cmd"><pre>veylon-node init --network testnet-v2 --rpc 0.0.0.0:8545
-veylon-node start --pool-enable --pool-name my-pool</pre><button class="btn cp">Copy</button></div>
+ <div class="cmd"><pre>veylon-node init --network <span class="vnet">mainnet</span> --dir veylon-pool --rpc 0.0.0.0:<span class="vport">9545</span>
+veylon-node start --dir veylon-pool --pool-enable --pool-name my-pool</pre><button class="btn cp">Copy</button></div>
  <h3>Windows (PowerShell)</h3>
- <div class="cmd"><pre>.\veylon-node.exe init --network testnet-v2 --rpc 0.0.0.0:8545
-.\veylon-node.exe start --pool-enable --pool-name my-pool</pre><button class="btn cp">Copy</button></div>
+ <div class="cmd"><pre>.\veylon-node.exe init --network <span class="vnet">mainnet</span> --dir veylon-pool --rpc 0.0.0.0:<span class="vport">9545</span>
+.\veylon-node.exe start --dir veylon-pool --pool-enable --pool-name my-pool</pre><button class="btn cp">Copy</button></div>
  <h3>Without pool (normal full node)</h3>
- <div class="cmd"><pre>veylon-node start --no-pool</pre><button class="btn cp">Copy</button></div>
+ <div class="cmd"><pre>veylon-node start --dir veylon-pool --no-pool</pre><button class="btn cp">Copy</button></div>
  <p class="small mut">Options: <code>--pool-share-diff N</code> (fixed share difficulty; default = automatic per-worker vardiff), <code>--pool-window N</code> (PPLNS window, default 200 shares), <code>--pool-fee-bps 0..500</code> with <code>--pool-fee-address</code> (default fee 0). Containers: set <code>QV_POOL_ENABLE=1</code>. Pool settings are saved in <code>node.toml</code>; <code>veylon-node pool status</code> shows the live pool. The node can also mine itself at the same time (<code>veylon-node mine --pool-enable</code>).</p>
 </div></section>
 
@@ -68,6 +68,12 @@ veylon-node start --pool-enable --pool-name my-pool</pre><button class="btn cp">
   const qp = new URLSearchParams(location.search).get('pool');
   let custom = (qp && /^https?:\/\//.test(qp)) ? qp : (localStorage.getItem('vey-pool-url') || '');
   let base = '';
+  const test = VEY.net === 'testnet', port = test ? 8545 : 9545;
+  if (test) {
+    document.querySelectorAll('.vnet').forEach((e) => { e.textContent = 'testnet-v2'; });
+    document.querySelectorAll('.vport').forEach((e) => { e.textContent = port; });
+    $('purl').placeholder = $('purl').placeholder.replace('9545', port);
+  }
   let tab = 'linux';
   let timer = null;
   let last = null;
@@ -78,8 +84,8 @@ veylon-node start --pool-enable --pool-name my-pool</pre><button class="btn cp">
     const d = await veyApi('/api/pool'); base = VEY.endpoint; return d;
   }
   function cmds() {
-    const u = base || 'http://YOUR-POOL-NODE:8545';
-    const a = 'veyt1YOUR_ADDRESS';
+    const u = base || 'http://YOUR-POOL-NODE:' + port;
+    const a = (test ? 'veyt1' : 'vey1') + 'YOUR_ADDRESS';
     if (tab === 'windows') return ['.\\veylon-miner.exe --pool ' + u + ' --address ' + a + ' --worker my-pc --threads 2'];
     if (tab === 'phone') return ['# Android (Termux), Raspberry Pi, old laptops: low RAM, limited CPU\n./veylon-miner --pool ' + u + ' --address ' + a + ' --worker my-phone --light --cpu-percent 50 --threads 1'];
     return ['./veylon-miner --pool ' + u + ' --address ' + a + ' --worker my-rig --threads 4'];

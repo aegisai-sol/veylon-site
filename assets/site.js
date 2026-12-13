@@ -2,7 +2,10 @@
 // OS detection, footer. No external libraries, no trackers.
 'use strict';
 const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*="site.js"]');
-const VEY = {cfg: null, endpoint: null, bad: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: (VEY_SCRIPT && VEY_SCRIPT.dataset.net) === 'mainnet' ? 'mainnet' : 'testnet'};
+// A page that names its network keeps it. A page that does not (dashboard, forge, pool, DEX) follows the node
+// that serves it: mainnet, unless a node on a test chain marked the page (meta "veylon-network").
+const VEY_PAGE_NET = (VEY_SCRIPT && VEY_SCRIPT.dataset.net) || (document.querySelector('meta[name="veylon-network"]') ? 'testnet' : 'mainnet');
+const VEY = {cfg: null, endpoint: null, bad: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: VEY_PAGE_NET === 'testnet' ? 'testnet' : 'mainnet'};
 // Keep every page on the newest published version (see sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(VEY.root + 'sw.js', {updateViaCache: 'none'}).catch(() => {});
 const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';

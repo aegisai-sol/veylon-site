@@ -42,12 +42,12 @@ GET  /metrics          Prometheus</pre></div>
 <section class="adv" id="agents"><h2>AI agents</h2><div class="card">
  <p>Machine-readable discovery: <a href="agent.json"><code>/agent.json</code></a> (endpoints, chain ids, CLI commands, network status, permissions).</p>
  <div class="notice" style="margin:12px 0"><b>Security boundary.</b> A connected AI agent can only (1) read public chain data and (2) operate a node, wallet or miner the same way a person would, through the public RPC/REST API and the CLI on the computer it runs on. It <b>cannot</b> modify chain code, consensus rules or other nodes, and it cannot execute code remotely. This is enforced by the architecture, not by policy: there are zero admin keys, no remote-execution or code-upload endpoint exists, mining control is accepted only from the same computer, every transaction must carry a valid post-quantum signature, and protocol upgrades happen only through a QIP plus 90% miner signalling.</div>
- <pre># an agent driving Veylon on its own machine
-veylon-node status --rpc 127.0.0.1:8545
-veylon-wallet --network testnet-v2 --wallet agent.json new        # agent's own keys, local file
-veylon-wallet --wallet agent.json balance
-veylon-wallet --wallet agent.json send --to veyt1... --amount 0.01 --wait
-curl -s -X POST 127.0.0.1:8545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_getLatestBlocks","params":[5]}'</pre>
+ <pre># an agent driving Veylon on its own machine (mainnet: real value; to experiment use testnet-v2, port 8545)
+veylon-node status --rpc 127.0.0.1:9545
+veylon-wallet --network mainnet --wallet agent.json new        # agent's own keys, local file
+veylon-wallet --rpc 127.0.0.1:9545 --wallet agent.json balance
+veylon-wallet --rpc 127.0.0.1:9545 --wallet agent.json send --to vey1... --amount 0.01 --wait
+curl -s -X POST 127.0.0.1:9545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_getLatestBlocks","params":[5]}'</pre>
  <p class="small mut">Keep agent wallets small: anyone (or any agent) with a wallet file can spend from it.</p></div></section>
 <section class="adv"><h2>Source &amp; governance</h2><div class="card"><p class="mut">Rust workspace with 14 crates (<code>veylon-node</code>, <code>veylon-wallet</code>, <code>veylon-miner</code>, <code>veylon-chain</code>, <code>veylon-crypto</code>, ...). Source snapshots: project Drive folder <b>Veylon-Source</b> (see <code>CODE_LOCATION.md</code>). Changes to consensus follow the QIP process with BIP9-style activation (2016-block window, 90% threshold).</p></div></section>
 
