@@ -86,7 +86,24 @@ async function unlock(pw) {
 // ---------- sync with the node ----------
 async function sync() {
   if (syncing) return; syncing = true; err('m-err');
+  let failed = null;
   try {
+    // A node that fails is set aside and the next one is tried.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try { await veyEndpoint(); } catch (e) { failed = e; break; }
+      try { await syncNode(); failed = null; break; } catch (e) { failed = e; veyFail(); }
+    }
+    let online = true;
+    try { await veyEndpoint(); } catch (_) { online = false; }
+    if (online) {
+      $('m-node').classList.add('hidden'); $('st-node').textContent = 'Connected to ' + VEY.endpoint;
+      if (failed) err('m-err', 'Cannot sync: ' + (failed.message || failed) + ' Try again in a minute, or choose another node in Settings.');
+    } else {
+      $('st-node').textContent = 'No node is answering'; veyNodeHelp($('m-node'), sync);
+    }
+  } finally { syncing = false; }
+}
+async function syncNode() {
     if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
     if (GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
     if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
@@ -95,14 +112,17 @@ async function sync() {
       const r = await fetch((await veyEndpoint()) + `/api/scan?from=${from}&limit=1000`, {cache: 'no-store'});
       if (!r.ok) throw new Error('scan failed: HTTP ' + r.status);
       const txt = await r.text(), j = JSON.parse(txt);
+      // A node without old blocks would silently show a wrong balance.
+      if (i === 0 && j.tip >= from) {
+        const b = await fetch((await veyEndpoint()) + '/api/block/' + from, {cache: 'no-store'});
+        if (b.status === 404) throw new Error('This node does not keep old blocks (it needs Full storage).');
+      }
       if (j.to >= j.from || j.blocks.length) W.ingest_scan(txt);
       $('m-prog').style.width = (j.tip ? Math.min(100, 100 * Number(W.synced_height()) / j.tip) : 100) + '%';
       $('m-sync').textContent = `synced ${W.synced_height()} / ${j.tip}`;
       if (j.to >= j.tip || j.to < from) break;
     }
     render(); await persist();
-  } catch (e) { err('m-err', 'Cannot sync: ' + (e.message || e) + '. The public node may be busy: try again in a minute, or choose another node in Settings.'); }
-  finally { syncing = false; }
 }
 function render() {
   const b = JSON.parse(W.balance());

@@ -2,7 +2,7 @@
 // OS detection, footer. No external libraries, no trackers.
 'use strict';
 const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*="site.js"]');
-const VEY = {cfg: null, endpoint: null, root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: (VEY_SCRIPT && VEY_SCRIPT.dataset.net) === 'mainnet' ? 'mainnet' : 'testnet'};
+const VEY = {cfg: null, endpoint: null, bad: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: (VEY_SCRIPT && VEY_SCRIPT.dataset.net) === 'mainnet' ? 'mainnet' : 'testnet'};
 // Keep every page on the newest published version (see sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(VEY.root + 'sw.js', {updateViaCache: 'none'}).catch(() => {});
 const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';
@@ -61,14 +61,25 @@ async function veyEndpoints() {
     // browser "local network" prompt. A page served from this computer uses the local node first.
     // Anyone who wants their own node picks it under "Node connection".
     const local = 'http://127.0.0.1:' + c.mainnet.rpc_port, pub = c.mainnet.endpoints || [];
-    if (['localhost', '127.0.0.1', ''].includes(location.hostname)) out.push(local, ...pub);
-    else out.push(...pub, local);
+    const listed = await veyListedNodes();
+    if (['localhost', '127.0.0.1', ''].includes(location.hostname)) out.push(local, ...pub, ...listed);
+    else out.push(...pub, ...listed, local);
     return [...new Set(out)];
   }
   out.push(...(c.testnet.local_endpoints || []));
   if (c.testnet.endpoints_live) out.push(...(c.testnet.endpoints || []));  // planned public seeds are skipped until they are online
   return [...new Set(out)];
 }
+// HTTPS nodes named in the project's published node list (the list new nodes start from).
+async function veyListedNodes() {
+  try {
+    const f = await fetch(VEY.root + 'seedlist-mainnet.json', {cache: 'no-store'}).then(r => r.json());
+    return JSON.parse(f.list).nodes.map(n => n.addr).filter(a => /^(wss|https):\/\//.test(a))
+      .map(a => a.replace(/^wss:/, 'https:').replace(/\/p2p\/ws\/?$/, '').replace(/\/$/, ''));
+  } catch (_) { return []; }
+}
+// A node that stopped answering is tried last from now on.
+function veyFail() { if (VEY.endpoint) VEY.bad.add(VEY.endpoint); VEY.endpoint = null; }
 async function veyProbe(e) {
   const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -88,15 +99,22 @@ async function veyEndpoint() {
   return VEY._ep;
 }
 async function veyEndpoint2() {
-  const eps = await veyEndpoints(); const errs = [];
+  const all = await veyEndpoints(); const errs = [];
+  const eps = [...all.filter(e => !VEY.bad.has(e)), ...all.filter(e => VEY.bad.has(e))];
   // sequential: the first answering endpoint wins (avoids needless failed requests)
-  for (const e of eps) { try { VEY.endpoint = await veyProbe(e); break; } catch (x) { errs.push(veyShort(e) + ': ' + x.message); } }
-  if (!VEY.endpoint) throw new Error('No Veylon node reachable (' + errs.join('; ') + ')');
+  for (const e of eps) {
+    try { VEY.endpoint = await veyProbe(e); VEY.bad.delete(e); break; }
+    catch (x) { errs.push([veyShort(e), /fetch|network|abort|time/i.test(x.name + ' ' + x.message) ? 'not answering' : x.message]); }
+  }
+  VEY.tried = errs;
+  if (!VEY.endpoint) throw new Error('No Veylon node reachable (' + errs.map(x => x.join(': ')).join('; ') + ')');
   return VEY.endpoint;
 }
 async function veyApi(path) {
-  const e = await veyEndpoint();
-  const r = await fetch(e + path, {signal: AbortSignal.timeout(15000), cache: 'no-store'});
+  const get = async () => fetch((await veyEndpoint()) + path, {signal: AbortSignal.timeout(15000), cache: 'no-store'});
+  let r;
+  try { r = await get(); if (r.status >= 500) throw new Error('HTTP ' + r.status); }
+  catch (_) { veyFail(); r = await get(); }  // one retry on another node
   if (!r.ok) { let m = 'HTTP ' + r.status; try { m = (await r.json()).error || m; } catch (_) {} throw new Error(m); }
   return r.json();
 }
@@ -106,6 +124,22 @@ async function veyPost(path, body) {
   let j = {}; try { j = await r.json(); } catch (_) {}
   if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
   return j;
+}
+// Shown when no node answers: why, what was tried, and how to run your own (optional).
+function veyNodeHelp(box, retry) {
+  const tried = VEY.tried.map(([a, m]) => `<li><code style="word-break:break-all">${veyEsc(a)}</code>: ${veyEsc(m)}</li>`).join('');
+  box.innerHTML = `<h3>No Veylon node is answering</h3><p>The wallet cannot read your balance or send right now. Your keys and coins are safe: they do not depend on any one node.</p>
+    <p class="small mut">Tried just now:</p><ul class="small mut">${tried}</ul>
+    <div class="row"><button class="btn" data-a="retry">Try again</button><button class="btn sec" data-a="node">Choose another node</button></div>
+    <details class="hexdet"><summary>Run your own node on this computer (optional)</summary>
+    <ol class="small"><li>Download <a href="${VEY.root}download.html">Veylon Node</a> for Windows or Linux and unpack it.</li>
+    <li>Run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux) and open the app.</li>
+    <li>Choose <b>Full</b> storage, start the node and wait until it has caught up.</li>
+    <li>Come back here and press <b>Try again</b>. If the browser asks for access to your local network, allow it.</li></ol>
+    <p class="small mut">For a desktop computer. Phones cannot run a node. A node on your computer also needs other nodes online to get new blocks.</p></details>`;
+  box.querySelector('[data-a=retry]').onclick = retry;
+  box.querySelector('[data-a=node]').onclick = () => veyRpcDialog();
+  box.classList.remove('hidden');
 }
 function veyRpcDialog() {
   const d = document.createElement('dialog');
