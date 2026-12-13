@@ -1,6 +1,6 @@
 // Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
-import init, {WebWallet, set_network, domain_quote_for, token_create_fee} from './pkg/veylon_wasm.js';
+import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
 const $ = id => document.getElementById(id);
 const KEY = 'vey.wallet.mainnet';
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
@@ -63,24 +63,31 @@ let W = null, AES = null, GEN = null, MINFEE = 100000, restoring = false, syncin
 // ---------- encryption at rest (WebCrypto) ----------
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function deriveKey(pw, salt) {
+// New wallets and every unlocked old one use Argon2id (in the WebAssembly engine) + AES-256-GCM.
+// Records saved before 2.4.1 used PBKDF2; they are re-encrypted after the first successful unlock.
+async function deriveKey(pw, salt, kdf = 'argon2id') {
+  if (kdf === 'argon2id') {
+    const raw = argon2id_key(pw, salt);
+    try { return await crypto.subtle.importKey('raw', raw, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']); } finally { raw.fill(0); }
+  }
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
 }
+const kdfOf = s => s.v >= 2 ? 'argon2id' : 'pbkdf2';
 async function persist() {
-  const stored = JSON.parse(localStorage.getItem(KEY) || 'null');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const pt = new TextEncoder().encode(JSON.stringify({seed: W.seed(), state: W.export_state()}));
   const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, AES.key, pt);
-  localStorage.setItem(KEY, JSON.stringify({v: 1, addr: W.address(), salt: stored && stored.salt || AES.salt, iv: b64(iv), ct: b64(ct)}));
+  localStorage.setItem(KEY, JSON.stringify({v: 2, kdf: 'argon2id', addr: W.address(), salt: AES.salt, iv: b64(iv), ct: b64(ct)}));
 }
 async function unlock(pw) {
   const s = JSON.parse(localStorage.getItem(KEY));
-  const key = await deriveKey(pw, unb64(s.salt));
+  const key = await deriveKey(pw, unb64(s.salt), kdfOf(s));
   let pt; try { pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, key, unb64(s.ct)); } catch (_) { throw new Error('Wrong password.'); }
   const o = JSON.parse(new TextDecoder().decode(pt));
   W = WebWallet.from_seed(o.seed); if (o.state) try { W.import_state(o.state); } catch (_) { W.reset_state(); }
   AES = {key, salt: s.salt};
+  if (kdfOf(s) !== 'argon2id') { const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)}; await persist(); }
 }
 
 // ---------- sync with the node ----------
@@ -327,7 +334,7 @@ async function main() {
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
   $('s-go').onclick = send; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();
-  $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery phrase'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); ST = await makeBackup(W.seed()); renderWords('st-words', ST.words); $('st-hex').textContent = ST.hex; $('st-msg').textContent = ''; $('st-seed-box').classList.remove('hidden'); } catch (_) { alert('Wrong password.'); } };
+  $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery phrase'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt), kdfOf(s)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); ST = await makeBackup(W.seed()); renderWords('st-words', ST.words); $('st-hex').textContent = ST.hex; $('st-msg').textContent = ''; $('st-seed-box').classList.remove('hidden'); } catch (_) { alert('Wrong password.'); } };
   $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };
   $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };
   $('st-resync').onclick = async () => { W.reset_state(); await sync(); };

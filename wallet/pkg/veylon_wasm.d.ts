@@ -58,12 +58,22 @@ export class WebWallet {
     viewing_key(): string;
 }
 
+/**
+ * Argon2id (64 MiB, 3 passes, 1 lane): 32-byte AES-256-GCM key that encrypts the wallet at rest.
+ */
+export function argon2id_key(password: string, salt: Uint8Array | number[]): Uint8Array;
+
 export function domain_quote(name: string, terms: number): string;
 
 /**
  * Same as domain_quote, with the fee schedule of the given chain (testnet-v2 keeps its original schedule).
  */
 export function domain_quote_for(chain_id: string, name: string, terms: number): string;
+
+/**
+ * True if `sig_hex` is a release-key (ML-DSA-65) signature of `data` (format of `veylon-node release sign`).
+ */
+export function release_verify(data: Uint8Array | number[], sig_hex: string, pk_hex: string): boolean;
 
 /**
  * Select the address network before creating/using a wallet: "testnet-v2" (veyt1...), "mainnet" (vey1...), "testnet-1" (legacy).
@@ -82,8 +92,10 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_webwallet_free: (a: number, b: number) => void;
+    readonly argon2id_key: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly domain_quote: (a: number, b: number, c: number) => [number, number, number, number];
     readonly domain_quote_for: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly release_verify: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly set_network: (a: number, b: number) => [number, number];
     readonly token_create_fee: (a: number, b: number) => bigint;
     readonly webwallet_account_id: (a: number) => [number, number];

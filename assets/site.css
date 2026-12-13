@@ -103,3 +103,17 @@ body.mode-adv details.adv{display:block}
 .hero .row{margin-top:18px}
 @media(max-width:900px){.wp-layout{grid-template-columns:1fr}.wp-toc{position:static}}
 @media print{body{background:#fff;color:#000}header.top,.statusbar,footer,.wp-toc{display:none}}
+
+/* phone app */
+.ibar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto;padding:10px 12px;background:#160d33;border:1px solid var(--line2);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.ibar img{border-radius:9px}.ibar span{flex:1;font-size:.9rem;line-height:1.3}.ibar .btn{padding:10px 14px;min-height:44px}
+.ix{all:unset;cursor:pointer;font-size:1.6rem;width:44px;height:44px;text-align:center;color:var(--t2)}
+.offline-note{position:fixed;left:0;right:0;top:0;z-index:70;background:#713f12;color:#fef9c3;text-align:center;font-size:.85rem;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:55;display:grid;grid-template-columns:repeat(4,1fr);background:#0d0820;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;font-size:.75rem;color:var(--t2)}.tabbar i{font-style:normal;font-size:1.1rem}
+body.app-mode{padding-bottom:calc(60px + env(safe-area-inset-bottom))}body.app-mode .ibar{display:none}
+@media(max-width:640px){.tabs button{padding:13px 14px}.btn{min-height:44px}input,select,textarea{font-size:16px;min-height:44px}input[type=checkbox]{min-height:0}.burger{min-width:44px;min-height:44px}}
+.inst{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}.inst>[hidden]{display:none}
+.steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}.steps li{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.steps svg{flex:none;width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sha{font-family:var(--mono);font-size:.78rem;word-break:break-all}

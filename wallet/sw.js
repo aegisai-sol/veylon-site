@@ -1,10 +1,10 @@
 // Veylon wallet service worker: caches the app shell so the wallet opens offline.
 // Node API calls (/api/...) are never cached.
-const CACHE = 'veylon-wallet-v11-2026-12-13';
-const SHELL = ['./', './index.html', './app.js', './boot.js', './bip39-en.js', './manifest.webmanifest', './pkg/veylon_wasm.js', './pkg/veylon_wasm_bg.wasm',
-  '../assets/site.css', '../assets/site.js', '../assets/logo.webp', '../assets/logo-192.png', '../network.json', '../seedlist-mainnet.json'];
+const CACHE = 'veylon-wallet-v12-2026-12-13';
+const SHELL = ['./', './index.html', './app.js', './boot.js', './apk.js', './bip39-en.js', './manifest.webmanifest', './pkg/veylon_wasm.js', './pkg/veylon_wasm_bg.wasm',
+  '../assets/site.css', '../assets/site.js', '../assets/install.js', '../manifest.webmanifest', '../assets/logo.webp', '../assets/logo-192.png', '../network.json', '../seedlist-mainnet.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('veylon-wallet-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;

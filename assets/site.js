@@ -212,3 +212,6 @@ function veyHeroNet() {
   })();
 }
 document.addEventListener('DOMContentLoaded', () => setTimeout(() => { veyAnimate(); veyHeroNet(); }, 30));
+
+// Phone install button, iPhone steps and app tab bar.
+document.head.append(Object.assign(document.createElement('script'), {src: VEY.root + 'assets/install.js'}));

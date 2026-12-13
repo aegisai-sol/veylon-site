@@ -2,7 +2,7 @@
 <title>Holographic storage: Veylon</title><meta name="description" content="How Veylon keeps chain history in coded fragments so any 4 of 6 rebuild it: what it gives, why it matters, and what is live today."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:title" content="Holographic storage: Veylon"><meta property="og:description" content="Veylon: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"></head><body>
+<link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
 
 <div class="hero"><h1>Holographic <span class="grad">storage</span></h1>
@@ -44,7 +44,7 @@
 <p class="small mut">It keeps public chain history. It is not a backup of your wallet: your recovery words are still the only way to restore your money.</p></section>
 
 <section><h2>Turn it on</h2><div class="card"><ol>
-<li>Install Veylon 2.4.0 or update to it.</li>
+<li>Install Veylon 2.4.0 or newer, or update to it.</li>
 <li>New nodes start with storage on. In an older installation press <b>Turn on</b> on the Dashboard or on the Node page.</li>
 <li>Start the node. The Node page shows the periods and pieces you keep.</li>
 </ol><p class="mut">Today each new node keeps all 6 pieces, about 1.5 times the history (about 6 MB now). Above 1 GB it keeps only 2 pieces of each new period, and it never goes over the 2 GB limit.</p><div class="adv"><pre>veylon-node storage on     # restart the node to apply

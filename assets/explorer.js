@@ -65,6 +65,13 @@ function evalState() {
   const chips = [['Height', '#' + num(s.height)], ['Peers', num(X.pc)], ['Source', endpointLabel(ep)]];
   const launchMs = s.launch_time_ms || (cfg && cfg.mainnet.launch_time_ms);
   if (launchMs && Date.now() < launchMs) return {cls: 'y', title: 'Waiting \u2014 Mainnet starts soon', detail: 'Connected to ' + endpointLabel(ep) + '. Mainnet genesis is at ' + utc(launchMs) + '.', chips, pill: 'waiting'};
+  // the node's own view of the network (nodes 2.3.0 and newer)
+  const h = s.health;
+  if (h && (h.state !== 'synced' || h.stale_tip)) {
+    const titles = {isolated: 'Node isolated from the network', syncing: 'Syncing to a heavier chain', forked: 'Node is on a forked chain', synced: 'Stale tip'};
+    chips.push(['Best peer', '#' + num(h.best_peer_height)], ['Last peer contact', h.seconds_since_peer == null ? 'never' : h.seconds_since_peer + ' s ago'], ['Local work', h.local_work], ['Best peer work', h.best_peer_work]);
+    return {cls: h.state === 'syncing' || h.state === 'synced' ? 'y' : 'r', title: titles[h.state] || h.state, detail: (h.warning || '') + ' Confirmations shown by this node may be unreliable.', chips, pill: h.state === 'synced' ? 'stale' : h.state};
+  }
   if (seedMax - s.height >= 3) return {cls: 'y', title: 'Syncing', detail: 'Connected to ' + endpointLabel(ep) + ', downloading blocks: this node is at #' + num(s.height) + ', the network is at #' + num(seedMax) + '.', chips, pill: 'syncing'};
   if (s.height === 0) return {cls: 'y', title: 'Waiting \u2014 Genesis ready, waiting for Block #1', detail: 'Connected to ' + endpointLabel(ep) + ' and in agreement with the network. No miner has found Block #1 yet.', chips, pill: 'waiting'};
   const age = lastB ? (Date.now() - lastB.timestamp_ms) / 1000 : 0;
@@ -99,6 +106,12 @@ function render() {
   $('cards').innerHTML = cards;
   // blocks table
   $('blocks').innerHTML = bl.length ? '<tr><th>Block</th><th>When</th><th>Transactions</th><th>Size</th><th class="adv">Hash</th></tr>' + bl.slice(0, 20).map((b, i) => '<tr class="' + (X.newTip && i === 0 ? 'new' : '') + '"><td><a href="#" data-b="' + b.height + '">#' + num(b.height) + '</a></td><td>' + esc(ago(b.timestamp_ms)) + '</td><td>' + chipsFor(b.tx_kinds || []) + '</td><td>' + (b.size_bytes / 1024).toFixed(1) + ' KB</td><td class="adv k small">' + esc(b.hash.slice(0, 20)) + '&hellip;</td></tr>').join('') : '<tr><td class="mut">No mined blocks yet. The chain is at genesis (height 0) and is waiting for the first miner to find Block #1.</td></tr>';
+  // orphaned blocks: shown only when the node reports some
+  const orph = X.orph, os = $('orph-s');
+  if (os) {
+    os.style.display = orph && orph.count ? '' : 'none';
+    if (orph && orph.count) $('orph').innerHTML = '<p class="mut">' + num(orph.count) + ' block(s) known to this node: ' + esc(orph.reason) + '.</p><table><tr><th>Height</th><th>When</th><th>Hash</th></tr>' + orph.blocks.map(b => '<tr><td>#' + num(b.orphan_height) + '</td><td>' + esc(ago(b.timestamp_ms)) + '</td><td>' + esc(String(b.orphan_hash).slice(0, 16)) + '&hellip;</td></tr>').join('') + '</table>';
+  }
   // advanced
   const deps = Object.values(s.deployments || {}).map(d => '<tr><th>' + esc(d.name) + '</th><td>' + esc(d.status) + ' <span class="mut">(reported by node; since height ' + num(d.since_height) + ')</span>' + (DEP_INFO[d.name] ? '<br><span class="mut">' + esc(DEP_INFO[d.name]) + '</span>' : '') + '</td></tr>').join('');
   const gh = s.genesis_hash || '', ghOk = cfg && gh === cfg.mainnet.mainnet_genesis_hash;
@@ -136,6 +149,8 @@ async function refresh() {
     const tipChanged = s.tip !== X.tipSeen, due = Date.now() - X.heavyAt > HEAVY_MS;
     if (tipChanged || due || !X.blocks.length && s.height > 0) {
       const [bl, peers, tok, rol, sup] = await Promise.all([veyApi('/api/blocks/latest?limit=30'), veyApi('/api/peers').catch(() => null), veyApi('/api/tokens').catch(() => []), veyApi('/api/rollups').catch(() => []), veyApi('/api/supply').catch(() => null)]);
+      // side blocks (nodes 2.3.0 and newer)
+      X.orph = await veyApi('/api/orphans?limit=10').catch(() => null);
       X.blocks = bl; X.peers = peers; X.tok = tok; X.rol = rol; X.sup = sup; X.heavyAt = Date.now();
     }
     X.newTip = tipChanged && X.tipSeen !== null; X.tipSeen = s.tip; X.s = s; X.pc = X.peers ? (X.peers.outbound || 0) + (X.peers.inbound || 0) : (s.peers || 0);

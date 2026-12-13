@@ -2,7 +2,7 @@
 <title>Explorer: Veylon Mainnet</title><meta name="description" content="Veylon Mainnet Explorer: live 3D view of the blockchain, network status, blocks and peers, read directly from Veylon nodes."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:title" content="Explorer: Veylon Mainnet"><meta property="og:description" content="Live 3D Veylon Mainnet explorer: network status, blocks, peers and supply."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/explorer.css?v=ql39"></head><body>
+<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/explorer.css?v=ql39"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
 <div class="hero" style="padding:26px 0 0"><h1>Explorer</h1><p class="lead">Live view of Veylon Mainnet, read directly from the network&rsquo;s nodes. Shielded amounts and parties are never shown.</p>
  <div class="xstat y" id="xstat" role="status" aria-live="polite" data-state="waiting"><span class="lamp" aria-hidden="true"></span><div><div class="tt" id="xs-title">Connecting&hellip;</div><div class="dd" id="xs-detail">Contacting the Veylon Mainnet seeds.</div></div><div class="chips" id="xs-chips"></div></div>
@@ -20,6 +20,7 @@
 </div></section>
 <section style="padding-top:8px"><div class="row"><input id="q" placeholder="Search: block number, block hash, transaction hash or account id" style="flex:1;min-width:220px" aria-label="Search the chain"><button class="btn" id="qb">Search</button></div></section>
 <section><h2>Latest blocks</h2><div class="card tscroll"><table id="blocks"><tr><td class="mut">Loading&hellip;</td></tr></table></div></section>
+<section id="orph-s" style="display:none"><h2>Orphaned blocks</h2><div class="card tscroll" id="orph"></div></section>
 <section><h2>Holographic archive</h2><p class="mut">Chain history split into pieces so that any 4 of 6 rebuild it. <a href="holographic.html">What it gives and why it matters</a></p><div class="card" id="holo">Loading&hellip;</div></section>
 <section class="adv"><div class="grid two"><div class="card"><h3>Tokens (VRC-1)</h3><div class="tscroll" id="tokens">&hellip;</div></div><div class="card"><h3>Layer 2 / Layer 3 rollups</h3><div class="tscroll" id="rollups">&hellip;</div></div></div></section>
 <section><h2>Active public nodes</h2><p class="mut">Every address the network has announced, checked from your browser. A new node can join through any of them with its invite link.</p><div class="card tscroll"><table id="nodes"><tr><td class="mut">Checking&hellip;</td></tr></table></div></section>

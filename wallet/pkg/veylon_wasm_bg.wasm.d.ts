@@ -2,8 +2,10 @@
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
 export const __wbg_webwallet_free: (a: number, b: number) => void;
+export const argon2id_key: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const domain_quote: (a: number, b: number, c: number) => [number, number, number, number];
 export const domain_quote_for: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const release_verify: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
 export const set_network: (a: number, b: number) => [number, number];
 export const token_create_fee: (a: number, b: number) => bigint;
 export const webwallet_account_id: (a: number) => [number, number];

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Veylon Wallet (Mainnet v2.0.0)</title><meta name="description" content="Post-quantum Veylon web wallet: keys are created and stay on your device.">
-<meta name="theme-color" content="#120A2E"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#120A2E"><link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
 <link rel="stylesheet" href="../assets/site.css">
@@ -39,7 +39,7 @@
  </div>
 
  <div id="v-create" class="hidden card">
-  <h3>Step 1 of 2: choose a password</h3><p class="mut small">The password protects the wallet on this device (AES-256-GCM, key derived with PBKDF2-SHA256, 310,000 rounds). If you forget it, you can restore from your recovery key.</p>
+  <h3>Step 1 of 2: choose a password</h3><p class="mut small">The password protects the wallet on this device (AES-256-GCM, key derived with Argon2id, 64 MiB). If you forget it, you can restore from your recovery key.</p>
   <label>Password (at least 8 characters)</label><input type="password" id="c-pw" autocomplete="new-password">
   <label>Repeat password</label><input type="password" id="c-pw2" autocomplete="new-password">
   <div id="c-restore-box" class="hidden"><label for="c-seed">Seed phrase (24 words) or recovery key (64 hex characters)</label><textarea id="c-seed" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Seed phrase (24 words) or recovery key (64 hex characters)"></textarea></div>
@@ -148,7 +148,7 @@
  <p class="small mut" style="margin-top:18px;text-align:center">Veylon keeps chain history in coded pieces so it does not depend on one server. <a href="../holographic.html">Holographic storage</a></p>
 </div></main>
 <script src="../assets/site.js" data-root="../" data-net="mainnet"></script>
-<script src="boot.js"></script>
+<script src="boot.js"></script><script type="module" src="apk.js"></script>
 <script src="bip39-en.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>

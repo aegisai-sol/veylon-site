@@ -1,37 +1,59 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.0."><meta name="theme-color" content="#120A2E">
+<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.1."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.0."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"></head><body>
+<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.4.1."><meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
-<div class="hero"><h1>Download Veylon <span class="grad">2.4.0</span></h1>
+<div class="hero"><h1>Download Veylon <span class="grad">2.4.1</span></h1>
  <p class="small mut">Latest version, released 2026-12-13. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
  <p class="small mut">Not externally audited and not code-signed. Shielded transactions, EVM and bridges are enabled WITHOUT an external audit: high risk, use small amounts.</p></div>
 
 <section id="apps" style="padding-top:0"><div class="card tscroll">
  <table><tr><th>Edition</th><th>Windows 10 / 11 (64-bit)</th><th>Linux (x86_64)</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.4.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.4.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.4.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.4.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.4.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.4.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.4.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.4.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.4.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.4.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
  </table>
  <p class="mut">Unpack, then run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux). If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
  <p class="small mut">Server without a screen (Linux): <code>sudo ./veylon-console service --mine</code></p>
  <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a> &middot; signed update list: <a href="downloads/updates.json">updates.json</a></p>
 </div></section>
 
-<section id="new" style="padding-top:0"><h2>What is new in 2.4.0</h2><div class="card">
+<section id="new" style="padding-top:0"><h2>What is new in 2.4.1</h2><div class="card">
  <ul>
-  <li><b>Holographic storage.</b> Your node keeps verified, coded pieces of the chain history: any 4 of 6 pieces rebuild it. On by default for new nodes, up to 2 GB of disk, one button to turn off. In an older installation press <b>Turn on</b> on the Dashboard. <a href="holographic.html">What it gives and why it matters</a>.</li>
-  <li><b>Safer updates and restore.</b> Mining starts again after an update, also when an update fails and the old version stays. Listings from other nodes are size-limited during history restore.</li>
-  <li><b>More ways to find the network.</b> Nodes remember and share more peers, and the web wallet tries another listed node when one does not answer.</li>
+  <li><b>Chain split fix.</b> What went wrong on 13 December: a node lost its connection to the network, kept mining alone, and those blocks and rewards did not count. Now mining pauses when a node is isolated and resumes after it has synced again.</li>
+  <li><b>Heavier chain fix.</b> A heavier but shorter chain was never downloaded. Now it is picked up as soon as a peer connects.</li>
+  <li><b>Clear warnings.</b> Apps, node and Explorer say when a node is isolated, syncing, on a forked chain or has a stale tip.</li>
+  <li><b>Automatic updates</b> now also while the programs keep running, with a note of what was fixed.</li>
+  <li><b>Sync fix and much faster start</b> for nodes that fell behind.</li>
+  <li><b>Phone.</b> Installable web app and a signed Android app: <a href="#install">install the app</a>.</li>
  </ul>
- <p class="small mut"><b>Honest status.</b> Programs are not OS code-signed (a SmartScreen warning is expected) and not externally audited. Holographic storage is live, but the 3 storage nodes of our trial ran on one computer: independent operators are wanted. Peer mesh drills are testnet or simulation; Tor and I2P are untested on the real networks. The STARK proof is sound but not zero-knowledge. Bridge deposits stay closed (0 committees). Staking is a scaffold only. There are no storage rewards. Mainnet consensus rules are unchanged.</p>
- <p class="small mut">Version 2.3.0 updates itself. Older than 2.3.0: download once. Your wallet and blockchain data stay where they are.</p>
+ <p class="small mut"><b>Honest status.</b> Programs are not OS code-signed (a SmartScreen warning is expected) and not externally audited. The STARK proof is sound but not zero-knowledge. Bridge deposits stay closed (0 committees). Staking is a scaffold only. There are no storage rewards. Mainnet consensus rules are unchanged.</p>
+ <p class="small mut">Apps 2.3.0 and newer update themselves (2.3.0 and 2.4.0 at their next start). Older apps, and a node you run by hand without the apps: download once. Your wallet and blockchain data stay where they are.</p>
 </div></section>
 
-<section><h2>Phone</h2><div class="card"><p class="mut">The web wallet runs in your browser and can be added to the home screen. Full nodes and mining need a Windows or Linux computer.</p>
- <div class="row"><a class="btn big" href="wallet/">Open the web wallet</a></div></div></section>
+<section id="install"><h2>Install the app</h2>
+<p class="mut">Wallet, explorer, .vey domains and tokens on your phone. No app store. The phone app is a light client: it cannot mine or run a node, does nothing in the background and sends no notifications.</p>
+<div class="inst">
+ <div class="card" id="i-ios"><h3>iPhone</h3>
+  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Open this page in <b>Safari</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/></svg><span>Tap <b>Share</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Tap <b>Add to Home Screen</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Add</b>. Open Veylon from your Home Screen.</span></li></ol>
+  <p class="small mut">This is the web app. There is no iPhone file to install directly. Create or restore your wallet inside the installed app: iPhone keeps its storage apart from Safari.</p>
+  <a class="btn big block" href="wallet/">Open the web app</a></div>
+ <div class="card" id="i-android"><h3>Android</h3>
+  <h4>A. Web app (easiest)</h4>
+  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Open this page in <b>Chrome</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg><span>Tap <b>Install app</b> below, or Chrome menu &rarr; <b>Install app</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Open Veylon from your home screen.</span></li></ol>
+  <button class="btn big block" type="button" id="pwa-install">Install app</button><p class="small mut" id="pwa-hint" role="status"></p>
+  <!--APK-->
+  <h4>B. APK file</h4>
+  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Tap <b>Download APK</b> below. Only from this page.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Open the downloaded file.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg><span>If asked, allow <b>Install unknown apps</b> for your browser.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Install</b>.</span></li></ol>
+  <a class="btn big block" href="downloads/veylon-2.4.1-android.apk" download>Download APK 2.4.1</a>
+  <p class="small mut">Version 2.4.1, 723 KB (739,939 bytes), Android 8.0 or newer. SHA-256:<br><span class="sha">3dcd0ef7f0c49ef5def2c0e154d94ae9db448f9db507fd6903e5ba6c61a80c35</span></p>
+  <p class="small mut"><b>Play Protect warning:</b> Android may say it does not know this app or its developer, because the app is not on Google Play. It is not externally audited. Install it only if you downloaded it here.</p>
+  <p class="small mut"><b>Never install a Veylon APK from another site, a chat or a message.</b> The app checks for updates in Settings and accepts only a signed list and a matching file.</p>
+  <!--/APK-->
+ </div>
+</div></section>
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
