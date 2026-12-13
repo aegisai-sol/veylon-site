@@ -19,8 +19,10 @@ const short = a => a.slice(0, 14) + '\u2026' + a.slice(-10);
 function showTo() {
   const w = walletAddr(), other = !$('to-box').classList.contains('hidden');
   $('to').textContent = other ? '' : w ? short(w) + '  (the wallet on this device)' : 'No address yet';
-  $('to-none').classList.toggle('hidden', !!w || other);
-  $('to-change').textContent = other ? (w ? 'Use this device\u2019s wallet' : 'Cancel') : 'Use another address';
+  $('to-none').classList.toggle('hidden', !!w);
+  $('to').classList.toggle('hidden', other);
+  $('to-change').classList.toggle('hidden', !w && other);   // nothing to go back to without a wallet
+  $('to-change').textContent = other ? 'Use this device\u2019s wallet' : 'Use another address';
 }
 function active() { return S.activeMs + (phase === 'running' ? performance.now() - S.since : 0); }
 function rate() {
