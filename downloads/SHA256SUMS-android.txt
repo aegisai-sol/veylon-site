@@ -1,1 +1,1 @@
-3dcd0ef7f0c49ef5def2c0e154d94ae9db448f9db507fd6903e5ba6c61a80c35  veylon-2.4.1-android.apk
+c10f5c33e4273eba5a65326fef8229f95e250b7846a103c7321453dc101eb88c  veylon-2.4.2-android.apk
