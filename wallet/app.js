@@ -141,7 +141,53 @@ function render() {
   $('m-bal').textContent = b.spendable;
   $('m-pend').textContent = (b.pending !== '0 VEY' ? 'Locked in unconfirmed transactions: ' + b.pending + ' (change returns after 3 confirmations) · ' : '') + b.unspent_notes + ' unspent note(s)';
   const ad = W.address(); $('r-addr').textContent = ad; $('r-short').textContent = ad.slice(0, 20) + '…' + ad.slice(-12); $('r-acc').textContent = W.account_id();
+  coinUi();
 }
+// ---------- small coins ----------
+// The payment proof takes at most 4 coins. A mining wallet holds thousands of small rewards, so it can
+// only send a little at once until they are combined (self-payments, chosen by the user).
+const UNIT = 1000000000n;
+const toBase = t => { const [w, f = ''] = String(t).replace(/[^0-9.]/g, '').split('.'); return BigInt(w || 0) * UNIT + BigInt((f + '000000000').slice(0, 9)); };
+const fromBase = v => { const f = (v % UNIT).toString().padStart(9, '0').replace(/0+$/, ''); return (v / UNIT).toString() + (f ? '.' + f : ''); };
+const feeBase = () => toBase(($('s-fee').value || '').trim() || String(MINFEE / 1e9));
+const freeCoins = () => JSON.parse(W.notes()).filter(n => !n.spent && !n.pending).map(n => toBase(n.value)).filter(v => v > 0n).sort((a, b) => a < b ? 1 : a > b ? -1 : 0);
+const top4 = coins => coins.slice(0, 4).reduce((a, v) => a + v, 0n);
+function coinUi() {
+  const c = freeCoins(), most = top4(c) - feeBase();
+  $('s-comb-box').classList.toggle('hidden', c.length <= 4 && !combining);
+  $('s-max').textContent = c.length > 4 ? 'Largest single payment now: ' + fromBase(most > 0n ? most : 0n) + ' VEY' : '';
+}
+let combining = false;
+async function combine() {
+  if (combining) return; combining = true;
+  const btn = $('s-comb'), msg = t => $('s-comb-msg').textContent = t;
+  btn.disabled = true; $('s-go').disabled = true; err('s-err'); err('s-ok');
+  let sent = 0;
+  try {
+    msg('Syncing...'); await sync();
+    const fee = feeBase(), me = W.address();
+    while (sent < 10) {
+      const group = freeCoins().slice(0, 4), sum = top4(group);
+      if (group.length < 2 || sum <= fee) break;
+      msg(`Signing transaction ${sent + 1} (up to 10)...`);
+      await new Promise(r => setTimeout(r, 30));
+      await veyPost('/api/submit', W.build_send(me, fromBase(sum - fee), fromBase(fee), ''));
+      sent++; await persist();
+    }
+    if (!sent) { msg('Nothing to combine right now.'); return; }
+    for (let i = 0; i < 36; i++) {
+      msg(`Sent ${sent}. Waiting for the network to confirm (keep this page open)...`);
+      await new Promise(r => setTimeout(r, 5000));
+      await sync();
+      if (JSON.parse(W.balance()).pending === '0 VEY') break;
+    }
+    const still = JSON.parse(W.balance()).pending;
+    msg(still === '0 VEY' ? `Done: ${sent} combined. Press again to raise the largest payment.` : `Sent ${sent}; ${still} is still waiting for a block. Check again in a few minutes.`);
+  } catch (e) {
+    W.clear_pending(); msg((sent ? `Stopped after ${sent} transaction(s): ` : 'Not combined: ') + (e.message || e));
+  } finally { combining = false; btn.disabled = false; $('s-go').disabled = false; render(); }
+}
+
 function feeUi() { $('s-fee').value = $('s-fee').value || (MINFEE / 1e9).toString(); $('s-feetxt').textContent = (MINFEE / 1e9) + ' VEY'; }
 
 // ---------- views ----------
@@ -172,6 +218,8 @@ async function send() {
   $('s-go').disabled = true; $('s-go').textContent = 'Signing (post-quantum, a few seconds)...';
   try {
     await sync();
+    const c = freeCoins(), most = top4(c) - feeBase();
+    if (c.length > 4 && toBase(amt) > most) throw new Error(`one payment can use at most 4 coins, so you can send up to ${fromBase(most > 0n ? most : 0n)} VEY right now. Press "Combine small coins" below, then send.`);
     await new Promise(r => setTimeout(r, 30));
     const tx = W.build_send(to, amt, fee, ($('s-memo').value || ''));
     $('s-go').textContent = 'Broadcasting...';
@@ -337,7 +385,7 @@ async function main() {
   $('u-forget').onclick = forget; $('st-del').onclick = forget;
   $('m-refresh').onclick = sync; $('m-lock').onclick = () => { clearBackupViews(); location.reload(); };
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
-  $('s-go').onclick = send; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
+  $('s-go').onclick = send; $('s-comb').onclick = combine; $('s-fee').onchange = coinUi; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();
   $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery phrase'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt), kdfOf(s)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); ST = await makeBackup(W.seed()); renderWords('st-words', ST.words); $('st-hex').textContent = ST.hex; $('st-msg').textContent = ''; $('st-seed-box').classList.remove('hidden'); } catch (_) { alert('Wrong password.'); } };
   $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };

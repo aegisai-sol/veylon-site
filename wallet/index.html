@@ -86,10 +86,16 @@
   <div class="pane" id="t-send">
    <label>Recipient address (vey1&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off"></textarea>
    <label>Amount (VEY)</label><input id="s-amt" inputmode="decimal" placeholder="0.001">
+   <p class="small mut" id="s-max"></p>
    <div class="adv"><label>Fee (VEY)</label><input id="s-fee" inputmode="decimal"><label>Private memo (optional)</label><input id="s-memo" maxlength="120"></div>
    <p class="small mut simple-only">Network fee: <span id="s-feetxt"></span></p>
    <p class="notice err hidden" id="s-err"></p><p class="notice ok hidden" id="s-ok"></p>
    <button class="btn block" id="s-go" style="margin-top:12px">Send</button>
+   <div class="hidden" id="s-comb-box" style="margin-top:18px">
+    <p class="small mut">One payment can use at most 4 coins. Combining sends small coins back to yourself as bigger ones: up to 10 transactions per press, each with the normal network fee.</p>
+    <button class="btn sec block" id="s-comb">Combine small coins</button>
+    <p class="small mut" id="s-comb-msg" role="status"></p>
+   </div>
   </div>
   <div class="pane" id="t-tokens">
    <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>

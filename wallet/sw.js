@@ -1,6 +1,6 @@
 // Veylon wallet service worker: caches the app shell so the wallet opens offline.
 // Node API calls (/api/...) are never cached.
-const CACHE = 'veylon-wallet-v15-2026-12-13';
+const CACHE = 'veylon-wallet-v16-2026-12-13';
 const SHELL = ['./', './index.html', './app.js', './boot.js', './apk.js', './store.js', './bip39-en.js', './manifest.webmanifest', './pkg/veylon_wasm.js', './pkg/veylon_wasm_bg.wasm',
   '../assets/site.css', '../assets/site.js', '../assets/install.js', '../manifest.webmanifest', '../assets/logo.webp', '../assets/logo-192.png', '../network.json', '../seedlist-mainnet.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
