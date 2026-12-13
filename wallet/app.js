@@ -207,6 +207,8 @@ async function coins() {
      <ol><li>Install <a href="${R}download.html">Veylon Node &amp; Miner</a> on a computer (Windows or Linux, 4 GB RAM or more).</li>
      <li>Open <b>Veylon Miner</b>. It mines to the wallet inside your node folder.</li>
      <li>Or ask someone with VEY to send to your address (Receive tab).</li></ol>
+     <p><a class="btn sec" href="mine.html">Mine on this phone (light miner)</a></p>
+     <p class="small mut">Works only while the page is open and the screen is on. Slow next to a computer; no promise of any reward.</p>
      <p class="adv small mut">Mining payouts are shielded notes to the node wallet (<code>wallet.key</code> in the node folder). You can import that key here with "Restore" to see mined coins in this wallet.</p>`;
   const fb = $('fc-go'); if (fb) fb.onclick = async () => { try { const r = await veyPost('/api/faucet', {address: W.address()}); $('fc-msg').textContent = 'Sent: tx ' + r.tx_hash; } catch (e) { $('fc-msg').textContent = e.message; } };
 }

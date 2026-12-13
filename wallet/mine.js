@@ -1,0 +1,179 @@
+// Light miner page. Ordinary client of the public mining API of a Veylon node; it changes no
+// network rule. Never starts by itself. Only the public payout address leaves the device.
+import init, {address_problem} from './miner-pkg/veylon_miner.js';
+
+veyHeader('pool.html'); veyFooter();
+const $ = id => document.getElementById(id);
+const KEY_TO = 'vey.miner.to';
+
+let worker, phase = 'loading';          // loading | idle | running | paused
+let chainId = 'veylon-mainnet', difficulty = 0, netRate = 0, height = 0;
+let lastTip = '', lastJob = 0, poller = 0, busy = false, wake = null, battery = null;
+const S = {hashes: 0, activeMs: 0, since: 0, accepted: 0, stale: 0, rejected: 0, pauses: 0, prepareMs: 0, started: null, battStart: null, win: []};
+
+const walletAddr = () => { try { return JSON.parse(localStorage.getItem('vey.wallet.mainnet')).addr || ''; } catch (_) { return ''; } };
+const chosen = () => ($('to-box').classList.contains('hidden') ? walletAddr() : $('to-in').value.trim());
+const say = (text, cls) => { $('msg').textContent = text; $('msg').style.color = cls === 'bad' ? 'var(--bad)' : cls === 'ok' ? 'var(--ok, #4ade80)' : ''; };
+const short = a => a.slice(0, 14) + '\u2026' + a.slice(-10);
+
+function showTo() {
+  const w = walletAddr(), other = !$('to-box').classList.contains('hidden');
+  $('to').textContent = other ? '' : w ? short(w) + '  (the wallet on this device)' : 'No address yet';
+  $('to-none').classList.toggle('hidden', !!w || other);
+  $('to-change').textContent = other ? (w ? 'Use this device\u2019s wallet' : 'Cancel') : 'Use another address';
+}
+function active() { return S.activeMs + (phase === 'running' ? performance.now() - S.since : 0); }
+function rate() {
+  const now = performance.now();
+  S.win = S.win.filter(x => now - x[0] < 15000);
+  if (S.win.length < 2) return 0;
+  return S.win.slice(1).reduce((a, x) => a + x[1], 0) / ((S.win[S.win.length - 1][0] - S.win[0][0]) / 1000);
+}
+const dur = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' days';
+const clock = s => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(Math.floor(s) % 60).padStart(2, '0');
+
+function paint() {
+  const r = phase === 'running' ? rate() : 0;
+  $('st-rate').textContent = r ? r.toFixed(r < 10 ? 1 : 0) : '\u2014';
+  $('st-acc').textContent = S.accepted;
+  $('st-time').textContent = clock(active() / 1000);
+  $('st-eta').textContent = r && difficulty ? '~' + dur(difficulty / r) : '\u2014';
+  $('st-more').textContent = height ? `Block ${height.toLocaleString('en-US')} \u00b7 whole network about ${Math.round(netRate).toLocaleString('en-US')} H/s` + (S.stale || S.rejected ? ` \u00b7 late ${S.stale}, refused ${S.rejected}` : '') : '';
+  const go = $('go');
+  go.textContent = phase === 'running' ? 'Stop' : phase === 'paused' ? 'Resume mining' : 'Start mining';
+  go.disabled = phase === 'loading';
+  $('to-change').disabled = $('to-in').disabled = phase === 'running';
+}
+
+async function getText(path, opt) {
+  let e;
+  try {
+    e = await veyEndpoint();
+    const r = await fetch(e + path, Object.assign({signal: AbortSignal.timeout(30000), cache: 'no-store'}, opt));
+    const text = await r.text();
+    if (!r.ok) {
+      let m = 'HTTP ' + r.status; try { m = JSON.parse(text).error || m; } catch (_) {}
+      const x = new Error(m); x.node = true; throw x;
+    }
+    return text;
+  } catch (x) { if (!x.node) veyFail(); throw x; }
+}
+
+async function tick(force) {
+  if (phase !== 'running' || busy) return;
+  busy = true;
+  try {
+    const s = JSON.parse(await getText('/api/status'));
+    chainId = s.chain_id; height = s.height; netRate = s.network_hashrate.cpu; difficulty = s.difficulty.cpu;
+    if (force || s.tip !== lastTip || Date.now() - lastJob > 30000) {
+      const text = await getText('/api/mining/template?address=' + encodeURIComponent(chosen()));
+      if (phase !== 'running') return;
+      lastTip = s.tip; lastJob = Date.now();
+      worker.postMessage({t: 'job', text});
+    }
+  } catch (x) {
+    lastTip = '';
+    say(x.node ? 'The node says: ' + x.message + '. Retrying\u2026' : 'No node reachable. Retrying\u2026', 'bad');
+  } finally { busy = false; }
+}
+
+async function submit(body) {
+  try {
+    const r = JSON.parse(await getText('/api/mining/submit', {method: 'POST', headers: {'content-type': 'application/json'}, body}));
+    if (/^(Tip|Reorg)/.test(r.result)) { S.accepted++; say('Block found and accepted. The reward appears in the wallet after a sync.', 'ok'); }
+    else { S.stale++; say('Block found, but another one arrived first.'); }
+  } catch (x) { S.rejected++; say('Block refused: ' + x.message, 'bad'); }
+  paint(); tick(true);
+}
+
+function onWorker({data: d}) {
+  if (d.t === 'loaded') { phase = 'idle'; say('Ready. Press Start.'); }
+  // messages still in flight after Stop or a pause must not overwrite what the page says
+  else if (phase !== 'running' && (d.t === 'preparing' || d.t === 'prepared')) { if (d.ms) S.prepareMs = d.ms; }
+  else if (d.t === 'preparing') say(`Preparing ${d.mib} MB of work memory (once every few hours)\u2026`);
+  else if (d.t === 'prepared') { S.prepareMs = d.ms; S.win = []; say('Mining.'); }
+  else if (d.t === 'need-state') getText('/api/mining/state').then(text => worker.postMessage({t: 'state', text}), () => { lastTip = ''; });
+  else if (d.t === 'work') { S.hashes += d.n; S.win.push([performance.now(), d.n]); if (phase === 'running' && $('msg').textContent !== 'Mining.' && !$('msg').textContent.startsWith('Block')) say('Mining.'); }
+  else if (d.t === 'found') submit(d.body);
+  else if (d.t === 'error') say(d.msg, 'bad');
+  else if (d.t === 'fatal') { halt('idle'); say('The miner stopped: ' + d.msg + '. This device may not have enough free memory.', 'bad'); startWorker(); }
+  paint();
+}
+function startWorker() {
+  if (worker) worker.terminate();
+  worker = new Worker('miner-worker.js', {type: 'module'});
+  worker.onmessage = onWorker;
+  worker.onerror = () => { halt('idle'); say('The miner could not start in this browser.', 'bad'); paint(); };
+}
+
+async function keepAwake() {
+  try { wake = await navigator.wakeLock.request('screen'); }
+  catch (_) { say('This browser cannot keep the screen on. Set Auto-Lock to "Never" while mining.', 'bad'); }
+}
+function halt(next) {
+  if (phase === 'running') S.activeMs += performance.now() - S.since;
+  phase = next; clearInterval(poller); S.win = [];
+  if (worker) worker.postMessage({t: 'pause'});
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+  paint();
+}
+async function begin() {
+  const to = chosen();
+  if (!to) return say('Add an address first.', 'bad');
+  // the address is checked against the network the node really serves
+  try { chainId = JSON.parse(await getText('/api/status')).chain_id; }
+  catch (_) { return say('No node reachable. Check the connection and try again.', 'bad'); }
+  const problem = address_problem(to, chainId);
+  if (problem) return say('That address is not valid: ' + problem, 'bad');
+  if (!$('to-box').classList.contains('hidden')) localStorage.setItem(KEY_TO, to); else localStorage.removeItem(KEY_TO);
+  if (battery && !battery.charging && battery.level <= 0.2) return say('Battery is at 20% or less. Plug in the charger first.', 'bad');
+  if (!S.started) { S.started = new Date(); S.battStart = battery && Math.round(battery.level * 100); }
+  phase = 'running'; S.since = performance.now(); lastTip = '';
+  say('Getting work from the network\u2026');
+  worker.postMessage({t: 'run', v: $('effort').value / 100});
+  poller = setInterval(() => { tick(); paint(); }, 3000);
+  keepAwake(); paint(); tick(true);
+}
+
+function report() {
+  const secs = active() / 1000;
+  return ['Veylon light miner: device test report',
+    'Date: ' + new Date().toISOString(),
+    'Device and browser: ' + navigator.userAgent,
+    'Opened as installed app: ' + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no'),
+    'Effort: ' + $('effort').value + '%',
+    'Time mining: ' + clock(secs),
+    'Average speed: ' + (secs ? (S.hashes / secs).toFixed(1) : '0') + ' H/s (' + S.hashes + ' hashes)',
+    'Work memory preparation: ' + (S.prepareMs / 1000).toFixed(1) + ' s',
+    'Blocks accepted: ' + S.accepted + ', late: ' + S.stale + ', refused: ' + S.rejected,
+    'Paused because the screen or app was left: ' + S.pauses + ' times',
+    'Chain: ' + chainId + ', block ' + height + ', difficulty ' + difficulty,
+    'Battery at start: ' + (S.battStart == null ? '___ % (fill in)' : S.battStart + ' %'),
+    'Battery now: ' + (battery ? Math.round(battery.level * 100) + ' %' + (battery.charging ? ' (charging)' : '') : '___ % (fill in)'),
+    'How warm (cool / warm / hot): ___ (fill in)'].join('\n');
+}
+
+$('go').onclick = () => { if (phase === 'running') { halt('idle'); say('Stopped.'); } else begin(); };
+$('effort').oninput = () => { $('effort-v').textContent = $('effort').value + '%'; S.win = []; if (phase === 'running') worker.postMessage({t: 'duty', v: $('effort').value / 100}); };
+$('to-change').onclick = () => { $('to-box').classList.toggle('hidden'); showTo(); };
+$('report').onclick = async () => {
+  const t = report(); $('report-out').textContent = t; $('report-out').classList.remove('hidden');
+  try { await navigator.clipboard.writeText(t); say('Report copied.'); } catch (_) { say('Select the text below and copy it.'); }
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && phase === 'running') { S.pauses++; halt('paused'); say('Paused because the screen or app was left. Press Resume.'); }
+});
+
+const saved = localStorage.getItem(KEY_TO) || '';
+if (saved || !walletAddr()) { $('to-box').classList.remove('hidden'); $('to-in').value = saved; }
+showTo(); paint();
+if (navigator.getBattery) navigator.getBattery().then(b => {
+  battery = b;
+  const f = () => {
+    $('st-batt').textContent = `Battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`;
+    if (phase === 'running' && !b.charging && b.level <= 0.2) { halt('idle'); say('Stopped: battery is at 20%.', 'bad'); }
+  };
+  b.onlevelchange = b.onchargingchange = f; f();
+});
+if (!window.WebAssembly || !window.Worker) say('This browser is too old for the miner.', 'bad');
+else init().then(startWorker, () => say('Could not load the miner. Check the connection and reload.', 'bad'));
