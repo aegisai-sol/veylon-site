@@ -1,19 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.5.1."><meta name="theme-color" content="#120A2E">
+<title>Download Veylon: Node, Wallet, Miner</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.5.2."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.5.1."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Download Veylon: Node, Wallet, Miner"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.5.2."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
-<div class="hero"><h1>Download Veylon <span class="grad">2.5.1</span></h1>
+<div class="hero"><h1>Download Veylon <span class="grad">2.5.2</span></h1>
  <p class="small mut">Latest version, released 2026-12-14. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
  <p class="small mut">Young software: start with small amounts. <a href="review.html">Security</a></p></div>
 
 <section id="apps" style="padding-top:0"><div class="card tscroll">
  <table><tr><th>Edition</th><th>Windows 10 / 11 (64-bit)</th><th>Linux (x86_64)</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.5.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.5.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.5.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.5.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.5.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.5.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.5.1-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.5.1-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.5.2-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.5.2-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Node</td><td><a href="downloads/veylon-node-2.5.2-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.5.2-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.5.2-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.5.2-linux-x86_64.tar.gz" download>Linux</a></td></tr>
+  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.5.2-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.5.2-linux-x86_64.tar.gz" download>Linux</a></td></tr>
  </table>
  <p class="mut">Unpack, then run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux). If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
  <p class="small mut">Server without a screen (Linux): <code>sudo ./veylon-console service --mine</code></p>
@@ -21,16 +21,14 @@
  <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a> &middot; signed update list: <a href="downloads/updates.json">updates.json</a></p>
 </div></section>
 
-<section id="new" style="padding-top:0"><h2>What is new in 2.5.1</h2><div class="card">
+<section id="new" style="padding-top:0"><h2>What is new in 2.5.2</h2><div class="card">
  <ul>
-  <li><b>Updates reach your phone by themselves.</b> The Android app now looks for a new version when you open it. Android still asks you to confirm the install.</li>
-  <li><b>Mine from the Android app.</b> A light miner with a black screen mode. It works while the app stays open.</li>
-  <li><b>Pay or mine to <code>vey1@name</code>.</b> The desktop app shows the safety code first. Confirm it with the recipient.</li>
-  <li><b>Safer node discovery.</b> The desktop app now refuses addresses that point inside your own network.</li>
-  <li><b>No rule changes.</b> Versions 2.5.0 and newer already follow the short names rule that started at block 10,080. Older versions need this update.</li>
+  <li><b>The Veylon icon on Windows.</b> The desktop programs and their shortcut showed a blank icon.</li>
+  <li><b>Also new since 2.5.0:</b> pay or mine to <code>vey1@name</code> after checking its safety code, safer node discovery, and light mining and self-update on Android.</li>
+  <li><b>No rule changes.</b> Versions 2.5.0 and newer follow the short names rule that started at block 10,080. Older versions need this update.</li>
  </ul>
  <p class="small mut">Programs are not OS code-signed yet, so Windows may show a SmartScreen warning: check the SHA-256. Shielded payments are not zero-knowledge yet. Bridges and staking are not operating, and there are no storage rewards. <a href="review.html">Security</a></p>
- <p class="small mut">Desktop apps 2.3.0 and newer update themselves: close and reopen them, or wait for the next check. On Android 2.5.0 press <b>Check for update</b> in Settings once. Your wallet and blockchain data stay where they are.</p>
+ <p class="small mut">Desktop apps 2.3.0 and newer update themselves: close and reopen them, or wait for the next check. The Android app stays at 2.5.1. Your wallet and blockchain data stay where they are.</p>
 </div></section>
 
 <section id="install"><h2>Install the app</h2>
