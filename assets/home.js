@@ -1,4 +1,4 @@
-// Home page: the download button for this system, the orb, and live numbers from a node (no reload).
+// Home page: the download button for this system, the orb, short names state and live numbers from a node (no reload).
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
@@ -7,7 +7,14 @@
   cta.textContent = (phone ? 'Get the wallet for ' : 'Download for ') + VEY_OS_NAME[os];
   if (phone) cta.href = 'wallet/';
 
-  const orb = VeyOrb.create($('orb'));
+  if (phone) $('o-mine').href = 'wallet/mine.html';
+  const orb = VeyOrb.create($('orbbox'), $('orb'), [...document.querySelectorAll('.olink')]);
+  const names = s => {  // the chain itself says whether short names are on
+    const h = s.handles; if (!h) return;
+    const left = 10080 - Number(s.height);
+    $('name-state').className = 'st' + (h.enabled ? ' on' : '');
+    $('name-state').textContent = h.enabled ? 'Live now.' : left > 0 ? 'Switches on at block 10,080, in about ' + (left > 360 ? Math.round(left / 360) + ' h.' : Math.max(1, Math.round(left / 6)) + ' min.') : 'Switching on now.';
+  };
   let blocks = [], tip = null, busy = false;
   const num = n => Number(n || 0).toLocaleString('en-US');
   const amount = v => (Number(v || 0) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' VEY';
@@ -21,7 +28,7 @@
     $('k-age').textContent = ago(s);
     document.querySelectorAll('#blk td[data-ts]').forEach(td => { td.textContent = ago((Date.now() - Number(td.dataset.ts)) / 1000) + ' ago'; });
     $('net-idle').hidden = s < 600;
-    if (s >= 600) $('net-idle').textContent = 'No new block for ' + ago(s) + '. Blocks appear only while miners are running.';
+    if (s >= 600) $('net-idle').textContent = 'No new block for ' + ago(s) + '. Miners keep the chain moving: join in.';
   }
   function table(fresh) {
     const rows = blocks.slice(0, 6).map(b => `<tr class="${fresh.has(b.hash) ? 'new' : ''}"><td><a class="num" href="explorer.html?q=${Number(b.height)}">#${num(b.height)}</a></td><td data-ts="${Number(b.timestamp_ms)}"></td><td class="num">${num(b.tx_count)}</td><td class="h c-h">${veyEsc(String(b.hash).slice(0, 20))}&hellip;</td></tr>`).join('');
@@ -32,10 +39,9 @@
     try {
       const s = await veyApi('/api/status');
       pill('live', 'live data');
-      set('k-h', num(s.height)); set('k-peers', num(s.peers)); set('orb-peers', num(s.peers)); orb.setPeers(Number(s.peers) || 0);
-      set('k-hr', num(Math.round((s.network_hashrate || {}).cpu || 0)) + ' H/s');
-      set('k-mined', amount(s.mined_total)); set('k-sh', amount(s.shielded_pool));
-      $('net-msg').textContent = 'Read from ' + veyShort(VEY.endpoint) + ' (' + s.chain_id + ', genesis ' + String(s.genesis_hash).slice(0, 12) + '…). Updates every 5 seconds.';
+      set('k-h', num(s.height)); orb.setPeers(Number(s.peers) || 0); names(s);
+      set('k-mined', amount(s.mined_total));
+      $('net-msg').textContent = 'Live from the chain. Updates every 5 seconds.';
       if (s.tip !== tip || !blocks.length) {
         const list = await veyApi('/api/blocks/latest?limit=30');
         const seen = new Set(blocks.map(b => b.hash)), fresh = new Set(blocks.length ? list.filter(b => !seen.has(b.hash)).map(b => b.hash) : []);

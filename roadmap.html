@@ -1,20 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roadmap: Veylon</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet live since December 2026, not audited."><meta name="theme-color" content="#120A2E">
+<title>Roadmap: Veylon</title><meta name="description" content="Veylon: post-quantum Layer 1 blockchain. Where the project is today and what comes next."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Roadmap: Veylon"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Mainnet live since December 2026, not audited."><meta property="og:image" content="./assets/logo-512.png">
+<meta property="og:title" content="Roadmap: Veylon"><meta property="og:description" content="Veylon: post-quantum Layer 1 blockchain. Where the project is today and what comes next."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
-<div class="hero" style="padding-bottom:10px"><h1>Roadmap</h1><p class="lead">Progress by phase. Percentages are project estimates. <span class="mut" id="upd"></span></p></div><section id="rm"></section>
+<div class="hero" style="padding-bottom:10px"><h1>Roadmap</h1><p class="lead">Lit steps are done, the pulsing one is being built now. <span class="mut" id="upd"></span></p></div>
+<section><div id="road"></div></section>
+<section><p class="mut">Want to help with what comes next? <a href="operators.html">Run a node</a> and help decentralise the network.</p></section>
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
-<script>veyHeader('roadmap.html'); veyFooter();</script>
-<script>
-fetch('roadmap.json', {cache: 'no-store'}).then(r => r.json()).then(r => {
-  document.getElementById('upd').textContent = 'Last updated ' + r.updated + '.';
-  const cls = s => s === 'done' ? 'live' : s === 'stopped' ? 'bad' : s === 'planned' ? '' : 'warn';
-  document.getElementById('rm').innerHTML = r.phases.map((p, i) => `<div class="card" style="margin-bottom:12px"><h3>${i + 1}. ${veyEsc(p.name)} <span class="pill ${cls(p.status)}">${veyEsc(p.status)}</span></h3>
-    <div style="height:6px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${p.pct}%;background:var(--g);transition:width 1s"></div></div><span class="small mut">${p.pct}%</span>
-    <ul>${p.milestones.map(([m, d]) => `<li>${d ? '&#10003;' : '&#9675;'} ${veyEsc(m)}</li>`).join('')}</ul></div>`).join('');
-});
-</script>
+<script src="./assets/roadmap.js"></script>
+<script>veyHeader('roadmap.html'); veyFooter(); veyRoadmap(document.getElementById('road'), {updated: document.getElementById('upd')});</script>
 </body></html>

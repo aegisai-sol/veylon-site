@@ -11,17 +11,17 @@ export async function checkUpdate(list, sig, current, verify) {
   return m.versionCode > current ? m : null;   // never go back to an older version
 }
 
-async function run(say) {
+async function run(say, quiet) {
   const get = async f => { const r = await fetch(BASE + f, {cache: 'no-store'}); if (!r.ok) throw new Error('Cannot reach the update list (HTTP ' + r.status + ').'); return r; };
-  say('Checking...');
+  if (!quiet) say('Checking...');
   try {
     await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)});
     const list = new Uint8Array(await (await get('android.json')).arrayBuffer()), sig = await (await get('android.json.mldsa65.sig')).text();
     const m = await checkUpdate(list, sig, VeyAndroid.versionCode(), release_verify);
-    if (!m) return say('You have the newest version.');
+    if (!m) return quiet || say('You have the newest version.');
     if (!confirm('Version ' + m.version + ' is available. Download and install it? Your wallet stays on this phone.')) return say('Update skipped.');
     VeyAndroid.update(BASE + m.file, m.sha256, String(m.size));
-  } catch (e) { say(e.message || String(e)); }
+  } catch (e) { if (!quiet) say(e.message || String(e)); }
 }
 
 if (typeof window !== 'undefined' && window.VeyAndroid && window.VeyAndroid.versionCode) {
@@ -32,4 +32,10 @@ if (typeof window !== 'undefined' && window.VeyAndroid && window.VeyAndroid.vers
   window.veyUpdateStatus = say;
   box.querySelector('button').onclick = () => run(say);
   pane.append(box);
+  // asked once when the app opens, and again when it comes back after 30 minutes or more
+  let asked = Date.now();
+  setTimeout(() => run(say, true), 1500);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - asked > 1800000) { asked = Date.now(); run(say, true); }
+  });
 }

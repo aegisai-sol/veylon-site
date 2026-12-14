@@ -23,17 +23,19 @@ Without an open port your node still works fully (outbound-only): it syncs, veri
 ## Behind a firewall or proxy: sync over plain HTTPS (added 2026-12-12)
 v2.0.0 already speaks its peer protocol over ordinary HTTPS (`/p2p/pow/...`). If WebSocket (`wss://`) connections hang or are blocked, give the node an `https://` bootnode. No new binary is needed.
 
+`SEED_HOST` is the host name of any `https://` address in [seedlist-mainnet.json](../seedlist-mainnet.json).
+
 **New node folder:**
 ```sh
 veylon-node init --network mainnet --yes --dir DIR --rpc 127.0.0.1:9545 \
-  --bootnode https://qv-main-seed-production.up.railway.app
+  --bootnode https://SEED_HOST
 veylon-node start --dir DIR
 ```
 **Existing node folder:** do NOT run `init --force` (it re-creates `wallet.key`). Stop the node, open `DIR/node.toml`, add the `https://` line to `bootnodes`, start again:
 ```toml
 bootnodes = [
-    "https://qv-main-seed-production.up.railway.app",
-    "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+    "https://SEED_HOST",
+    "wss://SEED_HOST/p2p/ws",
 ]
 ```
 **Explicit proxy (the computer can only reach the internet through `HTTPS_PROXY`):** the node does not use proxy variables. Run the small relay [`veylon_https_relay.py`](../downloads/veylon_https_relay.py) (Python 3, standard library only). It listens on 127.0.0.1 and forwards the node's peer requests through your system proxy:
@@ -42,7 +44,7 @@ HTTPS_PROXY=http://proxy.example:3128 python3 veylon_https_relay.py          # l
 veylon-node init --network mainnet --yes --dir DIR --bootnode http://127.0.0.1:9700
 veylon-node start --dir DIR
 ```
-**Check that it syncs:** `curl -s http://127.0.0.1:9545/api/status` should show `"peers"` above 0 and `"height"` equal to the seed's `https://qv-main-seed-production.up.railway.app/api/status`.
+**Check that it syncs:** `curl -s http://127.0.0.1:9545/api/status` should show `"peers"` above 0 and `"height"` equal to the seed's `https://SEED_HOST/api/status`.
 
 ## Check a public node from another computer
 ```sh
@@ -51,10 +53,6 @@ veylon-node init --network mainnet --yes --dir /tmp/probe --rpc 127.0.0.1:9599 -
 veylon-node start --dir /tmp/probe                  # height must climb from 0; stop with Ctrl+C
 ```
 Caddy above proxies both `/p2p/ws` and the HTTPS peer endpoints, so one public node serves both paths.
-
-## Seed status (2026-12-12)
-- Railway seed `qv-main-seed-production.up.railway.app`: LIVE.
-- Render seed `qv-main-seed-render.onrender.com`: OFF (HTTP 503 "Service Suspended"). Until a second independent public node exists, the network depends on one public seed.
 
 ## 1. Linux VPS (Ubuntu / Debian, x86_64) - recommended
 Any 2 vCPU / 2-4 GB RAM / 40 GB SSD VPS works (about EUR 4-5 per month at Hetzner, Contabo, OVH, Netcup). You need a domain or subdomain pointing at the VPS (A record), e.g. `node.example.com`.
@@ -161,8 +159,5 @@ cargo build --release -p veylon-node -p veylon-wallet -p veylon-miner
 ```
 Then follow the Linux VPS steps (ufw, Caddy, systemd) using `target/release/veylon-node` paths. Honest notes: an ARM64 build has not been tested by the project yet; the build takes 20-60 minutes on a Pi; the `veylon-gpu` crate is not needed for a node. Mining on a Pi works but is slow.
 
-## 4. Railway and Render free tiers vs a small VPS (honest)
-- The two original public seeds were set up on Railway (`qv-main-seed-production.up.railway.app`) and Render free plan (`qv-main-seed-render.onrender.com`).
-- Render free web services spin down after about 15 minutes without traffic (the first request wakes them, taking up to a minute) and have an ephemeral disk: the chain data is lost on every restart/redeploy and the node resyncs from peers.
-- Railway's free/trial usage is limited by monthly credit; when the credit is used up the service stops until the plan is upgraded.
-- Neither is a dependable 24/7 seed. A EUR 4-5 per month VPS with a persistent disk and the systemd unit above is the recommended always-on public node. More independent public nodes (different providers and owners) make the network more robust.
+## 4. Free hosting plans or a small server
+A small server with a persistent disk (about EUR 4-5 per month) and the systemd unit above is the recommended always-on public node. Free plans that sleep when idle or lose their disk on restart make the node resync often. More independent owners make the network stronger.

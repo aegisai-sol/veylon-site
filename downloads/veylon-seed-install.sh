@@ -1,6 +1,6 @@
 #!/bin/bash
-# Veylon free public seed node for an ARM64 Ubuntu server (made for Oracle Cloud "Always Free" A1).
-# Run as root: sudo bash oracle-seed-install.sh      Safe to run again: it keeps the chain data.
+# Veylon free public seed node for an ARM64 Ubuntu server.
+# Run as root: sudo bash veylon-seed-install.sh      Safe to run again: it keeps the chain data.
 # The seed holds no wallet and does not mine. It opens one port that speaks only the peer protocol;
 # the node's API stays on 127.0.0.1.
 set -euo pipefail
@@ -36,13 +36,15 @@ id veylon >/dev/null 2>&1 || useradd --system --home-dir $HOME_DIR --shell /usr/
 install -d -o veylon -g veylon -m 750 $HOME_DIR
 
 if [ ! -f $DATA/node.toml ]; then
+  had_key=0; [ -e "$DATA/wallet.key" ] && had_key=1
   runuser -u veylon -- env HOME=$HOME_DIR /opt/veylon/current/veylon-node init --network mainnet --dir $DATA --rpc 127.0.0.1:9545 --yes >/dev/null
-  rm -f $DATA/wallet.key        # a seed needs no wallet; nothing was ever sent to this key
+  # a seed needs no wallet: remove only the key that 'init' has just made, never one that was already there
+  [ "$had_key" = 1 ] || rm -f $DATA/wallet.key
 fi
 
 cat > /usr/local/sbin/veylon-firewall <<EOF
 #!/bin/sh
-# Oracle Ubuntu images reject new ports by default: open the peer port, at most 8 connections per address.
+# Some server images reject new ports by default: open the peer port, at most 8 connections per address.
 iptables -C INPUT -p tcp --dport $PORT -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport $PORT -j ACCEPT
 iptables -C INPUT -p tcp --syn --dport $PORT -m connlimit --connlimit-above 8 -j DROP 2>/dev/null || iptables -I INPUT -p tcp --syn --dport $PORT -m connlimit --connlimit-above 8 -j DROP
 EOF

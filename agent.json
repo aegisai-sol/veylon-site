@@ -8,7 +8,7 @@
    "status": "public beta",
    "coins_have_value": false,
    "public_seed_nodes_online": true,
-   "note": "1 public seed / read-only RPC node online (Railway; Render suspended on 2026-12-12) (REST /api/*, JSON-RPC POST /rpc incl. read-only eth_*). No mining or faucet on them; run your own node to mine. Local API at http://127.0.0.1:8545",
+   "note": "Public read-only RPC nodes (REST /api/*, JSON-RPC POST /rpc incl. read-only eth_*). No mining or faucet on them; run your own node to mine. Local API at http://127.0.0.1:8545",
    "public_rpc": "https://qv-v2-seed-production.up.railway.app",
    "public_rpc_endpoints": [
     "https://qv-v2-seed-production.up.railway.app",
@@ -19,7 +19,7 @@
    "status": "live",
    "launch_date": "2026-12-12T10:12:00Z",
    "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-   "note": "Not externally audited. The chain grows only while miners run. Use the latest apps (2.5.0): older versions stop following the chain once short names are switched on (earliest block 10,080).",
+   "note": "External audit: on the roadmap (see review.html). The chain grows only while miners run. Use the latest apps (2.5.1): older versions stop following the chain once short names are switched on (earliest block 10,080).",
    "seed_list": "seedlist-mainnet.json"
   }
  },
@@ -198,7 +198,7 @@
   ]
  },
  "downloads": {
-  "version": "2.5.0",
+  "version": "2.5.1",
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },

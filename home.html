@@ -1,13 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Veylon: post-quantum Layer 1 with holographic storage</title><meta name="description" content="A post-quantum Layer 1 blockchain with holographic storage that anyone can mine, with no premine. Mainnet live since 12 December 2026, not externally audited."><meta name="theme-color" content="#120A2E">
+<title>Veylon: post-quantum Layer 1 with holographic storage</title><meta name="description" content="A post-quantum Layer 1 blockchain with holographic storage that anyone can mine, with no premine. Mainnet live since 12 December 2026. No premine, no token sale."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:title" content="Veylon: post-quantum Layer 1"><meta property="og:description" content="Post-quantum signatures from the first block, holographic storage, mined by anyone, no premine."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/home.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body class="has-bigsearch">
+<link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/home.css"><noscript><style>.orbbox{background:url(assets/veylon-orb-art.webp) center/contain no-repeat}.olink{display:none}</style></noscript><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body class="has-bigsearch">
 <main class="wrap">
 <div class="intro">
- <h1>A <span class="grad">post-quantum</span> Layer 1 with holographic storage that anyone can mine, with no premine.</h1>
- <p class="lead">Mainnet has been live since 12 December 2026. It is young software and has not had an external security audit.</p>
+ <h1>A <span class="grad">post-quantum</span> blockchain anyone can mine.</h1>
+ <p class="lead">Mainnet is live. No premine, no token sale.</p>
  <div class="row simple-only"><a class="btn big" id="cta-dl" href="download.html">Download Veylon</a><a class="btn sec big" href="wallet/">Open web wallet</a></div>
+ <p class="badge-row"><a class="aibadge" href="review.html"><i>&#10003;</i>AI-audited weekly</a></p>
  <div class="adv"><pre>curl -s http://127.0.0.1:9545/api/status            # REST (your own mainnet node)
 curl -s -X POST http://127.0.0.1:9545/rpc -d '{"jsonrpc":"2.0","id":1,"method":"veylon_status"}'   # JSON-RPC 2.0
 curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (read-only + signed-tx submit)</pre>
@@ -15,72 +16,48 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 </div>
 
 <section class="orbsec" aria-label="What you can do with Veylon">
- <div class="orbbox">
-  <img src="assets/veylon-orb-art.webp" alt="Veylon: a glass orb with a cube and the veiled V inside" width="1200" height="1200" decoding="async" fetchpriority="high">
-  <canvas id="orb" aria-hidden="true"></canvas>
+ <div class="orbbox" id="orbbox">
+  <canvas id="orb" role="img" aria-label="Veylon orb: a glass sphere with a turning four-dimensional cube and the veiled V inside"></canvas>
+  <a class="olink" data-lon="0" data-lat="42" href="wallet/">Wallet</a>
+  <a class="olink" data-lon="60" data-lat="-40" href="pool.html" id="o-mine">Mine</a>
+  <a class="olink" data-lon="120" data-lat="30" href="operators.html">Node</a>
+  <a class="olink" data-lon="180" data-lat="-34" href="explorer.html">Explorer</a>
+  <a class="olink" data-lon="240" data-lat="40" href="wallet/#domains">Names</a>
+  <a class="olink" data-lon="300" data-lat="-30" href="storage.html">Upload <small>soon</small></a>
  </div>
-  <nav class="orbnodes" aria-label="Veylon parts">
-   <a href="explorer.html" data-s="live">Explorer<small><span class="dot ok"></span>live</small></a>
-   <a href="wallet/" data-s="live">Wallet<small><span class="dot ok"></span>live</small></a>
-   <a href="pool.html" data-s="live">Mine<small><span class="dot ok"></span>live</small></a>
-   <a href="download.html" data-s="live">Download<small><span class="dot ok"></span>live</small></a>
-   <a href="wallet/#domains" data-s="live">Domains<small><span class="dot ok"></span>.vey live</small></a>
-   <a href="dex.html" data-s="design">DEX<small><span class="dot off"></span>in design</small></a>
-   <a href="holographic.html" data-s="early">Storage<small><span class="dot warn"></span>early</small></a>
-  </nav>
- <p class="legend"><span><span class="dot ok"></span>working now</span><span><span class="dot warn"></span>early</span><span><span class="dot off"></span>in design</span><span>ring: a new block</span> <span>bright points: <b id="orb-peers">–</b> peers of the node</span></p>
+ <p class="legend">Swipe or drag to turn it &middot; tap a name to open it<br><span>bright points: connected nodes</span> <span>ring: a new block</span></p>
 </section>
 
+<section id="join" aria-label="Join in"><div class="sec-h"><h2>Join in</h2></div><div class="join">
+ <a class="card" href="operators.html"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></svg></span><b>Run a node</b><span>Help make Veylon more decentralised. Your computer keeps and checks the chain.</span><em>Start &rarr;</em></a>
+ <a class="card" href="wallet/#domains"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 005 0V12a9 9 0 10-3.5 7.1"/></svg></span><b>Claim your name</b><span><code>vey1@yourname</code>, a short address people can type. <i class="st" id="name-state">Switches on at block 10,080.</i></span><em>Get a name &rarr;</em></a>
+ <a class="card" href="wallet/mine.html"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M13 7l-3 5h4l-3 5"/></svg></span><b>Mine from your phone</b><span>Light mining right in the wallet, while the screen stays on.</span><em>Try it &rarr;</em></a>
+ <div class="card"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l5 2 2 6 3-4 5 4 3-15zM8 13l9-6-7 8"/></svg></span><b>Community <span class="pill">soon</span></b><span>A Telegram group for miners, node runners and curious people is planned.</span></div>
+</div></section>
+
+<section id="roadmap"><div class="sec-h"><h2>Where we are</h2><a class="small" href="roadmap.html">Roadmap</a></div><div id="road"></div></section>
+
 <section class="live" id="live">
- <div class="sec-h"><h2>The network right now</h2><span class="pill" id="net-pill">checking</span></div>
- <form class="bigsearch" action="explorer.html" role="search"><input name="q" type="search" placeholder="Block, transaction, address or name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"><button class="btn">Search</button></form>
+ <div class="sec-h"><h2>Live from the chain</h2><span class="pill" id="net-pill">checking</span></div>
+ <form class="bigsearch" action="explorer.html" role="search"><input name="q" type="search" placeholder="Search the chain" aria-label="Search the chain" autocomplete="off" spellcheck="false"><button class="btn">Search</button></form>
  <div class="kpi">
-  <div><b id="k-h">–</b><span>Block height</span></div><div><b id="k-age">–</b><span>Since the last block</span></div><div><b id="k-avg">–</b><span>Average block time (last 30)</span></div>
-  <div><b id="k-peers">–</b><span>Peers of this node</span></div><div><b id="k-hr">–</b><span>Network hashrate (estimate)</span></div><div><b id="k-mined">–</b><span>Mined so far</span></div><div><b id="k-sh">–</b><span>Shielded pool</span></div>
+  <div><b id="k-h">&ndash;</b><span>Block height</span></div><div><b id="k-age">&ndash;</b><span>Since the last block</span></div><div><b id="k-avg">&ndash;</b><span>Average block time (last 30)</span></div><div><b id="k-mined">&ndash;</b><span>Mined so far</span></div>
  </div>
  <p class="notice small" id="net-idle" style="margin:10px 0 0" hidden></p>
  <div class="tbl" style="margin-top:10px"><table id="blk"><thead><tr><th>Block</th><th>Age</th><th>Txs</th><th class="c-h">Hash</th></tr></thead><tbody><tr><td colspan="4" class="mut">Loading the latest blocks&hellip;</td></tr></tbody></table></div>
  <p class="small mut" id="net-msg"></p>
 </section>
 
-<div class="card" style="border-color:#eab308;margin:14px 0"><b>New: short names, <code>vey1@name</code>.</b> Miners voted them in; they work from block 10,080. <b>Nodes and miners need version 2.5.0.</b> <a href="download.html">Download</a> (apps 2.3.0 or newer update themselves at their next start) or <a href="download.html#install">install it on your phone</a>.</div>
-
 <section><h2>Why it is different</h2><div class="grid">
- <div class="card"><h3>Holographic storage <span class="pill warn">early</span></h3><p class="mut">The chain history is kept as 6 coded pieces, and any 4 of them rebuild it. The network&rsquo;s past does not depend on our servers, and it takes less space than extra full copies. Few nodes so far.</p><a href="holographic.html">How it works</a></div>
- <div class="card"><h3>Post-quantum from block one</h3><p class="mut">Every signature is ML-DSA-65 (FIPS 204), encryption is ML-KEM-768 (FIPS 203), hashing is BLAKE3. New algorithms can be added by miner vote without restarting the chain.</p><a href="technology.html">Technology</a></div>
- <div class="card"><h3>Mined by anyone, no premine</h3><p class="mut">1 billion VEY at most, all of it mined. No premine, no dev fee, no token sale, no admin keys. Mining depends on memory, so ordinary computers can take part.</p><a href="pool.html">Start mining</a></div>
- <div class="card"><h3>.vey names <span class="pill live">live</span></h3><p class="mut">A readable name for your account, registered on chain for 525,600 blocks at a time (about two months). Half of the fee is burned. Names do not host websites.</p><a href="wallet/#domains">Get a name</a></div>
- <div class="card"><h3>Tokens and contracts <span class="pill warn">unaudited</span></h3><p class="mut">Native VRC-1 tokens, rollup anchoring and EVM contracts are on at mainnet, without an external audit.</p><a href="forge.html">Open Forge</a></div>
- <div class="card"><h3>Shielded payments <span class="pill warn">unaudited</span></h3><p class="mut">Optional shielded notes hide amounts and parties. The current proof system is not zero-knowledge yet, so do not treat Veylon as private by default.</p><a href="whitepaper.html">Whitepaper</a></div>
+ <div class="card"><h3>Post-quantum from block one</h3><p class="mut">Signatures and encryption chosen to resist future quantum computers (ML-DSA-65, ML-KEM-768).</p><a href="technology.html">Technology</a></div>
+ <div class="card"><h3>Mined by anyone</h3><p class="mut">1 billion VEY at most, all of it mined. Ordinary computers can take part. No dev fee, no admin keys.</p><a href="pool.html">Start mining</a></div>
+ <div class="card"><h3>History kept in pieces <span class="pill warn">early</span></h3><p class="mut">The chain history is coded into 6 pieces, and any 4 of them rebuild it.</p><a href="holographic.html">How it works</a></div>
 </div></section>
-
-<section><h2>How to get in</h2><div class="card"><ol class="how">
- <li><b>Make a wallet</b> in the <a href="wallet/">web wallet</a>, the <a href="download.html#install">phone app</a> or the <a href="download.html">desktop apps</a>. The keys are made and kept on your device: write down the recovery key.</li>
- <li><b>Get VEY</b> by mining with the desktop apps, or receive it from someone. There is no exchange listing and no token sale.</li>
- <li><b>Use it:</b> send, register a .vey name, make tokens, check any block in the <a href="explorer.html">Explorer</a>.</li>
-</ol><p class="mut small" style="margin:10px 0 0">Apps 2.5.0 for Windows and Linux: node, miner and wallet. They update themselves.</p></div></section>
-
-<section id="compare"><div class="sec-h"><h2>Veylon next to other blockchains</h2><a class="small" href="compare.html">Full comparison</a></div><div id="cmp"></div></section>
-
-<section><h2>Network status</h2><div class="card tscroll"><table>
- <tr><th>Component</th><th>Status</th></tr>
- <tr><td>Mainnet</td><td><span class="pill live">Live since 2026-12-12 12:12 EET</span> <span class="mut small">genesis <code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code>; one public seed online, the backup seed is temporarily offline</span></td></tr>
- <tr><td>Testnet v2 (proof of work)</td><td><span class="pill warn">Public beta</span> <span class="mut small">1 public seed / read-only RPC node online (Railway; the Render one is suspended); chain advances only while miners run nodes</span></td></tr>
- <tr><td>Post-quantum signatures &amp; encryption</td><td><span class="pill live">Live on mainnet</span></td></tr>
- <tr><td>Crypto-agility (algorithm ids, hybrid, key migration)</td><td><span class="pill live">Live on mainnet</span> <span class="mut small">algorithm ids and key migration; backup and hybrid signatures wait for a miner vote</span></td></tr>
- <tr><td>Shielded transactions (Winterfell STARK)</td><td><span class="pill warn">On, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
- <tr><td>EVM (EvmDeploy / EvmCall)</td><td><span class="pill warn">On, unaudited</span> <span class="mut small">no external audit yet; high risk</span></td></tr>
- <tr><td>Bridges</td><td><span class="pill warn">Enabled, no committee</span> <span class="mut small">HTLC atomic swaps work; Ethereum/Solana deposits and withdrawals are rejected until a relayer committee and lock contracts exist (none at genesis)</span></td></tr>
- <tr><td>DEX (pools and swaps)</td><td><span class="pill">In design</span> <span class="mut small">testnet first; mainnet only after an external audit and an owner decision</span></td></tr>
- <tr><td>PoS staking</td><td><span class="pill">Scaffold only</span></td></tr>
- <tr><td>P2P transport encryption</td><td><span class="pill warn">Classical TLS</span> <span class="mut small">post-quantum transport planned</span></td></tr>
- <tr><td>External security audit</td><td><span class="pill">Not yet</span></td></tr>
-</table></div></section>
 
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
-<script src="./assets/orb.js"></script>
-<script src="./assets/compare.js"></script>
-<script>veyHeader('home.html'); veyFooter(); veyCompare(document.getElementById('cmp'));</script>
+<script src="./assets/orb3d.js"></script>
+<script src="./assets/roadmap.js"></script>
+<script>veyHeader('home.html'); veyFooter(); veyRoadmap(document.getElementById('road'), {compact: true});</script>
 <script src="./assets/home.js"></script>
 </body></html>

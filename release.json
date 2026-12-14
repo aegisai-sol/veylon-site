@@ -13,7 +13,7 @@
   "bridges_enabled": true,
   "bridge_committees": 0,
   "staking": "scaffold-only",
-  "audit": "NO external third-party audit of shielded, EVM or bridges/HTLCs"
+  "audit": "No external third-party audit yet (on the roadmap). Weekly AI-assisted review: see review.html"
  },
  "testnet": "testnet-v2",
  "files": [

@@ -14,6 +14,7 @@
 input[type=range]{width:100%}
 .hidden{display:none!important}
 ul.lim{padding-left:18px;margin:8px 0}
+#night-screen{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;color:#4b4668;font-size:.85rem;padding:24px;cursor:pointer;touch-action:none}
 </style></head><body>
 <main class="wrap"><div class="wl">
  <h1 style="font-size:1.7rem">Light miner</h1>
@@ -35,6 +36,7 @@ ul.lim{padding-left:18px;margin:8px 0}
   <input type="range" id="effort" min="20" max="100" step="10" value="50">
   <p class="small mut" style="margin:4px 0 10px">Lower effort means less heat and battery use.</p>
   <button class="btn block big" id="go" type="button" disabled>Start mining</button>
+  <button class="btn sec block hidden" id="night" type="button" style="margin-top:8px">Black screen (keeps mining)</button>
   <p class="small" id="msg" role="status" style="margin:10px 0 0">Loading&hellip;</p>
   <div class="stats">
    <div><b id="st-rate">&mdash;</b><span>hashes per second</span></div>
@@ -51,16 +53,17 @@ ul.lim{padding-left:18px;margin:8px 0}
  <div class="card" style="margin-top:12px">
   <p style="margin:0"><b>What to expect</b></p>
   <ul class="small mut lim">
-   <li>No background mining. Lock the phone or switch apps and it stops; come back and press Resume.</li>
+   <li>No background mining. Lock the phone or switch apps and it stops; come back and press Resume. To leave the phone on the table, use <b>Black screen</b>: it keeps mining, and on an OLED screen black uses much less battery.</li>
    <li>A phone is slow next to a computer. This is taking part in the network, not an income. A block may take a long time or never come.</li>
    <li>The phone gets warm and the battery drains. Plug in the charger, and stop if it feels hot. iPhone does not tell websites its temperature or battery level.</li>
    <li>Needs about 300 MB of free memory. If the page reloads by itself, close other apps.</li>
    <li>No password, key or recovery phrase is used here. Only your public address is sent.</li>
-   <li>Mainnet is live and not externally audited.</li>
+   <li>Mainnet is live: start with small amounts.</li>
   </ul>
  </div>
  <p class="small mut" style="text-align:center;margin-top:14px"><a href="./">Back to the wallet</a></p>
 </div></main>
+<div id="night-screen" class="hidden" role="button" tabindex="0" aria-label="Show the miner again"><div><p id="night-text" style="margin:0">Mining</p><p style="margin:8px 0 0">Tap to show the screen</p></div></div>
 <script src="../assets/site.js" data-root="../" data-net="mainnet"></script>
 <script type="module" src="mine.js"></script>
 </body></html>

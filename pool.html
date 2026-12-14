@@ -37,7 +37,7 @@
 </div></section>
 
 <section><h2>Host your own pool</h2><div class="card">
- <p>The pool is part of <b>veylon-node</b> and is <b>off by default</b>. Turn it on with one flag; it is served on the node's existing RPC port (<code>/pool/work</code>, <code>/pool/submit</code>, <code>/api/pool</code>), so no extra firewall port is needed on a Linux server, a Windows PC, Render or Railway.</p>
+ <p>The pool is part of <b>veylon-node</b> and is <b>off by default</b>. Turn it on with one flag; it is served on the node's existing RPC port (<code>/pool/work</code>, <code>/pool/submit</code>, <code>/api/pool</code>), so no extra firewall port is needed on a Linux server, a Windows PC or a cloud host.</p>
  <h3>Linux server or PC</h3>
  <div class="cmd"><pre>veylon-node init --network <span class="vnet">mainnet</span> --dir veylon-pool --rpc 0.0.0.0:<span class="vport">9545</span>
 veylon-node start --dir veylon-pool --pool-enable --pool-name my-pool</pre><button class="btn cp">Copy</button></div>

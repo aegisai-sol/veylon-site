@@ -1,6 +1,6 @@
 # Veylon economics with a long horizon
 
-Dated 2026-12-14. Mainnet is live and has **not** been externally audited. Nothing here is a promise
+Dated 2026-12-14. Mainnet is live. Nothing here is a promise
 about price, income or the future of the network.
 
 Labels used: **LIVE** (mainnet does this today), **DESIGN** (written, not built), **PROPOSAL**

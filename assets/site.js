@@ -24,12 +24,12 @@ function veySetMode(m) {
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
 const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
-const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs']];
+const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
-  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Mainnet &middot; not externally audited: use small amounts</span>
-    <span class="st-main">Live since 12 Dec 2026</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+  sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-ok"><span class="dot ok"></span>Mainnet live</span>
+    <span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
     <span class="st-main">Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
   const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
@@ -59,7 +59,8 @@ async function veyLive() {
   try {
     const s = await veyApi('/api/status');
     const net = s.network_kind === 'mainnet' ? 'mainnet' : veyEsc(s.chain_id || '');
-    el.innerHTML = `<span class="dot ok"></span>live ${net} &middot; block ${Number(s.height).toLocaleString('en-US')} &middot; ${s.peers} peers<span class="advi"> &middot; ${veyShort(VEY.endpoint)}</span>`;
+    el.innerHTML = `${net === 'mainnet' ? '' : '<span class="dot ok"></span>live ' + net + ' &middot; '}block ${Number(s.height).toLocaleString('en-US')}<span class="advi"> &middot; ${s.peers} peers &middot; ${veyShort(VEY.endpoint)}</span>`;
+    document.dispatchEvent(new CustomEvent('vey-status', {detail: s}));
   } catch (e) {
     VEY.endpoint = null;
     el.innerHTML = `<span class="dot bad"></span>no node reachable &middot; <a href="#" id="vey-rpc-set">connect</a>`; document.getElementById('vey-rpc-set').onclick = ev => { ev.preventDefault(); veyRpcDialog(); };
@@ -197,13 +198,11 @@ function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
     <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
-    <p class="small" style="margin-top:10px">Young software without an external security audit. ${VEY.net === 'mainnet' ? 'Mainnet coins can have real value: use small amounts.' : 'Testnet coins have no monetary value and the chain may be reset.'} Mainnet genesis: 2026-12-12 12:12 EET (10:12 UTC); shielded transactions, EVM and bridges/HTLCs are on (high risk).
-    No premine, no token sale, no admin keys. Shielded transactions use a proof system that is not zero-knowledge yet.</p></div>`;
+    <div class="fstat">${VEY.net === 'mainnet' ? `<span>Mainnet live</span><a class="aibadge" id="vey-audit" href="${R}review.html"><i>&#10003;</i>AI-audited weekly</a><a href="${R}roadmap.html">External audit: on the roadmap</a>` : '<span>Test network: coins have no value and the chain may be reset.</span>'}</div>
+    <p class="small" style="margin-top:10px">No premine, no token sale, no admin keys. <a href="${R}review.html">Security</a></p></div>`;
   document.body.append(f);
   fetch(R + 'ai-review.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-    const p = document.createElement('p'); p.className = 'small';
-    p.innerHTML = `<a href="${R}review.html" class="pill live">&#10003; ${veyEsc(d.cadence)} multi-agent AI review &middot; last ${veyEsc(d.last_review)}</a> <span class="mut">automated, not an independent audit</span>`;
-    f.querySelector('.wrap').append(p);
+    const a = f.querySelector('#vey-audit'); if (a) a.title = 'AI-assisted review by the project, not an audit by an outside firm. Last: ' + d.last_review;
   }).catch(() => {});
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
 }

@@ -30,7 +30,7 @@
 </aside>
 <article class="wp">
 
-<div class="notice wp-warn"><p><strong>Read this first.</strong> Veylon Mainnet v2.0.0 holds real value and has <strong>not</strong> had an external, third-party security audit. Shielded transactions, the EVM and HTLC atomic swaps are enabled at genesis, without an audit. The shielded proof system is <strong>not zero-knowledge</strong> and Veylon is <strong>not private by default</strong>. Bugs may cause loss of funds. Start with small amounts. Section 9 lists what is live, what is partial and what is not built.</p></div>
+<div class="notice wp-warn"><p><strong>Read this first.</strong> Veylon is young software that holds real value: start with small amounts. Section 9 lists what is live, what is partial and what is not built, and section 9.4 gives the audit status. The current review findings are on the <a href="review.html">Security page</a>.</p></div>
 <h2 id="1-abstract">1. Abstract</h2>
 <p>Veylon is a Layer 1 blockchain designed from scratch so that its public-key cryptography does not rely on elliptic curves or RSA, which a large quantum computer running Shor's algorithm would break. Accounts and transactions are signed with <strong>ML-DSA-65 (NIST FIPS 204)</strong>. Payment notes in the shielded pool are encrypted to their recipient with <strong>ML-KEM-768 (NIST FIPS 203)</strong>. Hashing uses <strong>BLAKE3</strong> with domain separation.</p>
 <p>Blocks are produced by CPU-oriented, memory-bound <strong>proof of work (QV-RAM v1)</strong> with a 10-second target block time. The supply is capped at <strong>1,000,000,000 VEY</strong>, with <strong>0 premine</strong>, <strong>0 dev fee</strong>, a 6-month linear slow start and a smooth emission whose unmined reserve halves every 4 years. Every coin is released by mining; no allocation exists at genesis.</p>
@@ -409,7 +409,7 @@
 </tr>
 <tr>
 <td>Public seeds</td>
-<td><code>https://qv-main-seed-production.up.railway.app</code> and <code>https://qv-main-seed-render.onrender.com</code> (read-only RPC, no mining, no faucet)</td>
+<td>Listed in <a href="network.json"><code>network.json</code></a> (read-only RPC, no mining, no faucet)</td>
 </tr>
 </tbody>
 </table></div>

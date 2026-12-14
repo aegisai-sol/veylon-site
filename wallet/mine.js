@@ -47,6 +47,8 @@ function paint() {
   const go = $('go');
   go.textContent = phase === 'running' ? 'Stop' : phase === 'paused' ? 'Resume mining' : 'Start mining';
   go.disabled = phase === 'loading';
+  $('night').classList.toggle('hidden', phase !== 'running');
+  if (!$('night-screen').classList.contains('hidden')) $('night-text').textContent = `Mining \u00b7 ${r ? r.toFixed(r < 10 ? 1 : 0) + ' H/s' : 'preparing'} \u00b7 ${S.accepted} blocks`;
   $('to-change').disabled = $('to-in').disabled = phase === 'running';
 }
 
@@ -111,7 +113,14 @@ function startWorker() {
   worker.onerror = () => { halt('idle'); say('The miner could not start in this browser.', 'bad'); paint(); };
 }
 
+const app = window.VeyAndroid && window.VeyAndroid.keepAwake ? window.VeyAndroid : null;   // inside the Android app
+function night(on) {
+  $('night-screen').classList.toggle('hidden', !on);
+  if (app && phase === 'running') app.keepAwake(true, on);
+  if (on) paint();
+}
 async function keepAwake() {
+  if (app) return app.keepAwake(true, false);
   try { wake = await navigator.wakeLock.request('screen'); }
   catch (_) { say('This browser cannot keep the screen on. Set Auto-Lock to "Never" while mining.', 'bad'); }
 }
@@ -120,6 +129,8 @@ function halt(next) {
   phase = next; clearInterval(poller); S.win = [];
   if (worker) worker.postMessage({t: 'pause'});
   if (wake) { wake.release().catch(() => {}); wake = null; }
+  if (app) app.keepAwake(false, false);
+  night(false);
   paint();
 }
 async function begin() {
@@ -182,6 +193,9 @@ function report() {
 $('go').onclick = () => { if (phase === 'running') { halt('idle'); say('Stopped.'); } else begin(); };
 $('effort').oninput = () => { $('effort-v').textContent = $('effort').value + '%'; S.win = []; if (phase === 'running') worker.postMessage({t: 'duty', v: $('effort').value / 100}); };
 $('to-change').onclick = () => { $('to-box').classList.toggle('hidden'); showTo(); };
+$('night').onclick = () => night(true);
+$('night-screen').onclick = () => night(false);
+$('night-screen').onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') night(false); };
 $('report').onclick = async () => {
   const t = report(); $('report-out').textContent = t; $('report-out').classList.remove('hidden');
   try { await navigator.clipboard.writeText(t); say('Report copied.'); } catch (_) { say('Select the text below and copy it.'); }

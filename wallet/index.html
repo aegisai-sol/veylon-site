@@ -31,7 +31,7 @@
  <div id="v-welcome" class="hidden">
   <img src="../assets/logo-192.png" alt="" width="72" height="72" style="border-radius:18px;box-shadow:0 0 40px rgba(124,58,237,.4)">
   <h1 style="font-size:2rem;margin-top:16px">Your Veylon wallet</h1>
-  <p class="mut small" id="stark-honesty" style="border:1px solid #6d4aff55;border-radius:8px;padding:8px 10px;margin:8px 0">Risk notice: shielded transactions are ON at mainnet v2.0.0 genesis WITHOUT an external audit of the STARK proof system; soundness and zero-knowledge are not third-party verified. High risk.</p>
+  <p class="mut small" id="stark-honesty" style="border:1px solid #6d4aff55;border-radius:8px;padding:8px 10px;margin:8px 0">Shielded payments are experimental and not zero-knowledge yet: treat them as high risk. <a href="../review.html">Security</a></p>
   <p class="mut">Post-quantum keys, created and kept only on this device. Mainnet (v2.0.0): coins can have real value, so start with a small amount.</p>
   <p class="mut small hidden" id="legacy-hint">A testnet v2 wallet saved earlier in this browser is kept separately and is not used here. To use the same recovery key on mainnet, choose &ldquo;restore&rdquo;.</p>
   <div class="grid" style="grid-template-columns:1fr">
@@ -86,7 +86,7 @@
    <div class="bal" id="m-bal">&mdash;</div>
    <div class="small mut" id="m-pend"></div>
    <div class="prog"><i id="m-prog"></i></div>
-   <div class="row"><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button></div>
+   <div class="row"><a class="btn" href="mine.html">Mine</a><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button></div>
    <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
   </div>
   <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>

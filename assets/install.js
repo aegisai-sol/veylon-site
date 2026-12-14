@@ -22,7 +22,13 @@
     b.querySelector('.ix').onclick = () => { localStorage.setItem(DISMISS, String(Date.now())); b.remove(); };
     document.body.append(b);
   }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; bar(); });
+  // on the home page the invitation waits until you have scrolled past the orb, so the first view stays clean
+  function offer() {
+    if (!document.getElementById('orbbox')) return bar();
+    const go = () => { if (scrollY > innerHeight * .7) { removeEventListener('scroll', go); bar(); } };
+    addEventListener('scroll', go, {passive: true}); go();
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; offer(); });
   window.addEventListener('appinstalled', () => document.querySelector('.ibar')?.remove());
 
   function offline() {
@@ -58,7 +64,7 @@
       }
       const b = document.getElementById('pwa-install');
       if (b) b.onclick = async () => { if (!(await install())) document.getElementById('pwa-hint').textContent = 'No install button here yet: open this page in Chrome on your phone, then use the menu (three dots) and tap "Install app".'; };
-    } else if (os === 'ios' && !standalone) bar();
+    } else if (os === 'ios' && !standalone) offer();
     if (location.hash === '#install') sec?.scrollIntoView();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
