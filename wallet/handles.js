@@ -1,13 +1,15 @@
 // Short names (vey1@name): claim one for this wallet, and check a name before paying it.
 // The node only answers questions; this page verifies the owner's signatures itself (handle_verify).
-import {handle_parse, handle_looks_alike, handle_verify, contact_card_check} from './pkg/veylon_wasm.js';
+import init, {set_network, handle_parse, handle_looks_alike, handle_verify, contact_card_check} from './pkg/veylon_wasm.js';
 
 const $ = id => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const note = (id, m) => { $(id).textContent = m || ''; show(id, !!m); };
-const INACTIVE = 'Short names (vey1@...) are not active yet: miners are voting them in (earliest switch-on at block 10,080). Share your full address for now.';
+const INACTIVE = 'Short names (vey1@...) are not active yet: miners voted them in, they switch on at block 10,080. Share your full address for now.';
 
 let ctx = null; // {wallet(), chain(), key, sync()}
+// Loads the checking code for pages that do not open the wallet (the light miner).
+export const loadNames = async () => { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); set_network(VEY.testchain ? 'devnet' : 'mainnet'); };
 let PARAMS = null, MINE = null, PICK = null, CHECKED = null;
 
 async function nodeText(path) {
@@ -19,17 +21,23 @@ async function nodeText(path) {
 const nodeJson = async path => JSON.parse(await nodeText(path));
 
 // ---------- resolving ----------
-// Returns {name, address, fingerprint, active}. Throws when the name cannot be trusted.
-export async function resolveName(input) {
+// Returns {name, address, account, fingerprint, active}. Throws when the name cannot be trusted.
+// Pages without the wallet (the light miner) pass the chain id they are connected to.
+export async function resolveName(input, chain) {
   const name = handle_parse(input);
   let rec;
   try { rec = await nodeText('/api/handle/' + encodeURIComponent(name)); }
-  catch (e) { throw new Error(e.status === 404 ? (PARAMS && !PARAMS.enabled ? INACTIVE : 'No wallet has the name ' + name + '.') : e.message); }
+  catch (e) {
+    if (e.status !== 404) throw e;
+    let on = PARAMS && PARAMS.enabled;
+    if (!PARAMS) try { on = (await nodeJson('/api/status')).handles.enabled; } catch (_) {}
+    throw new Error(on ? 'No wallet has the name ' + name + '.' : INACTIVE);
+  }
   const r = JSON.parse(rec);
   const claim = await nodeText('/api/raw-block/' + Number(r.claimed_height));
   const last = r.updated_height === r.claimed_height ? claim : await nodeText('/api/raw-block/' + Number(r.updated_height));
-  const v = JSON.parse(handle_verify(ctx.chain(), name, rec, claim, last));
-  v.active = r.active; v.seq = r.seq;
+  const v = JSON.parse(handle_verify(chain || ctx.chain(), name, rec, claim, last));
+  v.active = r.active; v.seq = r.seq; v.account = r.target; // the signature check ties this account to the address
   return v;
 }
 
@@ -38,7 +46,7 @@ const paid = () => { try { return JSON.parse(localStorage.getItem(paidKey()) || 
 export function rememberPaid(v) { if (v && v.name) { const p = paid(); p[v.name] = v.fingerprint; localStorage.setItem(paidKey(), JSON.stringify(p)); } }
 
 // What the sender must see before paying a name.
-function review(v) {
+export function review(v) {
   const p = paid(), lines = [];
   let bad = false;
   if (p[v.name] && p[v.name] !== v.fingerprint) { bad = true; lines.push('WARNING: the address behind this name changed since you last paid it (old safety code ' + p[v.name] + '). Ask the owner before you send.'); }

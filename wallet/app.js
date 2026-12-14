@@ -2,7 +2,7 @@
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
 import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
 import {b64, unb64, saveState, loadState, dropState} from './store.js';
-import {initNames, refreshName, recipient, rememberPaid, clearCheck} from './handles.js';
+import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName, review} from './handles.js';
 const $ = id => document.getElementById(id);
 const KEY = VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test chain wallet never mixes with the real one
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
@@ -292,8 +292,20 @@ function forgeCreate() {
   $('f-go').disabled = true;
   submitBuilt(() => W.build_token_create(sym, name, dec, base.toString(), String((cfee + MINFEE) / 1e9)), 'f-ok', 'f-err', 'Token ' + sym).finally(() => $('f-go').disabled = false);
 }
-function tokenSend() {
-  submitBuilt(() => W.build_token_transfer($('ts-tok').value, $('ts-to').value, $('ts-amt').value, String(MINFEE / 1e9)), 'ts-ok', 'ts-err', 'Token transfer');
+async function tokenSend() {
+  let to = $('ts-to').value.trim();
+  err('ts-err');
+  if (/^vey1@/i.test(to)) {
+    let v;
+    $('ts-go').disabled = true;
+    try { v = await resolveName(to); } catch (e) { return err('ts-err', e.message || String(e)); }
+    finally { $('ts-go').disabled = false; }
+    if (!v.active) return err('ts-err', v.name + ' was turned off by its owner. Do not pay it.');
+    if (!confirm('Send the token to ' + v.name + '?\nSafety code ' + v.fingerprint + '\n\n' + review(v).lines.join('\n'))) return;
+    rememberPaid(v);
+    to = v.account;
+  }
+  submitBuilt(() => W.build_token_transfer($('ts-tok').value, to, $('ts-amt').value, String(MINFEE / 1e9)), 'ts-ok', 'ts-err', 'Token transfer');
 }
 // ---------- .vey domains (T7) ----------
 const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';

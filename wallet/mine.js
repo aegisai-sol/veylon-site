@@ -6,6 +6,7 @@ veyHeader('pool.html'); veyFooter();
 const $ = id => document.getElementById(id);
 const KEY_TO = 'vey.miner.to';
 
+let payout = '';                     // the full address the running job pays
 let worker, phase = 'loading';          // loading | idle | running | paused
 let chainId = 'veylon-mainnet', difficulty = 0, netRate = 0, height = 0;
 let lastTip = '', lastJob = 0, poller = 0, busy = false, wake = null, battery = null;
@@ -13,6 +14,8 @@ const S = {hashes: 0, activeMs: 0, since: 0, accepted: 0, stale: 0, rejected: 0,
 
 const walletAddr = () => { try { return JSON.parse(localStorage.getItem('vey.wallet.mainnet')).addr || ''; } catch (_) { return ''; } };
 const chosen = () => ($('to-box').classList.contains('hidden') ? walletAddr() : $('to-in').value.trim());
+const isName = t => /^vey1@/i.test(t);
+let checkedName = ''; // the name and safety code the user has already seen
 const say = (text, cls) => { $('msg').textContent = text; $('msg').style.color = cls === 'bad' ? 'var(--bad)' : cls === 'ok' ? 'var(--ok, #4ade80)' : ''; };
 const short = a => a.slice(0, 14) + '\u2026' + a.slice(-10);
 
@@ -68,7 +71,7 @@ async function tick(force) {
     const s = JSON.parse(await getText('/api/status'));
     chainId = s.chain_id; height = s.height; netRate = s.network_hashrate.cpu; difficulty = s.difficulty.cpu;
     if (force || s.tip !== lastTip || Date.now() - lastJob > 30000) {
-      const text = await getText('/api/mining/template?address=' + encodeURIComponent(chosen()));
+      const text = await getText('/api/mining/template?address=' + encodeURIComponent(payout));
       if (phase !== 'running') return;
       lastTip = s.tip; lastJob = Date.now();
       worker.postMessage({t: 'job', text});
@@ -120,14 +123,35 @@ function halt(next) {
   paint();
 }
 async function begin() {
-  const to = chosen();
+  let to = chosen();
+  const typed = to;
   if (!to) return say('Add an address first.', 'bad');
   // the address is checked against the network the node really serves
   try { chainId = JSON.parse(await getText('/api/status')).chain_id; }
   catch (_) { return say('No node reachable. Check the connection and try again.', 'bad'); }
+  payout = '';
+  if (isName(to)) {
+    // A short name is turned into its signed address. The first press shows the safety code.
+    say('Checking the name\u2026'); $('go').disabled = true;
+    let v;
+    try {
+      const names = await import('./handles.js');
+      await names.loadNames();
+      v = await names.resolveName(to, chainId);
+    } catch (e) { return say(e.message || String(e), 'bad'); }
+    finally { $('go').disabled = false; }
+    if (!v.active) return say(v.name + ' was turned off by its owner. Nothing can be paid to it.', 'bad');
+    const seen = v.name + ' ' + v.fingerprint;
+    if (checkedName !== seen) {
+      checkedName = seen;
+      return say(v.name + ': safety code ' + v.fingerprint + '. Rewards will go to ' + short(v.address) + '. Check the code with the owner, then press Start mining again.');
+    }
+    to = v.address;
+  }
   const problem = address_problem(to, chainId);
   if (problem) return say('That address is not valid: ' + problem, 'bad');
-  if (!$('to-box').classList.contains('hidden')) localStorage.setItem(KEY_TO, to); else localStorage.removeItem(KEY_TO);
+  payout = to;
+  if (!$('to-box').classList.contains('hidden')) localStorage.setItem(KEY_TO, typed); else localStorage.removeItem(KEY_TO);
   if (battery && !battery.charging && battery.level <= 0.2) return say('Battery is at 20% or less. Plug in the charger first.', 'bad');
   if (!S.started) { S.started = new Date(); S.battStart = battery && Math.round(battery.level * 100); }
   phase = 'running'; S.since = performance.now(); lastTip = '';

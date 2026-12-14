@@ -23,7 +23,7 @@ const link = (q, text) => '<a class="num" href="?q=' + encodeURIComponent(q) + '
 const copy = v => ' <button type="button" class="xcopy" data-copy="' + esc(v) + '">Copy</button>';
 const target = () => ((X.s && (X.s.target_block_ms || X.s.block_time_ms)) || 10000) / 1000;
 const KIND = {coinbase: 'Mining reward', transfer: 'Transfer', shielded: 'Shielded', unshield: 'Unshield', token_create: 'New token', token_transfer: 'Token transfer',
-  domain_register: '.vey registration', key_migrate: 'Key upgrade', stake: 'Stake', unstake: 'Unstake', withdraw: 'Withdraw', evidence: 'Evidence', register_validator: 'Validator registration',
+  domain_register: '.vey registration', handle_claim: 'New short name', handle_update: 'Short name change', key_migrate: 'Key upgrade', stake: 'Stake', unstake: 'Unstake', withdraw: 'Withdraw', evidence: 'Evidence', register_validator: 'Validator registration',
   gov_propose: 'Governance proposal', gov_vote: 'Governance vote', unjail: 'Unjail', l2_commit: 'Rollup update', evm_deploy: 'Contract deploy', evm_call: 'Contract call',
   bridge_deposit: 'Bridge deposit', bridge_withdraw: 'Bridge withdraw', bridge_release: 'Bridge release', bridge_forced_exit: 'Bridge forced exit', htlc_create: 'Swap lock (HTLC)', htlc_claim: 'Swap claim (HTLC)', htlc_refund: 'Swap refund (HTLC)'};
 const kindName = k => KIND[k] || String(k || 'transaction').replace(/_/g, ' ');
@@ -287,6 +287,7 @@ async function txView(hash) {
       blk ? ['Time', esc(utc(blk.timestamp_ms)) + ' <span class="mut">(' + esc(ago(blk.timestamp_ms)) + ')</span>'] : null,
       from ? ['From', acc(from)] : null,
       to ? ['To', acc(to)] : null,
+      d.handle ? ['Short name', link(d.handle, d.handle)] : null,
       d.kind === 'shielded' ? null : ['Amount', '<span class="num">' + txAmount(d) + '</span>'],
       d.fee != null ? ['Fee', '<span class="num">' + esc(amt(d.fee)) + '</span>'] : null,
       d.domain ? ['Name', link(d.domain, d.domain) + ' for ' + num(d.terms) + ' term(s), ' + esc(amt(d.burned)) + ' burned'] : null,
@@ -302,6 +303,7 @@ async function accountView(id, address) {
   if (tokens.length) await loadTokens();
   X.view = {kind: 'account', raw: id, address};
   return head('Account', '<span class="pill ' + (d.exists || tokens.length ? 'live' : '') + '">' + (d.exists || tokens.length ? 'active' : 'no activity yet') + '</span>') + kv([
+    d.handle ? ['Short name', link(d.handle, d.handle) + copy(d.handle)] : null,
     ['Account id', '<span class="k">' + esc(d.account_id) + '</span>' + copy(d.account_id)],
     address ? ['From address', '<span class="k">' + esc(short(address, 16, 8)) + '</span> <span class="mut small">(the address checksum is not checked here)</span>'] : null,
     ['Public balance', '<span class="num">' + esc(amt(d.available)) + '</span>'],
@@ -348,7 +350,7 @@ async function handleView(name) {
     ]) + '<p class="small mut">This page shows what the node answers. A Veylon wallet checks the owner\u2019s signature itself before it pays.</p>' + raw(d);
   } catch (e) {
     if (!/no wallet|not found|404|check digit|typo|handle/i.test((e && e.message) || '')) throw e;
-    return msg('No such short name', esc(e.message || 'Nobody has registered this name.') + ' Short names are not active on mainnet yet.');
+    return msg('No such short name', esc(e.message || 'Nobody has registered this name.') + ' Short names switch on at block 10,080.');
   }
 }
 async function buildView(p) {
