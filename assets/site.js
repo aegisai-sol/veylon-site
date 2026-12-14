@@ -34,7 +34,7 @@ function veyHeader(active) {
   const h = document.createElement('header'); h.className = 'top';
   const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
   const inMore = active !== 'home.html' && VEY_MORE.some(m => m[0] === active);
-  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon</a>
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon Blockchain</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_NAV.map(link).join('')}
     <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}</div></div>
@@ -196,7 +196,7 @@ async function veyCopy(t) { try { await navigator.clipboard.writeText(t); veyToa
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) { const s = document.getElementById(b.dataset.copy); veyCopy(s ? (s.value || s.textContent) : b.dataset.copy); } });
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
-  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
+  f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon Blockchain</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
     <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
     <div class="fstat">${VEY.net === 'mainnet' ? `<span>Mainnet live</span><a class="aibadge" id="vey-audit" href="${R}review.html"><i>&#10003;</i>AI-audited weekly</a><a href="${R}roadmap.html">External audit: on the roadmap</a>` : '<span>Test network: coins have no value and the chain may be reset.</span>'}</div>
     <p class="small" style="margin-top:10px">No premine, no token sale, no admin keys. <a href="${R}review.html">Security</a></p></div>`;

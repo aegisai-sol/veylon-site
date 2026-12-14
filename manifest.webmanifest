@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Veylon",
+  "name": "Veylon Blockchain",
   "short_name": "Veylon",
   "description": "Veylon wallet, explorer, .vey domains and tokens. Keys are created and kept on your device.",
   "start_url": "./wallet/",
