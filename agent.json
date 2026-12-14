@@ -19,7 +19,7 @@
    "status": "live",
    "launch_date": "2026-12-12T10:12:00Z",
    "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-   "note": "Not externally audited. The chain grows only while miners run. Use the latest apps (2.4.2): versions before 2.4.0 can mine alone on a split chain or stay stuck.",
+   "note": "Not externally audited. The chain grows only while miners run. Use the latest apps (2.5.0): older versions stop following the chain once short names are switched on (earliest block 10,080).",
    "seed_list": "seedlist-mainnet.json"
   }
  },
@@ -198,7 +198,7 @@
   ]
  },
  "downloads": {
-  "version": "2.4.2",
+  "version": "2.5.0",
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },

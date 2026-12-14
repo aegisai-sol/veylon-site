@@ -71,6 +71,7 @@ async function probeSeeds() {
 // every announced public address, checked from this browser
 const PRIVATE_HOST = /^(localhost$|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/;
 async function probeNodes() {
+  if (VEY.testchain) { $('nodes').innerHTML = ''; const h = document.querySelector('.xhint'); if (h) h.textContent = 'Local test chain: nothing here has value.'; return; }
   const cfg = await loadCfg(), want = cfg.mainnet.mainnet_genesis_hash, seeds = cfg.mainnet.endpoints || [];
   const hosts = new Set();
   const add = u => { try { const x = new URL(String(u).replace(/^ws/, 'http')); if (x.protocol === 'https:' && !PRIVATE_HOST.test(x.hostname)) hosts.add(x.host); } catch (e) {} };
@@ -235,6 +236,7 @@ function parseQuery(raw) {
   if ((m = q.match(/^#?(\d{1,12})$/))) return {type: 'block', id: m[1]};
   if (/^(0x)?[0-9a-f]{64}$/i.test(q)) return {type: 'hash', id: q.replace(/^0x/i, '').toLowerCase()};
   if (/^veyt1[0-9a-f]+$/i.test(q)) return {type: 'testnet'};
+  if (/^vey1@/i.test(q)) return {type: 'handle', id: q.toLowerCase()}; // a short name, not an address or an e-mail
   if (/^vey1/i.test(q)) { const a = q.toLowerCase(); return ADDRESS_RE.test(a) ? {type: 'account', id: a.slice(70, 134), address: a} : {type: 'badaddr'}; }
   const d = q.toLowerCase();
   if (/\.vey$/.test(d)) return {type: 'domain', id: d.slice(0, -4)};
@@ -334,7 +336,23 @@ async function domainView(label) {
       '<p class="row"><a class="btn" href="wallet/#domains">Register in the wallet</a></p>';
   }
 }
+async function handleView(name) {
+  X.view = {kind: 'handle'};
+  try {
+    const d = await veyApi('/api/handle/' + encodeURIComponent(name));
+    return head('<span class="num">' + esc(d.name) + '</span>', '<span class="pill ' + (d.active ? 'live' : 'warn') + '">' + (d.active ? 'Veylon short name' : 'turned off') + '</span>') + kv([
+      ['Safety code', '<span class="k">' + esc(d.fingerprint) + '</span>'],
+      ['Owner account', link(d.owner, short(d.owner, 16, 8)) + copy(d.owner)],
+      ['Registered in block', link(String(d.claimed_height), '#' + num(d.claimed_height))],
+      d.updated_height !== d.claimed_height ? ['Last changed in block', link(String(d.updated_height), '#' + num(d.updated_height))] : null
+    ]) + '<p class="small mut">This page shows what the node answers. A Veylon wallet checks the owner\u2019s signature itself before it pays.</p>' + raw(d);
+  } catch (e) {
+    if (!/no wallet|not found|404|check digit|typo|handle/i.test((e && e.message) || '')) throw e;
+    return msg('No such short name', esc(e.message || 'Nobody has registered this name.') + ' Short names are not active on mainnet yet.');
+  }
+}
 async function buildView(p) {
+  if (p.type === 'handle') return handleView(p.id);
   if (p.type === 'testnet') return msg('Testnet address', 'This address starts with <code>veyt1</code>, so it belongs to the test network. This explorer reads Veylon Mainnet only.');
   if (p.type === 'badaddr') return msg('Not a complete address', 'A mainnet address starts with <code>vey1</code> and is 2,510 characters long. Paste all of it, or use the 64-character account id.');
   if (p.type === 'partial') return msg('Only part of a hash', 'Paste the full 64-character hash. To look up a name, add <code>.vey</code> to it.');

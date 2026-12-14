@@ -2,8 +2,9 @@
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
 import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
 import {b64, unb64, saveState, loadState, dropState} from './store.js';
+import {initNames, refreshName, recipient, rememberPaid, clearCheck} from './handles.js';
 const $ = id => document.getElementById(id);
-const KEY = 'vey.wallet.mainnet';
+const KEY = VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test chain wallet never mixes with the real one
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
 const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
 const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
@@ -116,7 +117,7 @@ async function sync() {
 }
 async function syncNode() {
     if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
-    if (GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
+    if (VEY.testchain ? !/devnet|testnet|local/.test(GEN.chain_id) : GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
     if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
     for (let i = 0; i < 500; i++) {
       const from = Number(W.synced_height()) + 1;
@@ -196,7 +197,7 @@ async function openMain() {
   $('st-node').textContent = 'checking...';
   veyEndpoint().then(e => $('st-node').textContent = 'Connected to ' + e).catch(e => $('st-node').textContent = e.message);
   await sync();
-  coins(); tokens();
+  coins(); tokens(); refreshName();
   if (location.hash === '#forge') document.querySelector('.tabs button[data-t=tokens]').click();
 }
 async function coins() {
@@ -214,12 +215,16 @@ async function coins() {
 }
 async function send() {
   err('s-err'); err('s-ok');
-  const to = $('s-to').value.trim().replace(/\s+/g, ''), amt = $('s-amt').value.trim(), fee = ($('s-fee').value || '').trim() || String(MINFEE / 1e9);
-  if (!to.startsWith('vey1')) return err('s-err', 'The address must start with vey1 (Veylon mainnet).');
+  const typed = $('s-to').value.trim(), amt = $('s-amt').value.trim(), fee = ($('s-fee').value || '').trim() || String(MINFEE / 1e9);
   if (!(Number(amt) > 0)) return err('s-err', 'Enter an amount greater than 0.');
-  $('s-go').disabled = true; $('s-go').textContent = 'Signing (post-quantum, a few seconds)...';
+  if (!typed) return err('s-err', 'Enter the recipient.');
+  $('s-go').disabled = true;
   try {
     await sync();
+    const who = await recipient(typed); // a name is shown first and needs a second press
+    if (!who) return;
+    const to = who.address;
+    $('s-go').textContent = 'Signing (post-quantum, a few seconds)...';
     const c = freeCoins(), most = top4(c) - feeBase();
     if (c.length > 4 && toBase(amt) > most) throw new Error(`one payment can use at most 4 coins, so you can send up to ${fromBase(most > 0n ? most : 0n)} VEY right now. Press "Combine small coins" below, then send.`);
     await new Promise(r => setTimeout(r, 30));
@@ -227,11 +232,12 @@ async function send() {
     $('s-go').textContent = 'Broadcasting...';
     const r = await veyPost('/api/submit', tx);
     await persist(); render();
-    err('s-ok', 'Sent. Transaction ' + r.tx_hash.slice(0, 16) + '... is waiting for a block.');
+    rememberPaid(who.payee); clearCheck();
+    err('s-ok', 'Sent' + (who.payee ? ' to ' + who.payee.name : '') + '. Transaction ' + r.tx_hash.slice(0, 16) + '... is waiting for a block.');
     $('s-to').value = ''; $('s-amt').value = '';
     waitTx(r.tx_hash);
-  } catch (e) { err('s-err', 'Not sent: ' + (e.message || e)); W.clear_pending(); }
-  finally { $('s-go').disabled = false; $('s-go').textContent = 'Send'; }
+  } catch (e) { err('s-err', 'Not sent: ' + (e.message || e)); W.clear_pending(); clearCheck(); }
+  finally { $('s-go').disabled = false; if ($('s-go').textContent.endsWith('...')) $('s-go').textContent = 'Send'; }
 }
 async function waitTx(h) {
   for (let i = 0; i < 240; i++) {
@@ -349,10 +355,24 @@ async function domRegister() {
   finally { $('d-go').disabled = false; }
 }
 function domInit() {
-  $('d-terms').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}">${i + 1} term${i ? 's' : ''} (${Math.round(525600 * (i + 1) * (VEY.net === 'mainnet' ? 10 : 15) / 86400)} days)</option>`).join('');
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
-  $('d-name').oninput = later; $('d-terms').onchange = domCheck; $('d-go').onclick = domRegister;
+  const termDays = () => 525600 * (VEY.net === 'mainnet' ? 10 : 15) / 86400;
+  // live: the duration text and the price follow the slider or the typed days before the node answers
+  const live = fromDays => {
+    const n = parseInt($('d-terms').value, 10) || 1, days = Math.round(n * termDays());
+    $('d-terms-out').textContent = `${days} days (${n} term${n > 1 ? 's' : ''})`;
+    if (!fromDays) $('d-days').value = days;
+    const want = parseInt($('d-days').value, 10) || 0;
+    $('d-days-note').textContent = want > Math.round(10 * termDays()) ? `maximum is ${Math.round(10 * termDays())} days` : want && want < days ? `rounded up to ${days}` : '';
+    const name = $('d-name').value.trim(); DOM = null; $('d-go').disabled = true; $('d-before').classList.add('hidden');
+    if (name) { try { $('d-price').textContent = fmtVey(domQuoteLocal(name, n).price_base); } catch (e) {} }
+    later();
+  };
+  $('d-terms').oninput = () => live(false);
+  $('d-days').oninput = () => { const d = parseInt($('d-days').value, 10); if (!(d > 0)) return; $('d-terms').value = Math.min(10, Math.max(1, Math.ceil((d - 0.5) / termDays()))); live(true); };
+  $('d-name').oninput = later; $('d-go').onclick = domRegister;
+  live(false);
 }
 window.__veyDomain = {check: domCheck, register: domRegister, state: () => DOM};
 function tabs() {
@@ -368,7 +388,9 @@ function forget() {
 async function main() {
   try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
   catch (e) { $('v-loading').innerHTML = '<h3>This browser cannot run the wallet engine</h3><p class="mut">WebAssembly failed to load: ' + veyEsc(e.message || e) + '</p>'; return; }
-  set_network('mainnet');
+  set_network(VEY.testchain ? 'devnet' : 'mainnet');
+  if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
+  initNames({wallet: () => W, chain: () => (GEN && GEN.chain_id) || 'veylon-mainnet', key: KEY, test: !!VEY.testchain, sync});
   tabs();
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
   const os = veyOS();

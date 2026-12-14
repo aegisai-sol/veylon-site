@@ -8,6 +8,8 @@ const VEY_PAGE_NET = (VEY_SCRIPT && VEY_SCRIPT.dataset.net) || (document.querySe
 const VEY = {cfg: null, endpoint: null, bad: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: VEY_PAGE_NET === 'testnet' ? 'testnet' : 'mainnet'};
 // Keep every page on the newest published version (see sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(VEY.root + 'sw.js', {updateViaCache: 'none'}).catch(() => {});
+// Developer switch, only on this computer: `?testchain=http://127.0.0.1:PORT` points the wallet at a local test chain.
+VEY.testchain = ['localhost', '127.0.0.1'].includes(location.hostname) ? new URLSearchParams(location.search).get('testchain') : null;
 const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';
 VEY.mode = localStorage.getItem('vey.mode') === 'adv' ? 'adv' : 'simple';
 async function veyCfg() {
@@ -67,6 +69,7 @@ async function veyLive() {
 function veyShort(u) { return (u || '').replace(/^https?:\/\//, ''); }
 // Candidate node endpoints, in order: user setting, this site's own origin (when the node serves the site), local node, public list.
 async function veyEndpoints() {
+  if (VEY.testchain) return [VEY.testchain.replace(/\/$/, '')];
   const c = await veyCfg(), out = [];
   const custom = localStorage.getItem(veyRpcKey()); if (custom) out.push(custom.replace(/\/$/, ''));
   // only a page served by a node answers on its own origin; static hosting does not
@@ -100,6 +103,7 @@ async function veyProbe(e) {
   const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
+  if (VEY.testchain) { if (!/devnet|testnet|local/.test(String(j.chain_id))) throw new Error('not a test chain'); return e; }
   if (VEY.net === 'mainnet') {
     const want = (await veyCfg()).mainnet.mainnet_genesis_hash;
     if (j.chain_id !== 'veylon-mainnet') throw new Error('not a Veylon mainnet node');

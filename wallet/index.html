@@ -19,6 +19,9 @@
 .words li{font-family:var(--mono);font-size:.95rem;color:#fde68a;display:flex;gap:6px;align-items:baseline}
 .words li .n{color:var(--t2);font-size:.75rem;min-width:1.6em;text-align:right}
 @media(max-width:420px){.words{grid-template-columns:repeat(2,1fr)}}
+.h-name{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--t);word-break:break-all;margin:4px 0}.h-code{font-family:var(--mono);color:var(--t);white-space:nowrap}
+.h-list{display:grid;gap:8px}.h-cand{font-family:var(--mono);font-size:1.1rem;text-transform:none}
+#s-name.warn{border-color:var(--bad)}.h-file{display:inline;cursor:pointer;text-decoration:underline}.h-file input{display:none}
 .hexdet{margin-top:10px}.hexdet summary{cursor:pointer;color:var(--t2);font-size:.9rem}
 .dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
 </style></head><body>
@@ -77,14 +80,43 @@
   </div>
   <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
   <div class="pane on" id="t-receive">
-   <p class="mut small">Share this address to receive VEY. Veylon addresses are long because they contain post-quantum public keys.</p>
+   <div class="card" id="h-box" style="padding:14px;margin-bottom:14px">
+    <b>Your short name</b>
+    <p class="small mut" id="h-state" style="margin:6px 0">Checking&hellip;</p>
+    <div id="h-mine" class="hidden">
+     <div class="h-name" id="h-name"></div>
+     <div class="small mut">Safety code <b class="h-code" id="h-fp"></b>. Read it to someone who pays you for the first time.</div>
+     <p class="notice err hidden" id="h-where"></p>
+     <div class="row" style="margin-top:10px"><button class="btn" data-copy="h-name">Copy name</button><button class="btn sec" id="h-card-b">Save contact card</button></div>
+     <details class="hexdet"><summary>What is public, and manage</summary>
+      <p class="small mut">Anyone can see this name, the address it pays and when it was registered. Amounts sent privately stay private, but everyone you give the name to knows it is the same person. For a private receipt, use a separate wallet.</p>
+      <label for="h-to">Pay another address instead</label><textarea id="h-to" rows="2" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="h-move">Point name here</button><button class="btn sec" id="h-off">Turn the name off</button></div>
+     </details>
+    </div>
+    <button class="btn block hidden" id="h-get">Get my short name (free)</button>
+    <div id="h-pick" class="hidden"><div id="h-pick-list" class="h-list"></div></div>
+    <div id="h-confirm" class="hidden">
+     <div class="h-name" id="h-picked"></div>
+     <p class="small mut">The name and your receiving address become public. One name per wallet, it cannot be moved to another wallet. It works only while you keep your recovery phrase.</p>
+     <div class="row"><button class="btn" id="h-claim">Claim it for free</button><button class="btn sec" id="h-back">Back</button></div>
+    </div>
+    <p class="notice err hidden" id="h-err"></p><p class="notice ok hidden" id="h-ok" role="status"></p>
+   </div>
+   <p class="mut small">Or share the full address. Veylon addresses are long because they contain post-quantum public keys.</p>
    <div class="card" style="padding:14px"><div class="k" id="r-short" style="font-size:.95rem;color:var(--t)"></div>
    <div class="row" style="margin-top:12px"><button class="btn" data-copy="r-addr">Copy address</button><button class="btn sec" id="r-full-b">Show full address</button></div>
    <div class="long hidden" id="r-addr" style="max-height:none;margin-top:12px"></div></div>
    <div class="adv" style="margin-top:16px"><label>Account id</label><code id="r-acc"></code></div>
   </div>
   <div class="pane" id="t-send">
-   <label>Recipient address (vey1&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off"></textarea>
+   <label>Recipient: address or name (vey1@&hellip;)</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+   <p class="small mut" style="margin:4px 0"><label class="h-file">Use a contact card<input type="file" id="s-card-file" accept=".json,application/json"></label></p>
+   <div class="card hidden" id="s-name" style="padding:12px;margin:8px 0">
+    <div class="h-name" id="s-name-title"></div>
+    <div class="small mut">Safety code <b class="h-code" id="s-name-fp"></b></div>
+    <p class="small" id="s-name-lines" style="white-space:pre-line;margin:8px 0 0"></p>
+   </div>
    <label>Amount (VEY)</label><input id="s-amt" inputmode="decimal" placeholder="0.001">
    <p class="small mut" id="s-max"></p>
    <div class="adv"><label>Fee (VEY)</label><input id="s-fee" inputmode="decimal"><label>Private memo (optional)</label><input id="s-memo" maxlength="120"></div>
@@ -121,7 +153,9 @@
    <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
    <label for="d-name">Name</label>
    <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="36" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
-   <label for="d-terms">Duration</label><select id="d-terms"></select>
+   <label for="d-terms">Duration: <b id="d-terms-out"></b></label>
+   <input type="range" id="d-terms" min="1" max="10" step="1" value="1" style="width:100%">
+   <div class="row" style="flex-wrap:nowrap;align-items:center"><label for="d-days" class="small mut" style="margin:0">Days you want</label><input id="d-days" type="number" inputmode="numeric" min="1" max="609" style="width:110px"><span class="small mut" id="d-days-note"></span></div>
    <p class="notice err hidden" id="d-warn" role="alert"></p>
    <div class="card hidden" id="d-res" style="margin-top:12px;padding:14px">
     <div class="dom-res"><span class="dom-name" id="d-label"></span><span class="pill" id="d-state"></span></div>

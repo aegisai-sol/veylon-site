@@ -6,5 +6,5 @@ exec > /var/log/veylon-install.log 2>&1
 set -ex
 cd /root
 curl -fsSL --retry 10 --retry-delay 15 -o oracle-seed-install.sh https://aegisai-sol.github.io/veylon-site/downloads/oracle-seed-install.sh
-echo "72639910dbfb0ce26f4eed4ed78ee94f1715b1d824b9f95bfe4513424a5501c5  oracle-seed-install.sh" | sha256sum -c -
+echo "c2b558335bc9fa865a44c5aa5c5357de1ec677b9d7f58ecf32aabbb39c1cc118  oracle-seed-install.sh" | sha256sum -c -
 bash oracle-seed-install.sh
