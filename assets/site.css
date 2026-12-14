@@ -148,7 +148,7 @@ body.app-mode{padding-bottom:calc(58px + env(safe-area-inset-bottom))}body.app-m
 .sha{font-family:var(--mono);font-size:.78rem;word-break:break-all}
 
 /* roadmap: one living line. done = lit green, now = pulsing cyan, next = dim */
-.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .road li{position:relative;text-align:center;min-width:0}
 .road li::after{content:"";position:absolute;top:21px;left:calc(50% + 25px);right:calc(-50% + 25px);height:3px;border-radius:2px;background:var(--line)}
 .road li:last-child::after{display:none}
