@@ -7,7 +7,7 @@
 .orbsec{padding:4px 0 0}
 .orbbox{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
 .orbbox canvas{position:absolute;inset:0;width:100%;height:100%}
-.orbcore{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 30px rgba(124,58,237,.75),0 0 70px rgba(34,211,238,.28)}
+.orbcore{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 30px rgba(124,58,237,.75),0 0 70px rgba(34,211,238,.28)}
 .orbcore img{display:block;width:100%;height:100%}
 .orbnodes a{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;min-width:76px;padding:5px 9px;border-radius:11px;background:rgba(16,10,38,.9);border:1px solid var(--line2);color:var(--t);font-size:.84rem;font-weight:600;line-height:1.25;white-space:nowrap;transition:border-color .2s,box-shadow .2s}
 .orbnodes a:hover,.orbnodes a:focus-visible{border-color:var(--c);box-shadow:0 0 18px rgba(34,211,238,.4);color:#fff;outline:none}
