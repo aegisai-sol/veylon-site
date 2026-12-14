@@ -45,10 +45,24 @@ function saveBackupFile(b) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+// Two random word positions the user has to type back before the new wallet opens.
+let BKQ = [];
+function showBackupStep(checking) {
+  if (!$('bk-check')) return;
+  $('bk-show').classList.toggle('hidden', checking); $('bk-check').classList.toggle('hidden', !checking);
+  $('bk-w1').value = $('bk-w2').value = ''; err('bk-err', '');
+}
+function askBackupWords() {
+  const r = crypto.getRandomValues(new Uint32Array(2)), a = r[0] % 24, b = (a + 1 + r[1] % 23) % 24;
+  BKQ = [a, b].sort((x, y) => x - y);
+  BKQ.forEach((n, i) => { $('bk-l' + (i + 1)).textContent = 'Word number ' + (n + 1); });
+  showBackupStep(true); $('bk-w1').focus();
+}
 function clearBackupViews() {
   BK = null; ST = null;
   for (const id of ['bk-words', 'bk-seed', 'st-words', 'st-hex', 'bk-msg', 'st-msg']) if ($(id)) $(id).textContent = '';
   if ($('bk-hexdet')) $('bk-hexdet').open = false;
+  showBackupStep(false);
   if ($('st-seed-box')) $('st-seed-box').classList.add('hidden');
 }
 async function parseRestoreInput(raw) {
@@ -412,7 +426,14 @@ async function main() {
     } catch (e) { err('c-err', e.message || String(e)); }
   };
   $('bk-ok').onchange = () => $('bk-go').disabled = !$('bk-ok').checked;
-  $('bk-go').onclick = () => { clearBackupViews(); openMain(); };
+  $('bk-go').onclick = askBackupWords;
+  $('bk-back').onclick = () => showBackupStep(false);
+  $('bk-verify').onclick = () => {
+    if (!BK) return;
+    const words = BK.words.split(' ');
+    if (!BKQ.every((n, i) => $('bk-w' + (i + 1)).value.trim().toLowerCase() === words[n])) return err('bk-err', 'These words do not match. Check the numbers, or show the words again.');
+    clearBackupViews(); openMain();
+  };
   $('bk-copy').addEventListener('click', async () => { if (!BK) return; $('bk-msg').textContent = (await copyText(BK.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });
   $('bk-save').addEventListener('click', () => { if (!BK) return; saveBackupFile(BK); $('bk-msg').textContent = 'Saved veylon-seed-backup.txt on this device (nothing was uploaded). Move it to a safe offline place.'; });
   $('st-copy').addEventListener('click', async () => { if (!ST) return; $('st-msg').textContent = (await copyText(ST.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });

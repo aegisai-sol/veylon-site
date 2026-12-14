@@ -51,6 +51,7 @@
  </div>
 
  <div id="v-backup" class="hidden card">
+  <div id="bk-show">
   <h3>Step 2 of 2: write down your 24-word seed phrase</h3>
   <p class="mut small">Your 24-word seed phrase is the only way to recover the wallet if this device is lost. Anyone who has it can spend your coins. Never share it, never type it into a website you do not trust. Write the words down in order, on paper.</p>
   <ol class="words" id="bk-words" aria-label="24-word seed phrase"></ol>
@@ -58,7 +59,17 @@
   <p class="small mut" id="bk-msg" role="status"></p>
   <details class="hexdet" id="bk-hexdet"><summary>Show 64-char hex key (advanced)</summary><p class="small mut">The same recovery key in the older 64-character format. It restores the same wallet.</p><div class="seedbox" id="bk-seed"></div></details>
   <label style="display:flex;gap:8px;align-items:center;color:var(--t);margin-top:14px"><input type="checkbox" id="bk-ok" style="width:auto"> I have saved my seed phrase in a safe place.</label>
-  <button class="btn block" id="bk-go" disabled style="margin-top:12px">Open my wallet</button>
+  <button class="btn block" id="bk-go" type="button" disabled style="margin-top:12px">Continue</button>
+  </div>
+  <div id="bk-check" class="hidden">
+  <h3>Check your backup</h3>
+  <p class="mut small">Type these two words from your paper or saved file.</p>
+  <label for="bk-w1" id="bk-l1"></label><input id="bk-w1" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <label for="bk-w2" id="bk-l2"></label><input id="bk-w2" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <p class="notice err hidden" id="bk-err" role="alert"></p>
+  <button class="btn block" id="bk-verify" type="button" style="margin-top:12px">Open my wallet</button>
+  <button class="btn sec block" id="bk-back" type="button" style="margin-top:8px">Show the words again</button>
+  </div>
  </div>
 
  <div id="v-unlock" class="hidden card">
