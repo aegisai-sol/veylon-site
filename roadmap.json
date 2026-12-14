@@ -4,7 +4,7 @@
     {"id": "mainnet", "icon": "chain", "title": "Mainnet", "done": true, "link": "explorer.html",
      "note": "Live since 12 December 2026. Anyone can mine. No premine, no token sale."},
     {"id": "names", "icon": "name", "title": "Names", "done": false, "live": "handles", "link": "wallet/#domains",
-     "note": ".vey domains are live. Short names like vey1@name switch on at block 10,080.",
+     "note": ".vey domains are live. Short names like vey1@name are live since block 10,080.",
      "doneNote": ".vey domains and short names like vey1@name are live."},
     {"id": "community", "icon": "nodes", "title": "Community nodes", "done": false, "link": "operators.html",
      "note": "A second public seed and nodes run by the community."},

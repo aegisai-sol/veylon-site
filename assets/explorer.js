@@ -350,7 +350,7 @@ async function handleView(name) {
     ]) + '<p class="small mut">This page shows what the node answers. A Veylon wallet checks the owner\u2019s signature itself before it pays.</p>' + raw(d);
   } catch (e) {
     if (!/no wallet|not found|404|check digit|typo|handle/i.test((e && e.message) || '')) throw e;
-    return msg('No such short name', esc(e.message || 'Nobody has registered this name.') + ' Short names switch on at block 10,080.');
+    return msg('No such short name', esc(e.message || 'Nobody has registered this name.') + '');
   }
 }
 async function buildView(p) {
