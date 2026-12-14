@@ -3,6 +3,7 @@
 (() => {
   const R = VEY.root, os = veyOS();
   if (location.hostname === 'appassets.androidplatform.net') return;   // already inside the Android app
+  if (window.name === 'vey-inapp') return;   // shown inside the wallet, which has its own bars
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const DISMISS = 'vey.install.dismissed';
   let prompt_ = null;
@@ -14,11 +15,24 @@
     const p = prompt_; prompt_ = null; p.prompt(); await p.userChoice.catch(() => {});
     document.querySelector('.ibar')?.remove(); return true;
   }
+  const unwanted = () => standalone || localStorage.getItem(DISMISS) || document.querySelector('.ibar') || document.getElementById('install') || document.getElementById('install-hint');
+  // Android is offered the app itself (the signed APK), never a shortcut to the website
+  async function apkBar() {
+    const p = await veyPackage('android').catch(() => null);
+    if (!p || unwanted()) return;
+    const b = el('div', 'ibar', `<img src="${R}assets/logo-192.png" alt="" width="36" height="36"><span>Veylon app for Android</span>
+      <a class="btn" download>Download</a><button class="ix" type="button" aria-label="Dismiss">&times;</button>`);
+    b.querySelector('a').href = p.url;
+    b.querySelector('span').append(veySafety(p));
+    b.querySelector('.ix').onclick = () => { localStorage.setItem(DISMISS, String(Date.now())); b.remove(); };
+    document.body.append(b);
+  }
   function bar() {
-    if (standalone || localStorage.getItem(DISMISS) || document.querySelector('.ibar') || document.getElementById('install')) return;
+    if (unwanted()) return;
+    if (os === 'android') return apkBar();
     const b = el('div', 'ibar', `<img src="${R}assets/logo-192.png" alt="" width="36" height="36"><span>${os === 'ios' ? 'Add Veylon to your Home Screen' : 'Install Veylon as an app'}</span>
       <button class="btn" type="button">${os === 'ios' ? 'How' : 'Install app'}</button><button class="ix" type="button" aria-label="Dismiss">&times;</button>`);
-    b.querySelector('.btn').onclick = () => { if (os === 'ios') location.href = R + 'download.html#install'; else install(); };
+    b.querySelector('.btn').onclick = () => { if (os === 'ios') { const a = el('a', '', ''); a.href = R + 'download.html#install'; document.body.append(a); a.click(); a.remove(); } else install(); };
     b.querySelector('.ix').onclick = () => { localStorage.setItem(DISMISS, String(Date.now())); b.remove(); };
     document.body.append(b);
   }
@@ -28,7 +42,7 @@
     const go = () => { if (scrollY > innerHeight * .7) { removeEventListener('scroll', go); bar(); } };
     addEventListener('scroll', go, {passive: true}); go();
   }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; offer(); });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (os !== 'android') { prompt_ = e; offer(); } });
   window.addEventListener('appinstalled', () => document.querySelector('.ibar')?.remove());
 
   function offline() {
@@ -58,13 +72,12 @@
       if (first) {
         const mine = document.getElementById(first), other = document.getElementById(first === 'i-ios' ? 'i-android' : 'i-ios');
         mine.parentNode.prepend(mine); other.hidden = true;
+        document.getElementById('apps')?.before(sec);   // a phone sees its own way first, not the computer packages
         const more = el('button', 'btn sec big block', first === 'i-ios' ? 'I have an Android phone' : 'I have an iPhone');
         more.type = 'button'; more.onclick = () => { other.hidden = false; more.remove(); };
         mine.after(more);
       }
-      const b = document.getElementById('pwa-install');
-      if (b) b.onclick = async () => { if (!(await install())) document.getElementById('pwa-hint').textContent = 'No install button here yet: open this page in Chrome on your phone, then use the menu (three dots) and tap "Install app".'; };
-    } else if (os === 'ios' && !standalone) offer();
+    } else if ((os === 'ios' || os === 'android') && !standalone) offer();
     if (location.hash === '#install') sec?.scrollIntoView();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

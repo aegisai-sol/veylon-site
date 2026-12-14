@@ -135,6 +135,7 @@ table.cmp{min-width:0;table-layout:fixed;width:100%}.cmp [data-n]:not(.me):not(.
 
 /* phone app */
 .ibar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto;padding:10px 12px;background:#160d33;border:1px solid var(--line2);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.dl-safe{display:block;margin-top:8px}.ibar .dl-safe{margin:3px 0 0;font-size:.7rem;line-height:1.35}.ibar .dl-safe .sha{font-size:.64rem}
 .ibar img{border-radius:9px}.ibar span{flex:1;font-size:.88rem;line-height:1.3}.ibar .btn{padding:10px 14px;min-height:44px}
 .ix{all:unset;cursor:pointer;font-size:1.6rem;width:44px;height:44px;text-align:center;color:var(--t2)}
 .offline-note{position:fixed;left:0;right:0;top:0;z-index:70;background:#713f12;color:#fef9c3;text-align:center;font-size:.83rem;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
@@ -186,3 +187,13 @@ body.app-mode{padding-bottom:calc(58px + env(safe-area-inset-bottom))}body.app-m
 .sec-hero{padding-bottom:6px}.how .ico{font-weight:800}
 .know{list-style:none;margin:0;padding:0;display:grid;gap:12px}.know li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 16px}.know span{color:var(--mut)}
 @media(max-width:640px){.know li{grid-template-columns:1fr}.finds,.finds tbody{display:block;width:100%}.finds tr{display:flex;flex-wrap:wrap;gap:6px 8px;padding:12px 0;border-bottom:1px solid var(--line)}.finds tr:first-child{display:none}.finds td{display:block;border:0;padding:0}.finds td:nth-child(2){order:3;flex-basis:100%}}
+/* back arrow, and the site shown inside an unlocked wallet */
+.hback{flex:none;background:none;border:1px solid var(--line2);color:var(--t);border-radius:10px;min-width:40px;min-height:36px;font-size:1.1rem;cursor:pointer}
+.in-wallet .statusbar,.in-wallet header.top{display:none}
+.inapp{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b0618;padding-top:env(safe-area-inset-top)}
+.inapp.hidden{display:none}
+.inapp-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:#0d0820}
+.inapp-bar .btn{flex:none;padding:8px 12px;min-height:40px}
+.inapp-title{flex:1;min-width:0;text-align:center;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inapp iframe{flex:1;width:100%;border:0;background:#0b0618}
+body.app-mode .inapp{bottom:calc(58px + env(safe-area-inset-bottom))}body.app-mode .tabbar{z-index:75}

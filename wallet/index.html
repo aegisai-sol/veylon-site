@@ -80,6 +80,7 @@
  </div>
 
  <div id="v-main" class="hidden">
+  <button class="btn sec hidden" id="m-back" type="button" style="margin-bottom:10px">&#8592; Back</button>
   <div class="card hidden" id="m-node"></div>
   <div class="card">
    <div class="row" style="justify-content:space-between"><span class="pill warn">Mainnet (v2.0.0) &middot; real value</span><span class="small mut" id="m-sync">not synced</span></div>
@@ -87,6 +88,7 @@
    <div class="small mut" id="m-pend"></div>
    <div class="prog"><i id="m-prog"></i></div>
    <div class="row"><a class="btn" href="mine.html">Mine</a><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button></div>
+   <p class="small mut" id="m-idle" style="margin:8px 0 0"></p>
    <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
   </div>
   <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
@@ -197,6 +199,9 @@
   <div class="pane" id="t-settings">
    <p><b>Node connection</b><br><span class="small mut" id="st-node"></span></p>
    <button class="btn sec" id="st-node-b">Change node</button>
+   <p style="margin-top:18px"><b>Auto-lock</b><br><span class="small mut">The wallet stays open while you move around the site. It locks itself when you have not touched it for this long, and when you close it.</span></p>
+   <select id="st-idle" aria-label="Lock after"><option value="5">after 5 minutes</option><option value="15">after 15 minutes</option><option value="30">after 30 minutes</option><option value="60">after 1 hour</option><option value="360">after 6 hours</option></select>
+   <button class="btn sec" id="st-lock" type="button" style="margin-top:8px">Lock now</button>
    <p style="margin-top:18px"><b>Recovery phrase</b><br><span class="small mut">Shown only after you re-enter your password.</span></p>
    <button class="btn sec" id="st-seed-b">Show recovery phrase</button>
    <div id="st-seed-box" class="hidden" style="margin-top:12px">

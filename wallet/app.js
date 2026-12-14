@@ -3,6 +3,7 @@
 import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
 import {b64, unb64, saveState, loadState, dropState} from './store.js';
 import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName, review} from './handles.js';
+import {initSession, sessionOpened, lockNow, openTab} from './session.js';
 const $ = id => document.getElementById(id);
 const KEY = VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test chain wallet never mixes with the real one
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
@@ -207,12 +208,11 @@ function feeUi() { $('s-fee').value = $('s-fee').value || (MINFEE / 1e9).toStrin
 
 // ---------- views ----------
 async function openMain() {
-  show('v-main'); render(); feeUi();
+  show('v-main'); render(); feeUi(); sessionOpened();
   $('st-node').textContent = 'checking...';
   veyEndpoint().then(e => $('st-node').textContent = 'Connected to ' + e).catch(e => $('st-node').textContent = e.message);
   await sync();
   coins(); tokens(); refreshName();
-  if (location.hash === '#forge') document.querySelector('.tabs button[data-t=tokens]').click();
 }
 async function coins() {
   let s = null; try { s = await veyApi('/api/status'); } catch (_) {}
@@ -401,11 +401,23 @@ function domInit() {
   live(false);
 }
 window.__veyDomain = {check: domCheck, register: domRegister, state: () => DOM};
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === name));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + name));
+}
 function tabs() {
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + b.dataset.t));
-  });
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
+}
+// The session module decides when; this drops the keys. A soft lock keeps the page (a running miner),
+// otherwise the page is reloaded right after and nothing of the unlocked wallet survives.
+function lockKeys(soft) {
+  clearBackupViews();
+  if (!soft) return;
+  W.free(); W = AES = null;
+  for (const id of ['st-out', 'm-bal', 'm-pend', 'r-short', 'r-addr', 'r-acc']) $(id).textContent = '';
+  $('st-out').classList.add('hidden');
+  const s = JSON.parse(localStorage.getItem(KEY));
+  $('u-addr').textContent = 'Address ' + s.addr.slice(0, 22) + '\u2026' + s.addr.slice(-8); show('v-unlock');
 }
 function forget() {
   if (!confirm('Remove this wallet from this device? Without your recovery key the coins are lost forever.')) return;
@@ -418,9 +430,22 @@ async function main() {
   if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
   initNames({wallet: () => W, chain: () => (GEN && GEN.chain_id) || 'veylon-mainnet', key: KEY, test: !!VEY.testchain, sync});
   tabs();
+  initSession({isUnlocked: () => !!W, tab: showTab, lock: lockKeys});
+  // a new node is picked up in place: reloading would ask for the password again
+  window.veyKeepPage = () => { if (!W) return false; sync(); return true; };
   if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
   const os = veyOS();
-  $('install-hint').textContent = os === 'ios' ? 'Install as an app: tap Share, then "Add to Home Screen".' : os === 'android' ? 'Install as an app: open the browser menu and tap "Install app" / "Add to Home screen".' : 'Tip: in Chrome or Edge you can install this wallet as an app (install icon in the address bar).';
+  $('install-hint').textContent = os === 'ios' ? 'Install as an app: tap Share, then "Add to Home Screen".' : 'Tip: in Chrome or Edge you can install this wallet as an app (install icon in the address bar).';
+  // Android: the app itself, straight from this site
+  if (os === 'android' && location.hostname !== 'appassets.androidplatform.net') {
+    const hint = $('install-hint');
+    hint.textContent = '';
+    veyPackage('android').then(p => {
+      const a = Object.assign(document.createElement('a'), {className: 'btn sec big block', href: p.url, textContent: 'Download the Android app'});
+      a.setAttribute('download', '');
+      hint.replaceChildren(a, veySafety(p));
+    }).catch(() => { hint.innerHTML = `The Android app is on the <a href="${VEY.root}download.html">download page</a>.`; });
+  }
   $('b-create').onclick = () => { restoring = false; $('c-restore-box').classList.add('hidden'); show('v-create'); };
   $('b-restore').onclick = () => { restoring = true; $('c-restore-box').classList.remove('hidden'); show('v-create'); };
   $('c-back').onclick = () => show('v-welcome');
@@ -454,7 +479,7 @@ async function main() {
   $('u-go').onclick = async () => { err('u-err'); $('u-go').disabled = true; try { await unlock($('u-pw').value); $('u-pw').value = ''; openMain(); } catch (e) { err('u-err', e.message); } $('u-go').disabled = false; };
   $('u-pw').onkeydown = e => { if (e.key === 'Enter') $('u-go').click(); };
   $('u-forget').onclick = forget; $('st-del').onclick = forget;
-  $('m-refresh').onclick = sync; $('m-lock').onclick = () => { clearBackupViews(); location.reload(); };
+  $('m-refresh').onclick = sync; $('m-lock').onclick = lockNow; $('st-lock').onclick = lockNow;
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
   $('s-go').onclick = send; $('s-comb').onclick = combine; $('s-fee').onchange = coinUi; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();

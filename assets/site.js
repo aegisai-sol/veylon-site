@@ -41,6 +41,14 @@ function veyHeader(active) {
     <form class="hsearch" action="${R}explorer.html" role="search"><input name="q" type="search" placeholder="Block, tx, address, name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"></form>
     <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
   document.body.prepend(h); document.body.prepend(sb);
+  // Inside an unlocked wallet the page is shown under the wallet's own back bar.
+  if (window.name === 'vey-inapp' && window.parent !== window) document.documentElement.classList.add('in-wallet');
+  // A back arrow on every page but the start page (the wallet has its own).
+  else if (active !== 'home.html' && active !== 'wallet/') {
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'hback'; back.textContent = '\u2190'; back.setAttribute('aria-label', 'Back');
+    back.onclick = () => { if (window.navigation ? navigation.canGoBack : history.length > 1) history.back(); else location.href = R + 'home.html'; };
+    h.querySelector('.wrap').prepend(back);
+  }
   const nav = h.querySelector('nav'), bg = h.querySelector('.burger'), more = h.querySelector('.more'), mb = more.querySelector('button');
   bg.onclick = () => { nav.classList.toggle('open'); bg.setAttribute('aria-expanded', nav.classList.contains('open')); };
   const closeMore = () => { more.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
@@ -169,12 +177,14 @@ function veyRpcDialog() {
     <p id="vey-rpc-msg" class="small mut"></p><div class="row"><button class="btn" id="vey-rpc-ok">Test &amp; save</button><button class="btn sec" id="vey-rpc-clear">Use defaults</button><button class="btn sec" id="vey-rpc-no">Close</button></div>`;
   document.body.append(d); d.showModal();
   d.querySelector('#vey-rpc-no').onclick = () => d.close();
-  d.querySelector('#vey-rpc-clear').onclick = () => { localStorage.removeItem(veyRpcKey()); location.reload(); };
+  // An unlocked wallet switches node without reloading (window.veyKeepPage), so it stays unlocked.
+  const apply = () => { VEY.endpoint = null; VEY.bad.clear(); if (window.veyKeepPage && window.veyKeepPage()) { d.close(); d.remove(); veyLive(); } else location.reload(); };
+  d.querySelector('#vey-rpc-clear').onclick = () => { localStorage.removeItem(veyRpcKey()); apply(); };
   d.querySelector('#vey-rpc-ok').onclick = async () => {
     const v = d.querySelector('#vey-rpc-in').value.trim().replace(/\/$/, ''); const m = d.querySelector('#vey-rpc-msg');
     const u = /^https?:\/\//.test(v) ? v : 'http://' + v;
     m.textContent = 'Testing ' + u + ' ...';
-    try { await veyProbe(u); localStorage.setItem(veyRpcKey(), u); m.textContent = 'Connected. Reloading...'; location.reload(); }
+    try { await veyProbe(u); localStorage.setItem(veyRpcKey(), u); m.textContent = 'Connected.'; apply(); }
     catch (e) { m.textContent = 'Could not connect: ' + e.message; }
   };
 }
@@ -227,9 +237,28 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(veyHeroNet, 30));
 
 // A node that serves this website does not carry the large packages: take them from the public site.
 const VEY_DOWNLOADS = 'https://aegisai-sol.github.io/veylon-site/';
-if (location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io'))
+const VEY_FROM_NODE = location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io');
+if (VEY_FROM_NODE)
   document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href^="downloads/"]')
     .forEach(a => { a.href = VEY_DOWNLOADS + a.getAttribute('href'); }));
+
+// The current package for this system, read from the release list published next to the files,
+// so every download button follows a new release by itself.
+async function veyPackage(os) {
+  const base = VEY_FROM_NODE ? VEY_DOWNLOADS : VEY.root, android = os === 'android';
+  const r = await fetch(base + 'downloads/' + (android ? 'android.json' : 'updates.json'), {cache: 'no-store'});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const m = await r.json();
+  const f = android ? m : m.files.find(x => x.platform === os + '-x86_64' && x.edition === 'node-miner');
+  return {url: base + 'downloads/' + f.file, version: m.version, sha256: f.sha256};
+}
+// The line that stays next to every Android download button.
+function veySafety(p) {
+  const s = document.createElement('span');
+  s.className = 'dl-safe small mut';
+  s.innerHTML = `Only download it from this site. Version ${veyEsc(p.version)}, SHA-256:<br><span class="sha">${veyEsc(p.sha256)}</span>`;
+  return s;
+}
 
 // Phone install button, iPhone steps and app tab bar.
 document.head.append(Object.assign(document.createElement('script'), {src: VEY.root + 'assets/install.js'}));

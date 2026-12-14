@@ -4,8 +4,18 @@
   const $ = id => document.getElementById(id);
   const os = veyOS(), cta = $('cta-dl');
   const phone = os === 'android' || os === 'ios';
-  cta.textContent = (phone ? 'Get the wallet for ' : 'Download for ') + VEY_OS_NAME[os];
-  if (phone) cta.href = 'wallet/';
+  // Android gets the signed APK itself, a computer gets its own package, an iPhone gets the home screen steps.
+  // If the release list cannot be read, the button still leads to the download page.
+  if (os === 'ios') { cta.textContent = 'Add Veylon to your iPhone'; cta.href = 'download.html#install'; }
+  else if (os === 'android' || os === 'windows' || os === 'linux') {
+    cta.textContent = os === 'android' ? 'Download the Android app' : 'Download for ' + VEY_OS_NAME[os];
+    veyPackage(os).then(p => {
+      cta.href = p.url; cta.setAttribute('download', '');
+      const note = $('cta-note');
+      if (os === 'android') note.replaceChildren(veySafety(p));
+      else note.innerHTML = `Node + Miner ${veyEsc(p.version)} &middot; <a href="download.html">all editions and checksums</a>`;
+    }).catch(() => {});
+  } else cta.textContent = 'See all downloads';
 
   if (phone) $('o-mine').href = 'wallet/mine.html';
   const orb = VeyOrb.create($('orbbox'), $('orb'), [...document.querySelectorAll('.olink')]);

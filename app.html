@@ -55,6 +55,11 @@ $('th').max = Math.max(2, navigator.hardwareConcurrency || 4);
 // A website cannot start a program on your computer: mining controls only work on the dashboard served by your own node.
 if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) {
   $('mcard').innerHTML = '<h3>Mining <span class="pill warn">desktop app</span></h3><p class="mut">Mining runs on your own computer, not in this website (a browser cannot start a program on your PC). Install the free <b>Veylon Miner</b> desktop app with the 1-click installer, open it, click <b>Use Local Node Wallet Address</b> and then <b>Start Mining</b>.</p><div class="row" style="margin-top:12px"><a class="btn" href="download.html">Get the Veylon Miner app</a></div>';
+  // on an Android phone the thing to get is the Android app, straight from this site
+  if (veyOS() === 'android') veyPackage('android').then(p => {
+    $('mcard').innerHTML = '<h3>Mining</h3><p class="mut">On this phone, mining happens in the Veylon Android app, while it is open.</p><div class="row" style="margin-top:12px"><a class="btn" download>Download the Android app</a></div>';
+    $('mcard').querySelector('a').href = p.url; $('mcard').append(veySafety(p));
+  }).catch(() => {});
   $('about').textContent = 'This is a public page: it only reads chain data. To mine, run Veylon on your own computer.';
   ['a-hr', 'a-bf'].forEach(i => { $(i).parentElement.style.display = 'none'; });  // those are this computer's figures
 }
