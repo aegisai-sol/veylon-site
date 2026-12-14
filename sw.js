@@ -2,12 +2,12 @@
 // Images are cache-first. Pages, code and the node list are network-first (cache only as fallback),
 // so a fix reaches you at once. Live chain data comes from other origins or /api/ and is never cached,
 // and nothing outside SHELL is ever stored. Keys and passwords never pass through here.
-const CACHE = 'veylon-site-v8-2026-12-14';
+const CACHE = 'veylon-site-v9-2026-12-14';
 const SHELL = ['./', './index.html', './home.html', './download.html', './explorer.html', './storage.html', './operators.html', './compare.html', './forge.html', './manifest.webmanifest',
   './network.json', './seedlist-mainnet.json', './assets/site.css', './assets/site.js', './assets/install.js', './assets/splash.css', './assets/splash.js',
   './assets/explorer.css', './assets/explorer.js', './assets/explorer-net.js', './assets/explorer-viz.js',
-  './assets/home.css', './assets/home.js', './assets/orb.js', './assets/compare.js', './assets/favicon.svg', './assets/veylon-logo.svg',
-  './assets/logo-192.png', './assets/logo-512.png', './assets/logo-maskable-512.png', './assets/favicon.png', './assets/apple-touch-icon.png'];
+  './assets/home.css', './assets/home.js', './assets/orb.js', './assets/compare.js', './assets/favicon.svg', './assets/veylon-logo.svg', './assets/veylon-orb-art.webp',
+  './assets/logo.webp', './assets/logo-192.png', './assets/logo-512.png', './assets/logo-maskable-512.png', './assets/favicon.png', './assets/apple-touch-icon.png'];
 const KNOWN = new Set(SHELL.map(u => new URL(u, self.location).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)
   .then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));

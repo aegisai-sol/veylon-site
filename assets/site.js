@@ -34,7 +34,7 @@ function veyHeader(active) {
   const h = document.createElement('header'); h.className = 'top';
   const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
   const inMore = active !== 'home.html' && VEY_MORE.some(m => m[0] === active);
-  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/veylon-logo.svg" alt="" width="28" height="28">Veylon</a>
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_NAV.map(link).join('')}
     <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}</div></div>

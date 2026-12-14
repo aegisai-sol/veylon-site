@@ -7,7 +7,7 @@
   cta.textContent = (phone ? 'Get the wallet for ' : 'Download for ') + VEY_OS_NAME[os];
   if (phone) cta.href = 'wallet/';
 
-  const orb = VeyOrb.create($('orb'), [...document.querySelectorAll('.orbnodes a')]);
+  const orb = VeyOrb.create($('orb'));
   let blocks = [], tip = null, busy = false;
   const num = n => Number(n || 0).toLocaleString('en-US');
   const amount = v => (Number(v || 0) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' VEY';
