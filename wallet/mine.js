@@ -2,17 +2,18 @@
 // network rule. Never starts by itself. Only the public payout address leaves the device.
 import init, {address_problem} from './miner-pkg/veylon_miner.js';
 
-veyHeader('pool.html'); veyFooter();
+const APP = !!document.body.dataset.app;       // inside the app the miner is a tab, not a page
+if (!APP) { veyHeader('pool.html'); veyFooter(); }
 const $ = id => document.getElementById(id);
 const KEY_TO = 'vey.miner.to';
 
 let payout = '';                     // the full address the running job pays
-let worker, phase = 'loading';          // loading | idle | running | paused
+let workers = [], phase = 'loading';    // loading | idle | running | paused
 let chainId = 'veylon-mainnet', difficulty = 0, netRate = 0, height = 0;
 let lastTip = '', lastJob = 0, poller = 0, busy = false, wake = null, battery = null;
 const S = {hashes: 0, activeMs: 0, since: 0, accepted: 0, stale: 0, rejected: 0, pauses: 0, prepareMs: 0, started: null, battStart: null, win: []};
 
-const walletAddr = () => { try { return JSON.parse(localStorage.getItem('vey.wallet.mainnet')).addr || ''; } catch (_) { return ''; } };
+const walletAddr = () => { try { return JSON.parse(localStorage.getItem(VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet')).addr || ''; } catch (_) { return ''; } };
 const chosen = () => ($('to-box').classList.contains('hidden') ? walletAddr() : $('to-in').value.trim());
 const isName = t => /^vey1@/i.test(t);
 let checkedName = ''; // the name and safety code the user has already seen
@@ -50,6 +51,7 @@ function paint() {
   $('night').classList.toggle('hidden', phase !== 'running');
   if (!$('night-screen').classList.contains('hidden')) $('night-text').textContent = `Mining \u00b7 ${r ? r.toFixed(r < 10 ? 1 : 0) + ' H/s' : 'preparing'} \u00b7 ${S.accepted} blocks`;
   $('to-change').disabled = $('to-in').disabled = phase === 'running';
+  if ($('threads')) $('threads').disabled = phase === 'running';
 }
 
 async function getText(path, opt) {
@@ -76,7 +78,7 @@ async function tick(force) {
       const text = await getText('/api/mining/template?address=' + encodeURIComponent(payout));
       if (phase !== 'running') return;
       lastTip = s.tip; lastJob = Date.now();
-      worker.postMessage({t: 'job', text});
+      send({t: 'job', text});
     }
   } catch (x) {
     lastTip = '';
@@ -93,24 +95,53 @@ async function submit(body) {
   paint(); tick(true);
 }
 
-function onWorker({data: d}) {
-  if (d.t === 'loaded') { phase = 'idle'; say('Ready. Press Start.'); }
+function onWorker({data: d}, from) {
+  if (d.t === 'loaded') { if (phase === 'loading') { phase = 'idle'; say('Ready. Press Start.'); } }
   // messages still in flight after Stop or a pause must not overwrite what the page says
   else if (phase !== 'running' && (d.t === 'preparing' || d.t === 'prepared')) { if (d.ms) S.prepareMs = d.ms; }
   else if (d.t === 'preparing') say(`Preparing ${d.mib} MB of work memory (once every few hours)\u2026`);
   else if (d.t === 'prepared') { S.prepareMs = d.ms; S.win = []; say('Mining.'); }
-  else if (d.t === 'need-state') getText('/api/mining/state').then(text => worker.postMessage({t: 'state', text}), () => { lastTip = ''; });
+  else if (d.t === 'need-state') getText('/api/mining/state').then(text => from.postMessage({t: 'state', text}), () => { lastTip = ''; });
   else if (d.t === 'work') { S.hashes += d.n; S.win.push([performance.now(), d.n]); if (phase === 'running' && $('msg').textContent !== 'Mining.' && !$('msg').textContent.startsWith('Block')) say('Mining.'); }
   else if (d.t === 'found') submit(d.body);
   else if (d.t === 'error') say(d.msg, 'bad');
-  else if (d.t === 'fatal') { halt('idle'); say('The miner stopped: ' + d.msg + '. This device may not have enough free memory.', 'bad'); startWorker(); }
+  else if (d.t === 'fatal') {
+    halt('idle');
+    const many = workers.length > 1;
+    if (many) $('threads').value = '1';
+    say('The miner stopped: ' + d.msg + (many ? '. Not enough free memory for more than one thread; now set to 1.' : '. This device may not have enough free memory.'), 'bad'); startWorker();
+  }
   paint();
 }
+const send = m => workers.forEach(w => w.postMessage(m));
+// One thread on the website; in the app the user picks how many, each with its own 256 MB of work memory.
 function startWorker() {
-  if (worker) worker.terminate();
-  worker = new Worker('miner-worker.js', {type: 'module'});
-  worker.onmessage = onWorker;
-  worker.onerror = () => { halt('idle'); say('The miner could not start in this browser.', 'bad'); paint(); };
+  workers.forEach(w => w.terminate()); workers = [];
+  for (let i = 0; i < (Number($('threads')?.value) || 1); i++) {
+    const w = new Worker(new URL('./miner-worker.js', import.meta.url), {type: 'module'});
+    w.onmessage = e => onWorker(e, w);
+    w.onerror = () => { halt('idle'); say('The miner could not start in this browser.', 'bad'); paint(); };
+    workers.push(w);
+  }
+}
+if ($('threads')) {
+  const max = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 2, Math.floor((navigator.deviceMemory || 4) / 2)));
+  for (let i = 1; i <= max; i++) $('threads').add(new Option(i + (i === 1 ? ' thread' : ' threads') + ' (about ' + i * 300 + ' MB)', i));
+  $('threads').onchange = () => { if (workers.length) startWorker(); };
+}
+
+// Android app only: battery and temperature from the system.
+let tempC = null;
+function readBattery() {
+  if (!window.VeyAndroid || !VeyAndroid.battery) return false;
+  const b = JSON.parse(VeyAndroid.battery());
+  battery = {level: b.level / 100, charging: b.charging}; tempC = b.tempC;
+  $('st-batt').textContent = `Battery ${b.level}%${b.charging ? ', charging' : ''}, ${tempC.toFixed(1)} \u00b0C`;
+  if (phase !== 'running') return true;
+  if (!b.charging && b.level <= 20) { halt('idle'); say('Stopped: battery is at 20%.', 'bad'); }
+  else if (tempC >= 45) { halt('idle'); say(`Stopped: the battery is at ${tempC.toFixed(0)} \u00b0C. Let the phone cool down.`, 'bad'); }
+  else if (tempC >= 42) say(`The phone is getting hot (${tempC.toFixed(0)} \u00b0C). Lower the effort or stop.`, 'bad');
+  return true;
 }
 
 const app = window.VeyAndroid && window.VeyAndroid.keepAwake ? window.VeyAndroid : null;   // inside the Android app
@@ -127,7 +158,7 @@ async function keepAwake() {
 function halt(next) {
   if (phase === 'running') S.activeMs += performance.now() - S.since;
   phase = next; clearInterval(poller); S.win = [];
-  if (worker) worker.postMessage({t: 'pause'});
+  send({t: 'pause'});
   if (wake) { wake.release().catch(() => {}); wake = null; }
   if (app) app.keepAwake(false, false);
   night(false);
@@ -163,11 +194,14 @@ async function begin() {
   if (problem) return say('That address is not valid: ' + problem, 'bad');
   payout = to;
   if (!$('to-box').classList.contains('hidden')) localStorage.setItem(KEY_TO, typed); else localStorage.removeItem(KEY_TO);
+  readBattery();
   if (battery && !battery.charging && battery.level <= 0.2) return say('Battery is at 20% or less. Plug in the charger first.', 'bad');
+  if (tempC >= 45) return say('The phone is too hot to start mining. Let it cool down.', 'bad');
+  if (APP && !S.started && !confirm('Mining works the processor hard: the phone gets warm and the battery drains fast. It runs only while the app is open. It is not an income and a reward may never come. Start?')) return;
   if (!S.started) { S.started = new Date(); S.battStart = battery && Math.round(battery.level * 100); }
   phase = 'running'; S.since = performance.now(); lastTip = '';
   say('Getting work from the network\u2026');
-  worker.postMessage({t: 'run', v: $('effort').value / 100});
+  send({t: 'run', v: $('effort').value / 100});
   poller = setInterval(() => { tick(); paint(); }, 3000);
   keepAwake(); paint(); tick(true);
 }
@@ -178,7 +212,7 @@ function report() {
     'Date: ' + new Date().toISOString(),
     'Device and browser: ' + navigator.userAgent,
     'Opened as installed app: ' + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no'),
-    'Effort: ' + $('effort').value + '%',
+    'Effort: ' + $('effort').value + '%, threads: ' + workers.length,
     'Time mining: ' + clock(secs),
     'Average speed: ' + (secs ? (S.hashes / secs).toFixed(1) : '0') + ' H/s (' + S.hashes + ' hashes)',
     'Work memory preparation: ' + (S.prepareMs / 1000).toFixed(1) + ' s',
@@ -187,11 +221,11 @@ function report() {
     'Chain: ' + chainId + ', block ' + height + ', difficulty ' + difficulty,
     'Battery at start: ' + (S.battStart == null ? '___ % (fill in)' : S.battStart + ' %'),
     'Battery now: ' + (battery ? Math.round(battery.level * 100) + ' %' + (battery.charging ? ' (charging)' : '') : '___ % (fill in)'),
-    'How warm (cool / warm / hot): ___ (fill in)'].join('\n');
+    tempC == null ? 'How warm (cool / warm / hot): ___ (fill in)' : 'Battery temperature now: ' + tempC.toFixed(1) + ' C'].join('\n');
 }
 
 $('go').onclick = () => { if (phase === 'running') { halt('idle'); say('Stopped.'); } else begin(); };
-$('effort').oninput = () => { $('effort-v').textContent = $('effort').value + '%'; S.win = []; if (phase === 'running') worker.postMessage({t: 'duty', v: $('effort').value / 100}); };
+$('effort').oninput = () => { $('effort-v').textContent = $('effort').value + '%'; S.win = []; if (phase === 'running') send({t: 'duty', v: $('effort').value / 100}); };
 $('to-change').onclick = () => { $('to-box').classList.toggle('hidden'); showTo(); };
 $('night').onclick = () => night(true);
 $('night-screen').onclick = () => night(false);
@@ -207,7 +241,10 @@ document.addEventListener('visibilitychange', () => {
 const saved = localStorage.getItem(KEY_TO) || '';
 if (saved || !walletAddr()) { $('to-box').classList.remove('hidden'); $('to-in').value = saved; }
 showTo(); paint();
-if (navigator.getBattery) navigator.getBattery().then(b => {
+// the app calls this after a wallet is created or restored
+window.veyMiner = {refresh: () => { if (phase !== 'running' && !localStorage.getItem(KEY_TO) && walletAddr()) $('to-box').classList.add('hidden'); showTo(); }};
+if (readBattery()) setInterval(readBattery, 5000);
+else if (navigator.getBattery) navigator.getBattery().then(b => {
   battery = b;
   const f = () => {
     $('st-batt').textContent = `Battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`;

@@ -100,7 +100,7 @@ function view(part) { for (const p of ['h-mine', 'h-get', 'h-pick', 'h-confirm']
 export async function refreshName() {
   note('h-err');
   try { PARAMS = await nodeJson('/api/handle-params/' + ctx.wallet().account_id()); }
-  catch (e) { PARAMS = {enabled: false}; if (e.status !== 404) { note('h-state', 'Cannot check short names right now.'); view(''); return; } }
+  catch (e) { PARAMS = {enabled: false}; if (e.status !== 404) return offlineName(); }
   if (!PARAMS.enabled) { note('h-state', INACTIVE); view(''); return; }
   if (!PARAMS.current) { note('h-state', 'Get a short name you can say aloud. It is free and needs no balance.'); view('h-get'); return; }
   const name = PARAMS.current.name;
@@ -113,8 +113,23 @@ export async function refreshName() {
     const own = MINE.address === ctx.wallet().address();
     note('h-where', !MINE.active ? 'Turned off: nobody can pay this name now.' : own ? '' : 'This name currently pays another address, not this wallet.');
     show('h-card-b', own && MINE.active);
+    show('h-off', true); show('h-move', true);
+    if (own && MINE.active) localStorage.setItem(nameKey(), JSON.stringify({name, fingerprint: MINE.fingerprint, account: ctx.wallet().account_id()}));
+    else localStorage.removeItem(nameKey());
     view('h-mine');
   } catch (e) { note('h-state', 'Your name ' + name + ' could not be verified: ' + e.message); view(''); }
+}
+
+const nameKey = () => ctx.key + '.myname';
+// No node: show the name this device verified last time, so it can still be read out.
+function offlineName() {
+  let c = null; try { c = JSON.parse(localStorage.getItem(nameKey())); } catch (_) {}
+  if (!c || c.account !== ctx.wallet().account_id()) { note('h-state', 'Cannot check short names right now.'); view(''); return; }
+  MINE = null;
+  note('h-state', 'Offline: your name as verified on the last connection.');
+  $('h-name').textContent = c.name; $('h-fp').textContent = c.fingerprint;
+  note('h-where'); show('h-card-b', false); show('h-off', false); show('h-move', false);
+  view('h-mine');
 }
 
 async function pick() {
@@ -157,11 +172,13 @@ export function initNames(context) {
   $('h-back').onclick = () => refreshName();
   $('h-claim').onclick = () => PICK && sendNameTx(p => ctx.wallet().build_handle_claim(p.tier, PICK.counter, p.anchor, p.pow_bits), 'Done. ' + PICK.name + ' is yours.');
   $('h-off').onclick = () => {
+    if (!MINE) return;
     const on = !MINE.active;
     if (!confirm(on ? 'Turn your name on again?' : 'Turn your name off? Nobody will be able to pay it until you turn it on.')) return;
     sendNameTx(p => ctx.wallet().build_handle_update(MINE.name, MINE.address, on, p.current.seq + 1, p.anchor, p.pow_bits), on ? 'The name is on again.' : 'The name is off.');
   };
   $('h-move').onclick = () => {
+    if (!MINE) return;
     const to = $('h-to').value.trim().replace(/\s+/g, '');
     if (!to) return note('h-err', 'Paste the full address the name should pay.');
     if (!confirm('Point ' + MINE.name + ' to ...' + to.slice(-12) + '? All new payments to the name will go there.')) return;

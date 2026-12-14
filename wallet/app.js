@@ -11,6 +11,7 @@ const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-
 const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
 const err = (id, m) => { const e = $(id); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
 const SW_VERSION = 2;
+const APP = !!document.body.dataset.app; // the standalone app page (app/), not the website wallet
 
 // ---------- 24-word seed phrase (BIP-39 English, bip39-en.js) + backup file ----------
 // The 24 words encode the same 32-byte recovery key (64 hex chars) that the wallet already uses.
@@ -110,6 +111,54 @@ async function unlock(pw) {
   if (kdfOf(s) !== 'argon2id') { const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)}; await persist(); }
 }
 
+// ---------- payments signed while offline (app only) ----------
+// The signed payment is kept encrypted on the device and sent when a node answers. Only one can wait
+// at a time, so two payments can never be signed over the same coins.
+let OUT = null, flushing = false;
+const netError = e => e instanceof TypeError || /TimeoutError|AbortError/.test(e && e.name) || /No Veylon node reachable/.test(e && e.message);
+const outboxKey = KEY + '.outbox';
+async function saveOutbox() { if (OUT) await saveState(outboxKey, AES.key, JSON.stringify(OUT)); else await dropState(outboxKey); }
+async function loadOutbox() { OUT = null; if (APP) try { OUT = JSON.parse(await loadState(outboxKey, AES.key)); } catch (_) {} renderOutbox(); }
+function renderOutbox() {
+  if (!APP) return;
+  $('ob-box').classList.toggle('hidden', !OUT);
+  if (!OUT) return;
+  $('ob-what').textContent = OUT.amt + ' VEY to ' + (OUT.payee || OUT.to.slice(0, 14) + '\u2026' + OUT.to.slice(-10));
+  $('ob-note').textContent = OUT.note || 'Signed on this device ' + new Date(OUT.at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) + '. It is sent when a node answers.';
+}
+const outboxBusy = id => { if (OUT) err(id, 'A signed payment is still waiting to be sent. Send or delete it first (on the Home tab).'); return !!OUT; };
+async function flushOutbox() {
+  if (!OUT || !W || flushing) return;
+  flushing = true; $('ob-send').disabled = true;
+  const note = m => { if (OUT) OUT.note = m; renderOutbox(); };
+  try {
+    await sync();
+    let r;
+    try { r = await veyPost('/api/submit', OUT.tx); }
+    catch (e) {
+      if (netError(e)) return note('No connection yet. It will be sent automatically.');
+      if (/unknown or expired anchor/i.test(e.message)) {
+        // too old for the chain: nodes check spent coins first, so signing it again cannot pay twice
+        W.clear_pending();
+        OUT.tx = W.build_send(OUT.to, OUT.amt, OUT.fee, OUT.memo); OUT.at = Date.now();
+        await persist(); await saveOutbox();
+        r = await veyPost('/api/submit', OUT.tx);
+      } else if (/already committed|already spent|double spend/i.test(e.message)) {
+        OUT = null; await saveOutbox(); renderOutbox(); await sync();
+        return err('s-ok', 'These coins are already spent on the network: the waiting payment (or another one from this wallet) went through. Check your balance.');
+      } else return note('The network refused it: ' + e.message + '. Delete it and make a new payment.');
+    }
+    OUT = null; await saveOutbox(); await persist(); render(); renderOutbox();
+    err('s-ok', 'The saved payment was sent. Transaction ' + r.tx_hash.slice(0, 16) + '... is waiting for a block.');
+    waitTx(r.tx_hash);
+  } catch (e) { note('Not sent yet: ' + (e.message || e)); }
+  finally { flushing = false; $('ob-send').disabled = false; }
+}
+async function dropOutbox() {
+  if (!OUT || flushing || !confirm('Delete the waiting payment? It was not confirmed by the network.')) return;
+  OUT = null; await saveOutbox(); W.clear_pending(); await persist(); render(); renderOutbox();
+}
+
 // ---------- sync with the node ----------
 async function sync() {
   if (syncing) return; syncing = true; err('m-err');
@@ -124,7 +173,12 @@ async function sync() {
     try { await veyEndpoint(); } catch (_) { online = false; }
     if (online) {
       $('m-node').classList.add('hidden'); $('st-node').textContent = 'Connected to ' + VEY.endpoint;
+      if (APP) $('m-err').classList.remove('info');
       if (failed) err('m-err', 'Cannot sync: ' + (failed.message || failed) + ' Try again in a minute, or choose another node in Settings.');
+    } else if (APP && (!navigator.onLine || VEY.tried.every(t => t[1] === 'not answering'))) {
+      $('st-node').textContent = 'Offline'; $('m-node').classList.add('hidden');
+      err('m-err', 'Offline. The balance is from the last sync. You can still view your address and sign a payment; it is sent when you are back online.');
+      $('m-err').classList.add('info');
     } else {
       $('st-node').textContent = 'No node is answering'; veyNodeHelp($('m-node'), sync);
     }
@@ -175,7 +229,7 @@ function coinUi() {
 }
 let combining = false;
 async function combine() {
-  if (combining) return; combining = true;
+  if (outboxBusy('s-err') || combining) return; combining = true;
   const btn = $('s-comb'), msg = t => $('s-comb-msg').textContent = t;
   btn.disabled = true; $('s-go').disabled = true; err('s-err'); err('s-ok');
   let sent = 0;
@@ -209,14 +263,19 @@ function feeUi() { $('s-fee').value = $('s-fee').value || (MINFEE / 1e9).toStrin
 // ---------- views ----------
 async function openMain() {
   show('v-main'); render(); feeUi(); sessionOpened();
+  await loadOutbox();
   $('st-node').textContent = 'checking...';
   veyEndpoint().then(e => $('st-node').textContent = 'Connected to ' + e).catch(e => $('st-node').textContent = e.message);
   await sync();
   coins(); tokens(); refreshName();
+  flushOutbox();
 }
 async function coins() {
   let s = null; try { s = await veyApi('/api/status'); } catch (_) {}
   const R = '../';
+  if (APP && !(s && s.faucet)) return void ($('coins-body').innerHTML = `<p><b>Mainnet has no faucet and no premine.</b> New VEY are created only by mining (no sale, no dev fee).</p>
+     <p>Ways to get VEY:</p><ol><li>Ask someone to send to your name or address (Receive tab).</li><li>Mine: the light miner in this app (slow, no promise of any reward), or Veylon Miner on a computer.</li></ol>
+     <button class="btn block" type="button" data-go="miner">Open the miner</button>`);
   $('coins-body').innerHTML = (s && s.faucet) ? `<p>This node offers a test faucet.</p><button class="btn" id="fc-go">Get free test coins</button><p id="fc-msg" class="small mut"></p>` :
     `<p><b>Mainnet has no faucet and no premine.</b> New VEY are created only by mining (no sale, no dev fee). The easiest way to get VEY:</p>
      <ol><li>Install <a href="${R}download.html">Veylon Node &amp; Miner</a> on a computer (Windows or Linux, 4 GB RAM or more).</li>
@@ -232,6 +291,7 @@ async function send() {
   const typed = $('s-to').value.trim(), amt = $('s-amt').value.trim(), fee = ($('s-fee').value || '').trim() || String(MINFEE / 1e9);
   if (!(Number(amt) > 0)) return err('s-err', 'Enter an amount greater than 0.');
   if (!typed) return err('s-err', 'Enter the recipient.');
+  if (outboxBusy('s-err')) return;
   $('s-go').disabled = true;
   try {
     await sync();
@@ -244,13 +304,22 @@ async function send() {
     await new Promise(r => setTimeout(r, 30));
     const tx = W.build_send(to, amt, fee, ($('s-memo').value || ''));
     $('s-go').textContent = 'Broadcasting...';
-    const r = await veyPost('/api/submit', tx);
+    let r;
+    try { r = await veyPost('/api/submit', tx); }
+    catch (e) {
+      if (!APP || !netError(e)) throw e;
+      OUT = {tx, to, amt, fee, memo: $('s-memo').value || '', payee: who.payee ? who.payee.name : '', at: Date.now()};
+      await persist(); await saveOutbox(); render(); renderOutbox();
+      rememberPaid(who.payee); clearCheck();
+      $('s-to').value = ''; $('s-amt').value = '';
+      return err('s-ok', 'Signed and saved on this device. It is sent when you are back online (see Home).');
+    }
     await persist(); render();
     rememberPaid(who.payee); clearCheck();
     err('s-ok', 'Sent' + (who.payee ? ' to ' + who.payee.name : '') + '. Transaction ' + r.tx_hash.slice(0, 16) + '... is waiting for a block.');
     $('s-to').value = ''; $('s-amt').value = '';
     waitTx(r.tx_hash);
-  } catch (e) { err('s-err', 'Not sent: ' + (e.message || e)); W.clear_pending(); clearCheck(); }
+  } catch (e) { err('s-err', 'Not sent: ' + (APP && netError(e) && /^vey1@|\.vey$/i.test(typed) ? 'you are offline, and a name must be checked online. Paste the full address instead.' : e.message || e)); W.clear_pending(); clearCheck(); }
   finally { $('s-go').disabled = false; if ($('s-go').textContent.endsWith('...')) $('s-go').textContent = 'Send'; }
 }
 async function waitTx(h) {
@@ -268,6 +337,7 @@ async function tokens() {
 }
 async function submitBuilt(build, okId, errId, label) {
   err(errId); err(okId);
+  if (outboxBusy(errId)) return;
   try {
     await sync();
     await new Promise(r => setTimeout(r, 30));
@@ -421,7 +491,7 @@ function lockKeys(soft) {
 }
 function forget() {
   if (!confirm('Remove this wallet from this device? Without your recovery key the coins are lost forever.')) return;
-  localStorage.removeItem(KEY); dropState(KEY).finally(() => location.reload());
+  localStorage.removeItem(KEY); Promise.all([dropState(KEY), dropState(outboxKey)]).finally(() => location.reload());
 }
 async function main() {
   try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
@@ -483,6 +553,11 @@ async function main() {
   $('r-full-b').onclick = () => { const h = $('r-addr').classList.toggle('hidden'); $('r-full-b').textContent = h ? 'Show full address' : 'Hide full address'; };
   $('s-go').onclick = send; $('s-comb').onclick = combine; $('s-fee').onchange = coinUi; $('f-go').onclick = forgeCreate; domInit(); $('ts-go').onclick = tokenSend;
   $('st-node-b').onclick = () => veyRpcDialog();
+  if (APP) {
+    $('ob-send').onclick = flushOutbox; $('ob-del').onclick = dropOutbox;
+    addEventListener('online', () => { if (W) { VEY.bad.clear(); VEY.endpoint = null; sync().then(() => { flushOutbox(); refreshName(); }); } });
+    setInterval(() => { if (!document.hidden) flushOutbox(); }, 20000);
+  }
   $('st-seed-b').onclick = async () => { const pw = prompt('Enter your wallet password to show the recovery phrase'); if (!pw) return; try { const s = JSON.parse(localStorage.getItem(KEY)); await deriveKey(pw, unb64(s.salt), kdfOf(s)).then(k => crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(s.iv)}, k, unb64(s.ct))); ST = await makeBackup(W.seed()); renderWords('st-words', ST.words); $('st-hex').textContent = ST.hex; $('st-msg').textContent = ''; $('st-seed-box').classList.remove('hidden'); } catch (_) { alert('Wrong password.'); } };
   $('st-vk').onclick = () => { const o = $('st-out'); o.textContent = W.viewing_key(); o.classList.remove('hidden'); };
   $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };

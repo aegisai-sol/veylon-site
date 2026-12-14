@@ -28,22 +28,22 @@
   <li><b>No rule changes.</b> Versions 2.5.0 and newer follow the short names rule that started at block 10,080. Older versions need this update.</li>
  </ul>
  <p class="small mut">Programs are not OS code-signed yet, so Windows may show a SmartScreen warning: check the SHA-256. Shielded payments are not zero-knowledge yet. Bridges and staking are not operating, and there are no storage rewards. <a href="review.html">Security</a></p>
- <p class="small mut">Desktop apps 2.3.0 and newer update themselves: close and reopen them, or wait for the next check. The Android app 2.5.2 keeps the wallet unlocked while you move between sections and adds Back and Lock buttons: install it over the old one. Your wallet and blockchain data stay where they are.</p>
+ <p class="small mut">Desktop apps 2.3.0 and newer update themselves: close and reopen them, or wait for the next check. The Android app 2.6.0 is a full app of its own, with offline signing and a light miner: install it over the old one. Your wallet stays where it is.</p>
 </div></section>
 
 <section id="install"><h2>Install the app</h2>
-<p class="mut">Wallet, explorer, .vey domains and tokens on your phone. No app store. The phone app is a light client: it can mine lightly while it stays open and pauses when you leave it. It does not run a node and sends no notifications.</p>
+<p class="mut">A full app on your phone: wallet, your free name, explorer and a light miner. No app store. It opens, unlocks and signs a payment without a connection, and sends it when you are back online. The miner works only while the app is open. The app does not run a node and sends no notifications.</p>
 <div class="inst">
  <div class="card" id="i-ios"><h3>iPhone</h3>
-  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Open this page in <b>Safari</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/></svg><span>Tap <b>Share</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Tap <b>Add to Home Screen</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Add</b>. Open Veylon from your Home Screen.</span></li></ol>
-  <p class="small mut">This is the web app. There is no iPhone file to install directly. Create or restore your wallet inside the installed app: iPhone keeps its storage apart from Safari.</p>
-  <a class="btn big block" href="wallet/">Open the web app</a></div>
+  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Open the <a href="app/">Veylon app</a> in <b>Safari</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/></svg><span>Tap <b>Share</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Tap <b>Add to Home Screen</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Add</b>. Open Veylon from your Home Screen.</span></li></ol>
+  <p class="small mut">The same app as on Android, installed from Safari. There is no iPhone file and no App Store. Create or restore your wallet inside the installed app: iPhone keeps its storage apart from Safari. An older Veylon icon on your Home Screen keeps working.</p>
+  <a class="btn big block" href="app/">Open the Veylon app</a></div>
  <div class="card" id="i-android"><h3>Android</h3>
   <!--APK-->
   <h4>The Android app (APK file)</h4>
   <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Tap <b>Download APK</b> below. Only from this page.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Open the downloaded file.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg><span>If asked, allow <b>Install unknown apps</b> for your browser.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Install</b>.</span></li></ol>
-  <a class="btn big block" href="downloads/veylon-2.5.2-android.apk" download>Download APK 2.5.2</a>
-  <p class="small mut">Version 2.5.2, 1140 KB (1,167,229 bytes), Android 8.0 or newer. SHA-256:<br><span class="sha">5da7aff7a5a213ee01712c0d898c07681e2f3f66feb69f1c4052934a6084d2f6</span></p>
+  <a class="btn big block" href="downloads/veylon-2.6.0-android.apk" download>Download APK 2.6.0</a>
+  <p class="small mut">Version 2.6.0, 1160 KB (1,187,980 bytes), Android 8.0 or newer. SHA-256:<br><span class="sha">bd97b9ce5dfeccc409c7cd73af98e59c7a738937324768996b35825b6df84599</span></p>
   <p class="small mut"><b>Play Protect warning:</b> Android may say it does not know this app or its developer, because the app is not on Google Play. Install it only if you downloaded it here. <a href="review.html">Security</a></p>
   <p class="small mut"><b>Never install a Veylon APK from another site, a chat or a message.</b> The app checks for a new version when you open it (from 2.5.1) and in Settings, and accepts only a signed list and a matching file.</p>
   <!--/APK-->

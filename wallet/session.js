@@ -126,7 +126,8 @@ function listen(w, inFrame) {
 }
 
 // ---------- locking ----------
-const mining = () => { try { return frame.contentWindow.document.querySelector('#go').textContent === 'Stop'; } catch (_) { return false; } };
+const stopShown = d => { try { return d.querySelector('#go').textContent === 'Stop'; } catch (_) { return false; } };
+const mining = () => stopShown(document) || stopShown(frame && frame.contentDocument); // the app has the miner on its own page
 export function lockNow() {
   if (!api.isUnlocked()) return;
   const n = here().n;
@@ -140,7 +141,7 @@ function checkIdle() {
   if (!mining()) return lockNow();
   // The light miner needs no keys: wipe them and let it go on; the wallet itself shows the unlock screen.
   api.lock(true);
-  overlay.querySelector('[data-a=lock]').classList.add('hidden');
+  if (overlay) overlay.querySelector('[data-a=lock]').classList.add('hidden');
 }
 
 export function initSession(hooks) {

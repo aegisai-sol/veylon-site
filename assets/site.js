@@ -82,7 +82,8 @@ async function veyEndpoints() {
   const c = await veyCfg(), out = [];
   const custom = localStorage.getItem(veyRpcKey()); if (custom) out.push(custom.replace(/\/$/, ''));
   // only a page served by a node answers on its own origin; static hosting does not
-  if (location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io')) out.push(location.origin);
+  // (the Android app serves its own files from appassets.androidplatform.net)
+  if (location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io') && location.hostname !== 'appassets.androidplatform.net') out.push(location.origin);
   if (VEY.net === 'mainnet') {
     // Public website: public nodes first, so it opens without any node of your own and without a
     // browser "local network" prompt. A page served from this computer uses the local node first.

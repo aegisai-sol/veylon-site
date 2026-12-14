@@ -4,6 +4,7 @@
   const R = VEY.root, os = veyOS();
   if (location.hostname === 'appassets.androidplatform.net') return;   // already inside the Android app
   if (window.name === 'vey-inapp') return;   // shown inside the wallet, which has its own bars
+  if (document.body.dataset.app) return;     // the app page is already the app
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const DISMISS = 'vey.install.dismissed';
   let prompt_ = null;
