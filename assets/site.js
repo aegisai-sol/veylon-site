@@ -50,7 +50,15 @@ function veyHeader(active) {
     h.querySelector('.wrap').prepend(back);
   }
   const nav = h.querySelector('nav'), bg = h.querySelector('.burger'), more = h.querySelector('.more'), mb = more.querySelector('button');
-  bg.onclick = () => { nav.classList.toggle('open'); bg.setAttribute('aria-expanded', nav.classList.contains('open')); };
+  // The phone menu must end above the bottom bar and the browser's own bars, so its last item can be scrolled to.
+  const fitMenu = () => {
+    if (!nav.classList.contains('open') || getComputedStyle(bg).display === 'none') { nav.style.maxHeight = ''; return; }
+    const bar = document.querySelector('.tabbar'), seen = window.visualViewport ? visualViewport.height : innerHeight;
+    nav.style.maxHeight = Math.max(160, seen - nav.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0)) + 'px';
+  };
+  bg.onclick = () => { nav.classList.toggle('open'); bg.setAttribute('aria-expanded', nav.classList.contains('open')); fitMenu(); };
+  addEventListener('resize', fitMenu); addEventListener('scroll', fitMenu, {passive: true});
+  if (window.visualViewport) visualViewport.addEventListener('resize', fitMenu);
   const closeMore = () => { more.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); };
   mb.onclick = ev => { ev.stopPropagation(); more.classList.toggle('open'); mb.setAttribute('aria-expanded', more.classList.contains('open')); };
   document.addEventListener('click', ev => { if (!more.contains(ev.target)) closeMore(); });
