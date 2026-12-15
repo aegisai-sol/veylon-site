@@ -2,7 +2,7 @@
 // It draws the TESTNET banner, the developer menu and Exit, and asks for the confirmation
 // when a page is opened without it (a shared link, a bookmark).
 'use strict';
-const DEV_PAGES = [['', 'Home'], ['explorer.html', 'Explorer'], ['faucet.html', 'Faucet'], ['wallet.html', 'Test wallet'], ['tools.html', 'L2 · DEX · Bridge'], ['api.html', 'API & docs']];
+const DEV_PAGES = [['', 'Home'], ['explorer.html', 'Explorer'], ['faucet.html', 'Faucet'], ['wallet.html', 'Test wallet'], ['capsule.html', 'Capsule test'], ['tools.html', 'L2 · DEX · Bridge'], ['api.html', 'API & docs']];
 // One tap out: forget the confirmation and show the public site again.
 function devExit(page) {
   sessionStorage.removeItem(VEY_DEV_FLAG);
