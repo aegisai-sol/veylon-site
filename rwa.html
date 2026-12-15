@@ -25,7 +25,7 @@
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('rwa.html'); veyFooter();</script>
 <script>const q = id => document.getElementById(id);
-function upd() { q('out').textContent = JSON.stringify({standard: 'VRC-4', version: 1, network: 'testnet-v2', name: q('a-name').value, symbol: q('a-sym').value.toUpperCase(), units: +q('a-units').value, issuer: q('a-iss').value, jurisdiction: q('a-jur').value, document_sha256: q('a-hash').value || null,
+function upd() { q('out').textContent = JSON.stringify({standard: 'VRC-4', version: 1, network: 'testnet-v3', name: q('a-name').value, symbol: q('a-sym').value.toUpperCase(), units: +q('a-units').value, issuer: q('a-iss').value, jurisdiction: q('a-jur').value, document_sha256: q('a-hash').value || null,
   rules: {allowlist_only: q('r-allow').checked, allowlist: q('r-list').value.split(/\s+/).filter(Boolean), freeze_authority: q('r-freeze').checked, redeemable: q('r-redeem').checked, attestor: q('r-att').value || null}, status: 'preview: VRC-4 module not activated on chain'}, null, 1); }
 q('a-doc').onchange = async e => { const f = e.target.files[0]; if (!f) return; const h = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); q('a-hash').value = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); upd(); };
 document.querySelectorAll('input,textarea').forEach(i => i.oninput = i.onchange = i.onchange || upd); upd();</script>

@@ -5,7 +5,8 @@
 const IDLE_KEY = 'vey.wallet.idle';                 // minutes; only a preference
 const IDLE_CHOICES = [5, 15, 30, 60, 360];
 const ROOT = new URL('../', location.href).pathname;
-const WALLET = [ROOT + 'wallet/', ROOT + 'wallet/index.html'];
+// the page that holds the unlocked keys: the wallet, or the test wallet of Developer Mode
+const WALLET = document.body.dataset.dev === '1' ? [ROOT + 'dev/wallet.html'] : [ROOT + 'wallet/', ROOT + 'wallet/index.html'];
 const IN_APP = location.hostname === 'appassets.androidplatform.net'; // the Android shell opens other pages outside
 const FRAME = 'vey-inapp';
 const $ = id => document.getElementById(id);

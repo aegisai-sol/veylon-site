@@ -5,7 +5,13 @@ import {b64, unb64, saveState, loadState, dropState} from './store.js';
 import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName, review} from './handles.js';
 import {initSession, sessionOpened, lockNow, openTab} from './session.js';
 const $ = id => document.getElementById(id);
-const KEY = VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test chain wallet never mixes with the real one
+const DEV = document.body.dataset.dev === '1'; // the Developer Mode test wallet (dev/wallet.html): testnet only, its own keys
+const KEY = DEV ? 'vey.wallet.devtest' : VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test wallet never mixes with the real one
+const BACKUP_FILE = DEV ? 'veylon-TESTNET-seed-backup.txt' : 'veylon-seed-backup.txt';
+// One seed gives the same account on both networks, so the start of the address (after vey1/veyt1) shows a shared seed.
+const keyPart = a => String(a || '').replace(/^veyt?1/, '').slice(0, 130);
+const usesMainnetKeys = addr => { try { return keyPart(JSON.parse(localStorage.getItem('vey.wallet.mainnet')).addr) === keyPart(addr); } catch (_) { return false; } };
+const SHARED_KEYS = 'This recovery phrase belongs to the mainnet wallet in this browser. The test wallet must have its own keys: create a new test wallet.';
 const OLD_TESTNET_KEY = 'vey.wallet.testnet-v2'; // a testnet v2 wallet saved earlier in this browser is kept untouched
 const VIEWS = ['v-loading', 'v-welcome', 'v-create', 'v-backup', 'v-unlock', 'v-main'];
 const show = v => VIEWS.forEach(x => $(x).classList.toggle('hidden', x !== v));
@@ -29,7 +35,7 @@ async function copyText(t) {
 }
 function backupFileText(b) {
   const lines = b.words.split(' ').map((w, i) => String(i + 1).padStart(2, ' ') + '. ' + w);
-  return ['Veylon wallet backup', '====================', '',
+  return [DEV ? 'Veylon TESTNET wallet backup (test coins, no value). Never use this phrase for a mainnet wallet.' : 'Veylon wallet backup', '====================', '',
     'Created: ' + new Date().toISOString(),
     'Wallet address: ' + b.addr, '',
     '24-word seed phrase (BIP-39 English, in order):', ...lines, '',
@@ -43,7 +49,7 @@ function backupFileText(b) {
 }
 function saveBackupFile(b) {
   const url = URL.createObjectURL(new Blob([backupFileText(b)], {type: 'text/plain;charset=utf-8'}));
-  const a = document.createElement('a'); a.href = url; a.download = 'veylon-seed-backup.txt'; a.rel = 'noopener';
+  const a = document.createElement('a'); a.href = url; a.download = BACKUP_FILE; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
@@ -186,7 +192,8 @@ async function sync() {
 }
 async function syncNode() {
     if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
-    if (VEY.testchain ? !/devnet|testnet|local/.test(GEN.chain_id) : GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
+    if (DEV) { if (GEN.chain_id !== (await veyCfg()).testnet.chain_id) throw new Error('Connected node is not the Veylon testnet (' + GEN.chain_id + ').'); }
+    else if (VEY.testchain ? !/devnet|testnet|local/.test(GEN.chain_id) : GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
     if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
     for (let i = 0; i < 500; i++) {
       const from = Number(W.synced_height()) + 1;
@@ -273,6 +280,7 @@ async function openMain() {
 async function coins() {
   let s = null; try { s = await veyApi('/api/status'); } catch (_) {}
   const R = '../';
+  if (DEV) return devCoins(s);
   if (APP && !(s && s.faucet)) return void ($('coins-body').innerHTML = `<p><b>Mainnet has no faucet and no premine.</b> New VEY are created only by mining (no sale, no dev fee).</p>
      <p>Ways to get VEY:</p><ol><li>Ask someone to send to your name or address (Receive tab).</li><li>Mine: the light miner in this app (slow, no promise of any reward), or Veylon Miner on a computer.</li></ol>
      <button class="btn block" type="button" data-go="miner">Open the miner</button>`);
@@ -285,6 +293,30 @@ async function coins() {
      <p class="small mut">Works only while the page is open and the screen is on. Slow next to a computer; no promise of any reward.</p>
      <p class="adv small mut">Mining payouts are shielded notes to the node wallet (<code>wallet.key</code> in the node folder). You can import that key here with "Restore" to see mined coins in this wallet.</p>`;
   const fb = $('fc-go'); if (fb) fb.onclick = async () => { try { const r = await veyPost('/api/faucet', {address: W.address()}); $('fc-msg').textContent = 'Sent: tx ' + r.tx_hash; } catch (e) { $('fc-msg').textContent = e.message; } };
+}
+// Test wallet only: ask the testnet faucet, then keep syncing until the coins show up.
+async function devCoins(s) {
+  const box = $('coins-body');
+  if (!s || !s.faucet) { box.innerHTML = '<p>The testnet faucet is not answering right now. Try again in a minute.</p><button class="btn sec" id="fc-re">Try again</button>'; $('fc-re').onclick = coins; return; }
+  box.innerHTML = '<p>Test coins have no value. The faucet pays one request per address every 10 minutes.</p><button class="btn big block" id="fc-go">Get test coins</button><p id="fc-msg" class="small mut" role="status"></p>';
+  $('fc-go').onclick = async () => {
+    const btn = $('fc-go'), msg = t => { $('fc-msg').textContent = t; };
+    btn.disabled = true;
+    try {
+      msg('Asking the faucet. It builds a post-quantum transaction, this can take a minute...');
+      await sync();
+      const before = JSON.parse(W.balance()).spendable;
+      const r = await veyPost('/api/faucet', {address: W.address()});
+      msg('Sent ' + fmtVey(r.amount) + ' (test coins). Transaction ' + r.tx_hash + '. Waiting for blocks...');
+      for (let i = 0; i < 48; i++) {
+        await new Promise(ok => setTimeout(ok, 5000));
+        await sync();
+        if (W && JSON.parse(W.balance()).spendable !== before) return msg('Received. Balance: ' + JSON.parse(W.balance()).spendable + ' (test coins). Transaction ' + r.tx_hash);
+      }
+      msg('Sent, not confirmed yet. Check the balance again in a few minutes. Transaction ' + r.tx_hash);
+    } catch (e) { msg(e.message || String(e)); }
+    finally { btn.disabled = false; }
+  };
 }
 async function send() {
   err('s-err'); err('s-ok');
@@ -379,7 +411,7 @@ async function tokenSend() {
 }
 // ---------- .vey domains (T7) ----------
 const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';
-const chainId = () => (GEN && GEN.chain_id) || 'veylon-mainnet';
+const chainId = () => (GEN && GEN.chain_id) || (DEV ? 'veylon-testnet-v3' : 'veylon-mainnet');
 let DOM = null, domSeq = 0, domTimer = null;
 function domQuoteLocal(name, terms) {
   // WASM: the same normalize_domain / domain_price code the chain runs
@@ -423,11 +455,12 @@ async function domCheck() {
     if (seq === domSeq) $('d-go').disabled = false;
   } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
 }
+const blockSeconds = () => VEY.net === 'mainnet' ? 10 : (GEN && GEN.params && GEN.params.target_block_ms / 1000) || 15;
 // "Before you pay": the same facts the chain applies, shown above the button
 async function domBefore(seq, q, terms, renewing) {
   const s = await veyApi('/api/status');
   if (seq !== domSeq) return;
-  const blockSec = VEY.net === 'mainnet' ? 10 : 15, len = 525600 * terms;
+  const len = 525600 * terms, blockSec = blockSeconds();
   const end = (renewing ? Number(renewing.expires_at_height) : Number(s.height)) + len;
   const days = Math.round(len * blockSec / 86400);
   $('d-b-total').textContent = fmtVey(Number(q.price_base) + Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9));
@@ -453,7 +486,7 @@ async function domRegister() {
 function domInit() {
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
-  const termDays = () => 525600 * (VEY.net === 'mainnet' ? 10 : 15) / 86400;
+  const termDays = () => 525600 * blockSeconds() / 86400;
   // live: the duration text and the price follow the slider or the typed days before the node answers
   const live = fromDays => {
     const n = parseInt($('d-terms').value, 10) || 1, days = Math.round(n * termDays());
@@ -496,18 +529,18 @@ function forget() {
 async function main() {
   try { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); }
   catch (e) { $('v-loading').innerHTML = '<h3>This browser cannot run the wallet engine</h3><p class="mut">WebAssembly failed to load: ' + veyEsc(e.message || e) + '</p>'; return; }
-  set_network(VEY.testchain ? 'devnet' : 'mainnet');
+  set_network(DEV ? 'testnet' : VEY.testchain ? 'devnet' : 'mainnet');
   if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
-  initNames({wallet: () => W, chain: () => (GEN && GEN.chain_id) || 'veylon-mainnet', key: KEY, test: !!VEY.testchain, sync});
+  initNames({wallet: () => W, chain: chainId, key: KEY, test: DEV || !!VEY.testchain, sync});
   tabs();
   initSession({isUnlocked: () => !!W, tab: showTab, lock: lockKeys});
   // a new node is picked up in place: reloading would ask for the password again
   window.veyKeepPage = () => { if (!W) return false; sync(); return true; };
-  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!DEV && 'serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
   const os = veyOS();
-  $('install-hint').textContent = os === 'ios' ? 'Install as an app: tap Share, then "Add to Home Screen".' : 'Tip: in Chrome or Edge you can install this wallet as an app (install icon in the address bar).';
+  $('install-hint').textContent = DEV ? '' : os === 'ios' ? 'Install as an app: tap Share, then "Add to Home Screen".' : 'Tip: in Chrome or Edge you can install this wallet as an app (install icon in the address bar).';
   // Android: the app itself, straight from this site
-  if (os === 'android' && location.hostname !== 'appassets.androidplatform.net') {
+  if (!DEV && os === 'android' && location.hostname !== 'appassets.androidplatform.net') {
     const hint = $('install-hint');
     hint.textContent = '';
     veyPackage('android').then(p => {
@@ -524,7 +557,7 @@ async function main() {
     if (pw.length < 8) return err('c-err', 'Password must have at least 8 characters.');
     if (pw !== $('c-pw2').value) return err('c-err', 'Passwords do not match.');
     try {
-      if (restoring) { const s = await parseRestoreInput($('c-seed').value); W = WebWallet.from_seed(s); }
+      if (restoring) { const s = await parseRestoreInput($('c-seed').value); W = WebWallet.from_seed(s); if (DEV && usesMainnetKeys(W.address())) { W = null; $('c-seed').value = ''; return err('c-err', SHARED_KEYS); } }
       else W = new WebWallet();
       const salt = crypto.getRandomValues(new Uint8Array(16)); AES = {key: await deriveKey(pw, salt), salt: b64(salt)};
       await persist(); $('c-pw').value = $('c-pw2').value = $('c-seed').value = '';
@@ -542,9 +575,9 @@ async function main() {
     clearBackupViews(); openMain();
   };
   $('bk-copy').addEventListener('click', async () => { if (!BK) return; $('bk-msg').textContent = (await copyText(BK.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });
-  $('bk-save').addEventListener('click', () => { if (!BK) return; saveBackupFile(BK); $('bk-msg').textContent = 'Saved veylon-seed-backup.txt on this device (nothing was uploaded). Move it to a safe offline place.'; });
+  $('bk-save').addEventListener('click', () => { if (!BK) return; saveBackupFile(BK); $('bk-msg').textContent = 'Saved ' + BACKUP_FILE + ' on this device (nothing was uploaded). Move it to a safe offline place.'; });
   $('st-copy').addEventListener('click', async () => { if (!ST) return; $('st-msg').textContent = (await copyText(ST.words)) ? 'Copied the 24 words. Clear your clipboard afterwards.' : 'Copy failed: write the words down or use Save.'; });
-  $('st-save').addEventListener('click', () => { if (!ST) return; saveBackupFile(ST); $('st-msg').textContent = 'Saved veylon-seed-backup.txt on this device (nothing was uploaded).'; });
+  $('st-save').addEventListener('click', () => { if (!ST) return; saveBackupFile(ST); $('st-msg').textContent = 'Saved ' + BACKUP_FILE + ' on this device (nothing was uploaded).'; });
   $('st-hide').addEventListener('click', () => { ST = null; $('st-words').textContent = ''; $('st-hex').textContent = ''; $('st-msg').textContent = ''; $('st-seed-box').classList.add('hidden'); });
   $('u-go').onclick = async () => { err('u-err'); $('u-go').disabled = true; try { await unlock($('u-pw').value); $('u-pw').value = ''; openMain(); } catch (e) { err('u-err', e.message); } $('u-go').disabled = false; };
   $('u-pw').onkeydown = e => { if (e.key === 'Enter') $('u-go').click(); };
@@ -563,8 +596,10 @@ async function main() {
   $('st-notes').onclick = () => { const o = $('st-out'); o.textContent = JSON.stringify(JSON.parse(W.notes()), null, 1); o.classList.remove('hidden'); };
   $('st-resync').onclick = async () => { W.reset_state(); await sync(); };
   const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (!s && localStorage.getItem(OLD_TESTNET_KEY)) $('legacy-hint').classList.remove('hidden');
+  if (!DEV && !s && localStorage.getItem(OLD_TESTNET_KEY)) $('legacy-hint').classList.remove('hidden');
   if (s) { $('u-addr').textContent = 'Address ' + s.addr.slice(0, 22) + '…' + s.addr.slice(-8); show('v-unlock'); } else show('v-welcome');
+  // A test wallet must never share keys with the mainnet wallet of this browser, whichever was made first.
+  if (DEV && s && usesMainnetKeys(s.addr)) { err('u-err', 'This test wallet uses the same keys as your mainnet wallet. It stays locked. Remove it below and create a new test wallet.'); $('u-go').disabled = true; $('u-pw').disabled = true; }
   window.__veyWalletReady = true;
 }
 main();

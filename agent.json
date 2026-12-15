@@ -1,18 +1,17 @@
 {
  "schema": "veylon-agent-discovery/1",
  "name": "Veylon",
- "description": "Post-quantum Layer 1 blockchain (mainnet live since 2026-12-12; testnet-v2). Machine-readable discovery for AI agents and scripts.",
- "updated": "2026-12-12",
+ "description": "Post-quantum Layer 1 blockchain (mainnet live since 2026-12-12; testnet-v3). Machine-readable discovery for AI agents and scripts.",
+ "updated": "2026-12-15",
  "network_status": {
-  "testnet-v2": {
-   "status": "public beta",
+  "testnet-v3": {
+   "status": "public test node",
    "coins_have_value": false,
    "public_seed_nodes_online": true,
-   "note": "Public read-only RPC nodes (REST /api/*, JSON-RPC POST /rpc incl. read-only eth_*). No mining or faucet on them; run your own node to mine. Local API at http://127.0.0.1:8545",
+   "note": "One public node with a faucet (GET/POST /api/faucet). Blocks are made on demand. REST /api/*. Testnet v2 retired 2026-12-15.",
    "public_rpc": "https://qv-v2-seed-production.up.railway.app",
    "public_rpc_endpoints": [
-    "https://qv-v2-seed-production.up.railway.app",
-    "https://qv-v2-seed-render.onrender.com"
+    "https://qv-v2-seed-production.up.railway.app"
    ]
   },
   "mainnet": {
@@ -25,14 +24,16 @@
  },
  "chains": [
   {
-   "id": "testnet-v2",
-   "chain_id": "veylon-testnet-v2",
-   "genesis_hash": "448cd7de7256c8ea958f300222647228a46fc8153b8d5b632178f7d30b3904ef",
+   "id": "testnet-v3",
+   "chain_id": "veylon-testnet-v3",
+   "genesis_hash": "d3dce4f93a748afa8ca4cda924dc7813713688b734aa5d711b5031ad946943dd",
+   "genesis_file": "dev/testnet-v3-genesis.json",
    "address_prefix": "veyt1",
    "consensus": "pow (QV-RAM v1)",
-   "target_block_s": 15,
+   "target_block_s": 5,
+   "blocks": "on demand",
    "base_units_per_vey": 1000000000,
-   "default_api": "http://127.0.0.1:8545"
+   "default_api": "https://qv-v2-seed-production.up.railway.app"
   },
   {
    "id": "mainnet",
@@ -173,9 +174,9 @@
   }
  },
  "cli": {
-  "note": "Examples use mainnet (port 9545, addresses vey1...). testnet-v2 uses port 8545 and veyt1... addresses.",
+  "note": "Examples use mainnet (port 9545, addresses vey1...). The public testnet (see dev/api.html) uses veyt1... addresses.",
   "veylon-node": [
-   "init --network mainnet|testnet-v2 --dir DIR [--web-root WEB]",
+   "init --network mainnet|testnet-v2|devnet --dir DIR [--web-root WEB]",
    "start --dir DIR",
    "mine --dir DIR --threads N",
    "status --rpc 127.0.0.1:9545",
@@ -202,5 +203,6 @@
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },
- "docs": "docs.html#agents"
+ "docs": "docs.html#agents",
+ "note_testnet": "CLI wallet against the public testnet: veylon-wallet --network testnet-v2 --rpc https://qv-v2-seed-production.up.railway.app"
 }

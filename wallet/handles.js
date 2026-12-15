@@ -9,7 +9,7 @@ const INACTIVE = 'Short names (vey1@...) are not active yet: miners voted them i
 
 let ctx = null; // {wallet(), chain(), key, sync()}
 // Loads the checking code for pages that do not open the wallet (the light miner).
-export const loadNames = async () => { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); set_network(VEY.testchain ? 'devnet' : 'mainnet'); };
+export const loadNames = async () => { await init({module_or_path: new URL('./pkg/veylon_wasm_bg.wasm', import.meta.url)}); set_network(document.body.dataset.dev === '1' ? 'testnet' : VEY.testchain ? 'devnet' : 'mainnet'); };
 let PARAMS = null, MINE = null, PICK = null, CHECKED = null;
 
 async function nodeText(path) {
@@ -78,6 +78,7 @@ export async function recipient(raw) {
     v = await resolveName(a.handle);
   } else {
     const address = t.replace(/\s+/g, '');
+    if (document.body.dataset.dev === '1' && !address.startsWith('veyt1')) throw new Error('This is the TEST wallet. Use a test address (veyt1...) or a testnet name. Never send here to a mainnet address.');
     if (!address.startsWith('vey1') && !ctx.test) throw new Error('The address must start with vey1 (Veylon mainnet), or be a name like vey1@...');
     return {address, payee: null};
   }

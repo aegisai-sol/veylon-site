@@ -1,0 +1,228 @@
+<!doctype html>
+<!-- generated from wallet/index.html: the testnet copy of the wallet page -->
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test wallet (TESTNET) | Veylon Blockchain</title>
+<meta name="theme-color" content="#f59e0b"><link rel="icon" type="image/svg+xml" href="test-icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.wl{max-width:560px;margin:0 auto;padding:28px 0}
+.bal{font-size:clamp(2rem,9vw,2.8rem);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tabs{display:flex;gap:2px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;padding:10px 12px;white-space:nowrap;font-size:.92rem;color:var(--t2);border-bottom:2px solid transparent;font-weight:600}
+.tabs button.on{color:var(--t);border-color:var(--c)}
+.pane{display:none;padding-top:18px}.pane.on{display:block}
+.prog{height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.seedbox{font-family:var(--mono);font-size:.95rem;word-break:break-all;background:#07040f;border:1px dashed var(--warn);border-radius:12px;padding:14px;color:#fde68a;letter-spacing:.04em}
+.hidden{display:none!important}
+.dom-res{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dom-name{font-family:var(--mono);font-size:1.15rem;color:var(--t);word-break:break-all}
+.words{list-style:none;margin:12px 0 0;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;background:#07040f;border:1px dashed var(--warn);border-radius:12px}
+.words li{font-family:var(--mono);font-size:.95rem;color:#fde68a;display:flex;gap:6px;align-items:baseline}
+.words li .n{color:var(--t2);font-size:.75rem;min-width:1.6em;text-align:right}
+@media(max-width:420px){.words{grid-template-columns:repeat(2,1fr)}}
+.h-name{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--t);word-break:break-all;margin:4px 0}.h-code{font-family:var(--mono);color:var(--t);white-space:nowrap}
+.h-list{display:grid;gap:8px}.h-cand{font-family:var(--mono);font-size:1.1rem;text-transform:none}
+#s-name.warn{border-color:var(--bad)}.h-file{display:inline;cursor:pointer;text-decoration:underline}.h-file input{display:none}
+.hexdet{margin-top:10px}.hexdet summary{cursor:pointer;color:var(--t2);font-size:.9rem}
+.dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
+</style><link rel="stylesheet" href="dev.css"></head><body class="dev" data-dev="1">
+<main class="wrap"><div class="wl">
+ <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">TEST wallet. Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Your keys stay in this browser. The node you connect to sees only public data and signed transactions.</p><div class="prog"><i style="width:40%"></i></div></div>
+
+ <div id="v-welcome" class="hidden">
+  <span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span>
+  <h1 style="font-size:2rem;margin-top:16px">Test wallet</h1>
+  <p class="mut">A separate wallet for the testnet, with its own keys and addresses that start with <b>veyt1</b>. Test coins have no value.</p>
+  <p class="notice err">Never type the recovery phrase of a mainnet wallet here.</p>
+  <p class="mut small">Shielded payments are experimental and not zero-knowledge yet.</p>
+  <p class="mut small hidden" id="legacy-hint"></p>
+  <div class="grid" style="grid-template-columns:1fr">
+   <button class="btn big block" id="b-create">Create a new test wallet</button>
+   <button class="btn sec big block" id="b-restore">Restore a test wallet</button>
+  </div>
+  <p class="small mut" style="margin-top:16px" id="install-hint"></p>
+ </div>
+
+ <div id="v-create" class="hidden card">
+  <span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span><h3>Step 1 of 2: choose a password</h3><p class="mut small">The password protects the wallet on this device (AES-256-GCM, key derived with Argon2id, 64 MiB). If you forget it, you can restore from your recovery key.</p>
+  <label>Password (at least 8 characters)</label><input type="password" id="c-pw" autocomplete="new-password">
+  <label>Repeat password</label><input type="password" id="c-pw2" autocomplete="new-password">
+  <div id="c-restore-box" class="hidden"><label for="c-seed">Seed phrase (24 words) or recovery key (64 hex characters)</label><textarea id="c-seed" rows="3" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Seed phrase (24 words) or recovery key (64 hex characters)"></textarea></div>
+  <p class="notice err hidden" id="c-err"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="c-go">Continue</button><button class="btn sec" id="c-back">Back</button></div>
+ </div>
+
+ <div id="v-backup" class="hidden card">
+  <div id="bk-show">
+  <span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span><h3>Step 2 of 2: write down your TEST seed phrase (24 words)</h3>
+  <p class="mut small">Your 24-word seed phrase is the only way to recover the wallet if this device is lost. This phrase opens only the test wallet. Never use it for a mainnet wallet. Write the words down in order.</p>
+  <ol class="words" id="bk-words" aria-label="24-word seed phrase"></ol>
+  <div class="row" style="margin:12px 0"><button class="btn sec" id="bk-copy" type="button">Copy 24 words</button><button class="btn sec" id="bk-save" type="button">Save seed phrase (.txt)</button></div>
+  <p class="small mut" id="bk-msg" role="status"></p>
+  <details class="hexdet" id="bk-hexdet"><summary>Show 64-char hex key (advanced)</summary><p class="small mut">The same recovery key in the older 64-character format. It restores the same wallet.</p><div class="seedbox" id="bk-seed"></div></details>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--t);margin-top:14px"><input type="checkbox" id="bk-ok" style="width:auto"> I have saved my seed phrase in a safe place.</label>
+  <button class="btn block" id="bk-go" type="button" disabled style="margin-top:12px">Continue</button>
+  </div>
+  <div id="bk-check" class="hidden">
+  <h3>Check your backup</h3>
+  <p class="mut small">Type these two words from your paper or saved file.</p>
+  <label for="bk-w1" id="bk-l1"></label><input id="bk-w1" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <label for="bk-w2" id="bk-l2"></label><input id="bk-w2" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <p class="notice err hidden" id="bk-err" role="alert"></p>
+  <button class="btn block" id="bk-verify" type="button" style="margin-top:12px">Open my wallet</button>
+  <button class="btn sec block" id="bk-back" type="button" style="margin-top:8px">Show the words again</button>
+  </div>
+ </div>
+
+ <div id="v-unlock" class="hidden card">
+  <span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span><h3>Unlock test wallet</h3><p class="mut small" id="u-addr"></p>
+  <label>Password</label><input type="password" id="u-pw" autocomplete="current-password">
+  <p class="notice err hidden" id="u-err"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="u-go">Unlock</button><button class="btn sec" id="u-forget">Remove test wallet from this device</button></div>
+ </div>
+
+ <div id="v-main" class="hidden">
+  <button class="btn sec hidden" id="m-back" type="button" style="margin-bottom:10px">&#8592; Back</button>
+  <div class="card hidden" id="m-node"></div>
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span><span class="pill warn">TESTNET &middot; no real value</span><span class="small mut" id="m-sync">not synced</span></div>
+   <div class="bal" id="m-bal">&mdash;</div>
+   <div class="small mut" id="m-pend"></div>
+   <div class="prog"><i id="m-prog"></i></div>
+   <div class="row"><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button><button class="btn sec" type="button" data-mainnet>Switch to mainnet wallet</button></div>
+   <p class="small mut" id="m-idle" style="margin:8px 0 0"></p>
+   <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
+  </div>
+  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get test coins</button><button data-t="settings">Settings</button></div>
+  <div class="pane on" id="t-receive">
+   <div class="card" id="h-box" style="padding:14px;margin-bottom:14px">
+    <b>Your short name</b>
+    <p class="small mut" id="h-state" style="margin:6px 0">Checking&hellip;</p>
+    <div id="h-mine" class="hidden">
+     <div class="h-name" id="h-name"></div>
+     <div class="small mut">Safety code <b class="h-code" id="h-fp"></b>. Read it to someone who pays you for the first time.</div>
+     <p class="notice err hidden" id="h-where"></p>
+     <div class="row" style="margin-top:10px"><button class="btn" data-copy="h-name">Copy name</button><button class="btn sec" id="h-card-b">Save contact card</button></div>
+     <details class="hexdet"><summary>What is public, and manage</summary>
+      <p class="small mut">Anyone can see this name, the address it pays and when it was registered. Amounts sent privately stay private, but everyone you give the name to knows it is the same person. For a private receipt, use a separate wallet.</p>
+      <label for="h-to">Pay another address instead</label><textarea id="h-to" rows="2" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="h-move">Point name here</button><button class="btn sec" id="h-off">Turn the name off</button></div>
+     </details>
+    </div>
+    <button class="btn block hidden" id="h-get">Get my short name (free)</button>
+    <div id="h-pick" class="hidden"><div id="h-pick-list" class="h-list"></div></div>
+    <div id="h-confirm" class="hidden">
+     <div class="h-name" id="h-picked"></div>
+     <p class="small mut">The name and your receiving address become public. One name per wallet, it cannot be moved to another wallet. It works only while you keep your recovery phrase.</p>
+     <div class="row"><button class="btn" id="h-claim">Claim it for free</button><button class="btn sec" id="h-back">Back</button></div>
+    </div>
+    <p class="notice err hidden" id="h-err"></p><p class="notice ok hidden" id="h-ok" role="status"></p>
+   </div>
+   <p class="mut small">Or share the full address. Veylon addresses are long because they contain post-quantum public keys.</p>
+   <div class="card" style="padding:14px"><div class="k" id="r-short" style="font-size:.95rem;color:var(--t)"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" data-copy="r-addr">Copy address</button><button class="btn sec" id="r-full-b">Show full address</button></div>
+   <div class="long hidden" id="r-addr" style="max-height:none;margin-top:12px"></div></div>
+   <div class="adv" style="margin-top:16px"><label>Account id</label><code id="r-acc"></code></div>
+  </div>
+  <div class="pane" id="t-send">
+   <label>Recipient: test address (veyt1&hellip;) or testnet name</label><textarea id="s-to" rows="3" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+   <p class="small mut" style="margin:4px 0"><label class="h-file">Use a contact card<input type="file" id="s-card-file" accept=".json,application/json"></label></p>
+   <div class="card hidden" id="s-name" style="padding:12px;margin:8px 0">
+    <div class="h-name" id="s-name-title"></div>
+    <div class="small mut">Safety code <b class="h-code" id="s-name-fp"></b></div>
+    <p class="small" id="s-name-lines" style="white-space:pre-line;margin:8px 0 0"></p>
+   </div>
+   <label>Amount (VEY)</label><input id="s-amt" inputmode="decimal" placeholder="0.001">
+   <p class="small mut" id="s-max"></p>
+   <div class="adv"><label>Fee (VEY)</label><input id="s-fee" inputmode="decimal"><label>Private memo (optional)</label><input id="s-memo" maxlength="120"></div>
+   <p class="small mut simple-only">Network fee: <span id="s-feetxt"></span></p>
+   <p class="notice err hidden" id="s-err"></p><p class="notice ok hidden" id="s-ok"></p>
+   <button class="btn block" id="s-go" style="margin-top:12px">Send</button>
+   <div class="hidden" id="s-comb-box" style="margin-top:18px">
+    <p class="small mut">One payment can use at most 4 coins. Combining sends small coins back to yourself as bigger ones: up to 10 transactions per press, each with the normal network fee.</p>
+    <button class="btn sec block" id="s-comb">Combine small coins</button>
+    <p class="small mut" id="s-comb-msg" role="status"></p>
+   </div>
+  </div>
+  <div class="pane" id="t-tokens">
+   <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>
+   <div class="card" style="margin-top:16px" id="forge"><h3>Forge: create a token (VRC-1)</h3>
+    <p class="small mut">Creates a test token on the Veylon testnet. Cost: the chain's token creation fee (0.1 test VEY), half burned, half to the miner, paid from your test balance. The whole supply goes to this wallet.</p>
+    <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
+    <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
+    <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
+    <div class="card" style="margin-top:12px;padding:14px"><b>Before you pay</b>
+     <ul class="small" style="margin:8px 0 0;padding-left:18px">
+      <li>One payment of 0.1 VEY plus the network fee: 0.05 is destroyed, 0.05 and the fee go to the miner.</li>
+      <li>The token does not expire. Its name, symbol, supply and creator are <b>public forever</b>.</li>
+      <li>It cannot be edited or deleted, and no more can be minted later. Every full node keeps the record.</li>
+      <li>A new token has no price or value by itself. No refunds.</li>
+     </ul></div>
+    <button class="btn block" id="f-go" style="margin-top:12px">Create token</button></div>
+   <div class="card adv" style="margin-top:16px"><h3>Send a token</h3>
+    <label>Token id (hex)</label><input id="ts-tok" spellcheck="false"><label>Recipient: name (vey1@&hellip;) or account id (hex, 64 chars)</label><input id="ts-to" spellcheck="false">
+    <label>Amount (base units)</label><input id="ts-amt" inputmode="numeric">
+    <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
+  </div>
+  <div class="pane" id="t-domains">
+   <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on the Veylon testnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
+   <label for="d-name">Name</label>
+   <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="36" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
+   <label for="d-terms">Duration: <b id="d-terms-out"></b></label>
+   <input type="range" id="d-terms" min="1" max="10" step="1" value="1" style="width:100%">
+   <div class="row" style="flex-wrap:nowrap;align-items:center"><label for="d-days" class="small mut" style="margin:0">Days you want</label><input id="d-days" type="number" inputmode="numeric" min="1" max="609" style="width:110px"><span class="small mut" id="d-days-note"></span></div>
+   <p class="notice err hidden" id="d-warn" role="alert"></p>
+   <div class="card hidden" id="d-res" style="margin-top:12px;padding:14px">
+    <div class="dom-res"><span class="dom-name" id="d-label"></span><span class="pill" id="d-state"></span></div>
+    <div id="d-owner" class="small mut hidden" style="margin-top:8px"></div>
+    <div class="dom-res" style="margin-top:10px"><span class="small mut">Price</span><span class="dom-price" id="d-price"></span></div>
+    <div class="small mut" id="d-split"></div>
+    <div class="adv small mut" id="d-adv" style="margin-top:6px"></div>
+   </div>
+   <div class="adv"><label for="d-fee">Fee (VEY)</label><input id="d-fee" inputmode="decimal"></div>
+   <div class="card hidden" id="d-before" style="margin-top:12px;padding:14px">
+    <b>Before you pay</b>
+    <ul class="small" style="margin:8px 0 0;padding-left:18px">
+     <li>You pay <b id="d-b-total"></b> in total, including the network fee.</li>
+     <li>The name is yours for <b id="d-b-days"></b>, until about <b id="d-b-until"></b>. It is not permanent, and a permanent name cannot be bought today.</li>
+     <li>After that date there is <b>no grace period</b>: anyone can register it. Only you can renew it, and only before it expires.</li>
+     <li>The name and your account are <b>public forever</b>. Every full node keeps the record.</li>
+     <li>Money: <b id="d-b-burn"></b> is destroyed, <b id="d-b-res"></b> goes to the miners' reward reserve, the network fee goes to the miner. Nobody else receives it.</li>
+     <li>No refunds. A confirmed payment cannot be undone.</li>
+    </ul>
+   </div>
+   <p class="notice err hidden" id="d-err"></p><p class="notice ok hidden" id="d-ok"></p>
+   <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
+   <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 61 days at 10 s blocks)</p>
+    <div class="dom-tiers small"><div><b>20 VEY</b>3 characters</div><div><b>5 VEY</b>4 characters</div><div><b>1 VEY</b>5+ characters</div></div>
+    <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
+  </div>
+  <div class="pane" id="t-coins"><div id="coins-body"></div></div>
+  <div class="pane" id="t-settings">
+   <p><b>Node connection</b><br><span class="small mut" id="st-node"></span></p>
+   <button class="btn sec" id="st-node-b">Change node</button>
+   <p style="margin-top:18px"><b>Auto-lock</b><br><span class="small mut">The wallet stays open while you move around the site. It locks itself when you have not touched it for this long, and when you close it.</span></p>
+   <select id="st-idle" aria-label="Lock after"><option value="5">after 5 minutes</option><option value="15">after 15 minutes</option><option value="30">after 30 minutes</option><option value="60">after 1 hour</option><option value="360">after 6 hours</option></select>
+   <button class="btn sec" id="st-lock" type="button" style="margin-top:8px">Lock now</button>
+   <p style="margin-top:18px"><b>Recovery phrase</b><br><span class="small mut">Shown only after you re-enter your password.</span></p>
+   <button class="btn sec" id="st-seed-b">Show recovery phrase</button>
+   <div id="st-seed-box" class="hidden" style="margin-top:12px">
+    <p class="small mut">24-word seed phrase (BIP-39). Anyone who has it can spend your coins.</p>
+    <ol class="words" id="st-words" aria-label="24-word seed phrase"></ol>
+    <div class="row" style="margin:12px 0"><button class="btn sec" id="st-copy" type="button">Copy 24 words</button><button class="btn sec" id="st-save" type="button">Save seed phrase (.txt)</button><button class="btn sec" id="st-hide" type="button">Hide</button></div>
+    <p class="small mut" id="st-msg" role="status"></p>
+    <p class="small mut" style="margin-top:8px">64-char hex key (advanced), same wallet:</p><div class="seedbox" id="st-hex"></div>
+   </div>
+   <div class="adv" style="margin-top:18px"><p><b>Developer</b></p>
+    <button class="btn sec" id="st-vk">Export viewing key (view-only, cannot spend)</button>
+    <button class="btn sec" id="st-notes">Show notes</button><button class="btn sec" id="st-resync">Re-scan from genesis</button>
+    <pre id="st-out" class="hidden" style="margin-top:12px;max-height:260px"></pre></div>
+   <p style="margin-top:18px"><button class="btn sec" id="st-del" style="border-color:rgba(248,113,113,.5);color:var(--bad)">Remove wallet from this device</button></p>
+  </div>
+ </div>
+ <p class="small mut" style="margin-top:18px;text-align:center">TESTNET wallet: nothing here has value. <a href="explorer.html">Testnet Explorer</a></p>
+</div></main>
+<script src="../assets/site.js" data-root="../" data-net="testnet"></script>
+<script src="dev.js"></script><script src="wallet-boot.js"></script>
+<script src="../wallet/bip39-en.js"></script>
+<script type="module" src="../wallet/app.js"></script>
+</body></html>

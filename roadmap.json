@@ -15,6 +15,6 @@
     {"id": "audit", "icon": "shield", "title": "External audit", "done": false, "link": "review.html",
      "note": "A review by an independent security firm."},
     {"id": "dex", "icon": "swap", "title": "DEX", "done": false, "link": "dex.html",
-     "note": "Swaps and pools. Testnet first."}
+     "note": "Swaps and pools. Testnet code only; not on mainnet."}
   ]
 }

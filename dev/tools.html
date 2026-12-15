@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>L2, DEX and bridge tools (TESTNET) | Veylon Blockchain</title>
+<meta name="theme-color" content="#f59e0b">
+<link rel="icon" type="image/svg+xml" href="test-icon.svg">
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="dev.css">
+</head>
+<body class="dev" data-dev="1">
+<main class="wrap">
+ <h1>L2, DEX and bridge</h1>
+ <p class="small mut">Each tool says what really works today. Nothing on this page touches mainnet.</p>
+
+ <section>
+  <div class="sec-h"><h2>L2 rollups</h2><span class="pill warn">sequencer not running</span></div>
+  <p>The base chain can already store a rollup's state root and its data (<code>l2_commit</code> transaction). No sequencer runs on this testnet yet, so there is no L2 to send payments on.</p>
+  <div class="card"><h3>Rollups recorded on this chain</h3><div id="rollups" class="small mut">loading&hellip;</div></div>
+ </section>
+
+ <section>
+  <div class="sec-h"><h2>DEX</h2><span class="pill warn">not deployed, testnet only</span></div>
+  <p>Veylon has <b>no DEX on mainnet and none on this testnet</b>. The pool code exists on a development branch and has run on local test chains only. It is not part of this testnet yet.</p>
+  <div class="card">
+   <h3>Pool calculator <span class="pill warn">SIMULATOR</span></h3>
+   <p class="small mut">Shows the constant-product rule (x &times; y = k). Nothing is sent, nothing is on a chain.</p>
+   <div class="grid two">
+    <div><label for="p-x">Pool holds: test VEY</label><input id="p-x" type="number" min="1" value="1000" inputmode="decimal"></div>
+    <div><label for="p-y">Pool holds: test token</label><input id="p-y" type="number" min="1" value="5000" inputmode="decimal"></div>
+    <div><label for="p-in">You put in: test VEY</label><input id="p-in" type="number" min="0" value="100" inputmode="decimal"></div>
+    <div><label for="p-fee">Pool fee, %</label><input id="p-fee" type="number" min="0" max="10" step="0.05" value="0.3" inputmode="decimal"></div>
+   </div>
+   <p id="p-out" role="status" style="margin-top:12px"></p>
+  </div>
+ </section>
+
+ <section>
+  <div class="sec-h"><h2>Bridge and swaps</h2><span class="pill warn">no external bridge</span></div>
+  <p>There is <b>no bridge to another chain</b>: no lock contracts and no relayer committee run today. What the chain does have is the HTLC (hashed time-lock), the building block of an atomic swap. Try it with the command-line wallet against this testnet:</p>
+  <pre id="htlc"></pre>
+  <p class="small mut">The tool still calls this network <code>testnet-v2</code>: that is its name for <code>veyt1</code> test addresses. Get it from the <a href="../download.html">download page</a>.</p>
+ </section>
+</main>
+<script src="../assets/site.js" data-root="../" data-net="testnet"></script>
+<script src="dev.js"></script><script src="tools.js"></script>
+</body>
+</html>

@@ -29,7 +29,7 @@ function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
   sb.innerHTML = VEY.net === 'mainnet' ? `<div class="wrap"><span class="st-ok"><span class="dot ok"></span>Mainnet live</span>
-    <span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet v2 (beta) &middot; coins have no value</span>
+    <span class="st-live" id="vey-live">node: checking&hellip;</span></div>` : `<div class="wrap"><span class="st-test"><span class="dot warn"></span>Testnet &middot; coins have no value</span>
     <span class="st-main">Mainnet is a separate network</span><span class="st-live" id="vey-live">node: checking&hellip;</span></div>`;
   const h = document.createElement('header'); h.className = 'top';
   const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
@@ -37,7 +37,7 @@ function veyHeader(active) {
   h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon Blockchain</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_NAV.map(link).join('')}
-    <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}</div></div>
+    <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}<button type="button" class="devbtn">Developer Mode</button></div></div>
     <form class="hsearch" action="${R}explorer.html" role="search"><input name="q" type="search" placeholder="Block, tx, address, name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"></form>
     <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
   document.body.prepend(h); document.body.prepend(sb);
@@ -58,6 +58,7 @@ function veyHeader(active) {
   // a link to the page you are on (for example Domains inside the wallet) closes the phone menu
   nav.addEventListener('click', ev => { if (ev.target.closest('a')) { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); } });
   h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m));
+  h.querySelector('.devbtn').onclick = () => { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); veyDevDialog(); };
   veySetMode(VEY.mode);
   veyLive();
 }
@@ -94,8 +95,8 @@ async function veyEndpoints() {
     else out.push(...pub, ...listed, local);
     return [...new Set(out)];
   }
-  out.push(...(c.testnet.local_endpoints || []));
-  if (c.testnet.endpoints_live) out.push(...(c.testnet.endpoints || []));  // planned public seeds are skipped until they are online
+  const near = c.testnet.local_endpoints || [], seeds = c.testnet.endpoints_live ? c.testnet.endpoints || [] : [];  // planned public seeds are skipped until they are online
+  if (['localhost', '127.0.0.1', ''].includes(location.hostname)) out.push(...near, ...seeds); else out.push(...seeds, ...near);
   return [...new Set(out)];
 }
 // HTTPS nodes named in the project's published node list (the list new nodes start from).
@@ -120,7 +121,8 @@ async function veyProbe(e) {
     if (want && j.genesis_hash !== want) throw new Error('mainnet genesis hash mismatch (expected ' + want.slice(0, 8) + '...)');
     return e;
   }
-  if (!j.chain_id || !String(j.chain_id).includes('testnet-v2')) throw new Error('not a Veylon testnet-v2 node');
+  const id = (await veyCfg()).testnet.chain_id;
+  if (j.chain_id !== id) throw new Error('not a node of ' + id);
   return e;
 }
 async function veyEndpoint() {
@@ -209,6 +211,7 @@ function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon Blockchain</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
     <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn sec devbtn">Developer Mode &middot; testnet</button></div>
     <div class="fstat">${VEY.net === 'mainnet' ? `<span>Mainnet live</span><a class="aibadge" id="vey-audit" href="${R}review.html"><i>&#10003;</i>AI-audited weekly</a><a href="${R}roadmap.html">External audit: on the roadmap</a>` : '<span>Test network: coins have no value and the chain may be reset.</span>'}</div>
     <p class="small" style="margin-top:10px">No premine, no token sale, no admin keys. <a href="${R}review.html">Security</a></p></div>`;
   document.body.append(f);
@@ -216,6 +219,26 @@ function veyFooter() {
     const a = f.querySelector('#vey-audit'); if (a) a.title = 'AI-assisted review by the project, not an audit by an outside firm. Last: ' + d.last_review;
   }).catch(() => {});
   f.querySelector('#vey-rpc-f').onclick = e => { e.preventDefault(); veyRpcDialog(); };
+  f.querySelector('.devbtn').onclick = () => veyDevDialog();
+}
+// Developer Mode: the testnet side of the site (dev/). Entry is one deliberate confirmation, never a secret code.
+// The confirmation is remembered for this browser tab only; Exit forgets it.
+const VEY_DEV_FLAG = 'vey.dev';
+function veyDevDialog(gate) {
+  if (document.querySelector('dialog.devgate')) return;
+  const d = document.createElement('dialog'); d.className = 'devgate';
+  d.innerHTML = `<h3>Developer Mode</h3><p><b>You are entering the developer environment. Testnet coins have no value.</b></p>
+    <p class="small mut">It is a separate test network with its own wallet and its own keys. Your mainnet wallet is not used there. The test chain can be reset at any time.</p>
+    <div class="row"><button type="button" class="btn devgo" data-a="enter">Enter testnet</button><button type="button" class="btn sec" data-a="stay">${gate ? 'Back to the public site' : 'Cancel'}</button></div>`;
+  const leave = () => { d.close(); d.remove(); if (gate) window.top.location.href = new URL(VEY.root + 'home.html', location.href).href; };
+  d.addEventListener('cancel', e => { e.preventDefault(); leave(); });
+  d.querySelector('[data-a=stay]').onclick = leave;
+  d.querySelector('[data-a=enter]').onclick = () => {
+    sessionStorage.setItem(VEY_DEV_FLAG, '1');
+    if (gate) { d.close(); d.remove(); return; }
+    window.top.location.href = new URL(VEY.root + 'dev/', location.href).href;
+  };
+  document.body.append(d); d.showModal(); d.querySelector('[data-a=stay]').focus();
 }
 const VEY_RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function veyHeroNet() {

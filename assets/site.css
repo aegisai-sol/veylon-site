@@ -197,3 +197,10 @@ body.app-mode{padding-bottom:calc(58px + env(safe-area-inset-bottom))}body.app-m
 .inapp-title{flex:1;min-width:0;text-align:center;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inapp iframe{flex:1;width:100%;border:0;background:#0b0618}
 body.app-mode .inapp{bottom:calc(58px + env(safe-area-inset-bottom))}body.app-mode .tabbar{z-index:75}
+
+/* Developer Mode entry (testnet): amber, never mixed up with the mainnet actions */
+.btn.sec.devbtn{border-color:rgba(245,158,11,.65);color:#fbbf24}.btn.sec.devbtn:hover{border-color:#f59e0b;box-shadow:0 6px 22px rgba(245,158,11,.22)}
+.more .menu .devbtn{all:unset;cursor:pointer;margin-top:4px;padding:8px 9px;border-top:1px solid var(--line);color:#fbbf24;font-size:.86rem;font-weight:650;white-space:nowrap}
+.more .menu .devbtn:hover,.more .menu .devbtn:focus-visible{background:rgba(245,158,11,.12)}
+dialog.devgate{border-color:rgba(245,158,11,.7);max-width:min(520px,calc(100vw - 24px))}
+.btn.devgo{background:#f59e0b;color:#1a1200}.btn.devgo:hover{color:#1a1200;box-shadow:0 6px 22px rgba(245,158,11,.35)}
