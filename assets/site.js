@@ -107,14 +107,69 @@ async function veyEndpoints() {
   if (['localhost', '127.0.0.1', ''].includes(location.hostname)) out.push(...near, ...seeds); else out.push(...seeds, ...near);
   return [...new Set(out)];
 }
-// HTTPS nodes named in the project's published node list (the list new nodes start from).
+function veyIsPlaceholder(addr) {
+  const a = String(addr || '').toLowerCase();
+  return a.split(/[./]/).includes('example') || a.includes('.invalid') || /\.test(?:[:/]|$)/.test(a) || a.includes('.localhost');
+}
+function veyHttpOrigin(addr) {
+  return String(addr || '').replace(/^wss:/, 'https:').replace(/^ws:/, 'http:').replace(/\/p2p\/ws\/?$/, '').replace(/\/$/, '');
+}
+function veyWssDoor(httpsOrigin) {
+  const o = String(httpsOrigin || '').replace(/\/$/, '');
+  if (o.startsWith('wss://') || o.startsWith('ws://')) return o;
+  return o.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') + '/p2p/ws';
+}
+// Live public doors from advertisements on reachable nodes (not the static seeds file).
+async function veyLiveDoors() {
+  if (VEY._liveDoors && (Date.now() - VEY._liveDoors.at) < 8000) return VEY._liveDoors.list;
+  const c = await veyCfg();
+  const bootstrap = VEY.net === 'mainnet' ? (c.mainnet.endpoints || []) : [];
+  const byId = new Map();
+  const sources = [];
+  await Promise.all(bootstrap.map(async origin => {
+    const base = String(origin || '').replace(/\/$/, '');
+    if (!base) return;
+    try {
+      const r = await fetch(base + '/api/peers', {signal: AbortSignal.timeout(4500), cache: 'no-store'});
+      if (!r.ok) return;
+      const j = await r.json();
+      sources.push(base);
+      const selfId = j.discovery && j.discovery.node_address;
+      const selfAddr = (j.self && /^wss?:\/\//.test(j.self)) ? j.self : veyWssDoor(base);
+      if (selfId && !veyIsPlaceholder(selfAddr)) {
+        byId.set(selfId, {node_address: selfId, addr: selfAddr, https: base, height: j.height, connected: true, via: base});
+      }
+      for (const n of (j.discovery && j.discovery.nodes) || []) {
+        if (!n || n.connected === false || veyIsPlaceholder(n.addr || '')) continue;
+        const id = n.node_address || n.addr;
+        const rec = {node_address: n.node_address, addr: n.addr, https: veyHttpOrigin(n.addr), height: n.height, connected: true, via: base, signed_ms: n.signed_ms};
+        const prev = byId.get(id);
+        if (!prev || (n.height || 0) >= (prev.height || 0)) byId.set(id, Object.assign({}, prev || {}, rec));
+      }
+    } catch (_) {}
+  }));
+  const list = [...byId.values()];
+  VEY._liveDoors = {at: Date.now(), list, sources};
+  return list;
+}
+function veyRenderLiveDoors(el) {
+  if (!el) return;
+  el.innerHTML = '<p class="mut">Asking live nodes for public doors&hellip;</p>';
+  veyLiveDoors().then(list => {
+    if (!list.length) {
+      el.innerHTML = '<p class="mut">No live public door answered. This page does not fall back to a static seed file.</p>';
+      return;
+    }
+    const src = (VEY._liveDoors && VEY._liveDoors.sources) ? VEY._liveDoors.sources.length : 0;
+    el.innerHTML = '<div class="card tscroll"><table><thead><tr><th>Live door</th><th>Height</th><th>PQ id</th></tr></thead><tbody>' +
+      list.map(d => `<tr><td><code>${veyEsc(d.addr || d.https || '')}</code></td><td>${d.height != null ? Number(d.height).toLocaleString('en-US') : '—'}</td><td class="small mut">${veyEsc(String(d.node_address || '').replace(/^veylon:\/\/node\//, '').slice(0, 16))}</td></tr>`).join('') +
+      '</tbody></table></div><p class="small mut">' + list.length + ' live door(s) from ' + src + ' answering node(s). Example, disconnected and dead ads are omitted.</p>';
+  }).catch(() => { el.innerHTML = '<p class="mut">Could not load live doors.</p>'; });
+}
+// HTTPS origins of live doors the browser can actually call (quick-tunnels are node-only).
 async function veyListedNodes() {
-  try {
-    const f = await fetch(VEY.root + 'seedlist-mainnet.json', {cache: 'no-store'}).then(r => r.json());
-    // quick-tunnel seeds forward peer traffic only, so a browser cannot use them
-    return JSON.parse(f.list).nodes.map(n => n.addr).filter(a => /^(wss|https):\/\//.test(a) && !a.includes('.trycloudflare.com'))
-      .map(a => a.replace(/^wss:/, 'https:').replace(/\/p2p\/ws\/?$/, '').replace(/\/$/, ''));
-  } catch (_) { return []; }
+  const doors = await veyLiveDoors();
+  return [...new Set(doors.map(d => d.https).filter(h => /^https:\/\//.test(h) && !h.includes('.trycloudflare.com')))];
 }
 // A node that stopped answering is tried last from now on.
 function veyFail() { if (VEY.endpoint) VEY.bad.add(VEY.endpoint); VEY.endpoint = null; }

@@ -38,6 +38,11 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 
 <section id="roadmap"><div class="sec-h"><h2>Where we are</h2><a class="small" href="roadmap.html">Roadmap</a></div><div id="road"></div></section>
 
+<section id="live-doors" aria-label="Live public doors">
+ <div class="sec-h"><h2>Live public doors</h2><span class="pill">from live ads</span></div>
+ <div id="vey-live-doors"></div>
+</section>
+
 <section class="live" id="live">
  <div class="sec-h"><h2>Live from the chain</h2><span class="pill" id="net-pill">checking</span></div>
  <form class="bigsearch" action="explorer.html" role="search"><input name="q" type="search" placeholder="Search the chain" aria-label="Search the chain" autocomplete="off" spellcheck="false"><button class="btn">Search</button></form>
@@ -59,6 +64,6 @@ curl -s https://&lt;this-site&gt;/agent.json              # AI-agent discovery (
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script src="./assets/orb3d.js"></script>
 <script src="./assets/roadmap.js"></script>
-<script>veyHeader('home.html'); veyFooter(); veyRoadmap(document.getElementById('road'), {compact: true});</script>
+<script>veyHeader('home.html'); veyFooter(); veyRoadmap(document.getElementById('road'), {compact: true}); veyRenderLiveDoors(document.getElementById('vey-live-doors'));</script>
 <script src="./assets/home.js"></script>
 </body></html>

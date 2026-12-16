@@ -94,7 +94,12 @@ function showNodes(c) {
 async function explorer() {
   showBlocks(load('blocks')); showNodes(load('peers'));
   try { keep('blocks', await api('/api/blocks/latest?limit=10')); showBlocks(load('blocks')); } catch (_) { netState(); }
-  try { keep('peers', (await api('/api/peers')).peers.map(p => ({name: p.name, up: p.up, inbound: p.inbound}))); showNodes(load('peers')); } catch (_) {}
+  try {
+    const raw = await api('/api/peers');
+    const live = (raw.discovery && raw.discovery.nodes) ? raw.discovery.nodes.filter(n => n && n.connected !== false) : [];
+    keep('peers', live.length ? live.map(n => ({name: n.addr || n.node_address, up: true, inbound: false})) : (raw.peers || []).filter(p => p.up).map(p => ({name: p.name, up: p.up, inbound: p.inbound})));
+    showNodes(load('peers'));
+  } catch (_) {}
 }
 
 // ---------- first run ----------

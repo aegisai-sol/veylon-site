@@ -11,6 +11,11 @@
 <p class="mut">Every new node makes Veylon stronger and more decentralised. Join in.</p>
 <div class="row"><a class="btn" href="download.html">Download</a><a class="btn sec" href="#calc">Calculate my costs</a></div></div>
 
+<section id="live-doors" aria-label="Live public doors"><h2>Live public doors</h2>
+<p class="mut">Only doors that a live node currently has a connected, verified advertisement for. This list is not a static file.</p>
+<div id="vey-live-doors"></div>
+</section>
+
 <section><h2>Four ways to take part</h2><div class="card tscroll"><table>
 <tr><th></th><th>Node only</th><th>Node + miner</th><th>Miner only</th><th>Wallet only</th></tr>
 <tr><td>Keeps and checks the whole chain</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
@@ -65,7 +70,7 @@
 
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
-<script>veyHeader('operators.html'); veyFooter();
+<script>veyHeader('operators.html'); veyFooter(); veyRenderLiveDoors(document.getElementById('vey-live-doors'));
 const $ = id => document.getElementById(id), num = id => Math.max(0, parseFloat($(id).value.replace(',', '.')) || 0);
 const nf = (v, d) => v.toLocaleString('en-US', {maximumFractionDigits: d === undefined ? (v >= 100 ? 0 : v >= 1 ? 2 : 4) : d});
 let NET = null;
