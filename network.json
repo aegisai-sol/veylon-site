@@ -30,11 +30,14 @@
   "address_prefix": "vey1",
   "rpc_port": 9545,
   "endpoints": [
-   "https://qv-main-seed-production.up.railway.app"
+   "https://qv-main-seed-production.up.railway.app",
+   "https://veylon.fthelper.app"
   ],
   "seeds": [
    "https://qv-main-seed-production.up.railway.app",
-   "wss://qv-main-seed-production.up.railway.app/p2p/ws"
+   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
+   "https://veylon.fthelper.app",
+   "wss://veylon.fthelper.app/p2p/ws"
   ],
   "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
   "params": {
