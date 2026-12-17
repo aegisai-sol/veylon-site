@@ -204,7 +204,7 @@ async function refresh() {
   try {
     VIEW = await veyApi('/api/capsule');
     NODE = VEY.endpoint;
-    say('c-avail', `Test node ${veyShort(NODE)}: ${VIEW.nodes.filter(n => n.up).length} pooled nodes up.`);
+    say('c-avail', `${VIEW.nodes.filter(n => n.up).length} pooled test nodes up.`);
     draw();
   } catch (e) { say('c-avail', 'The capsule test is not reachable right now: ' + e.message); }
 }

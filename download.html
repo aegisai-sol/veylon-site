@@ -4,54 +4,44 @@
 <meta property="og:title" content="Download Veylon Blockchain: Node, Wallet, Miner"><meta property="og:description" content="Veylon Blockchain: post-quantum Layer 1 blockchain. Node, wallet and miner apps 2.7.0."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
-<div class="hero"><h1>Download Veylon Blockchain <span class="grad">2.7.0</span></h1>
- <p class="small mut">Latest version, released 2026-12-17. Mainnet live since 2026-12-12 12:12 EET; the chain grows only while miners run.</p>
- <p class="small mut">Young software: start with small amounts. <a href="review.html">Security</a></p></div>
+<div class="hero"><h1>Download Veylon <span class="grad">2.7.0</span></h1>
+ <p class="mut">Pick your device. Young software: start with small amounts. <a href="review.html">Security</a></p></div>
 
-<section id="apps" style="padding-top:0"><div class="card tscroll">
- <table><tr><th>Edition</th><th>Windows 10 / 11 (64-bit)</th><th>Linux (x86_64)</th></tr>
-  <tr><td>Node + Miner</td><td><a href="downloads/veylon-node-miner-2.7.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-miner-2.7.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Node</td><td><a href="downloads/veylon-node-2.7.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-node-2.7.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Miner</td><td><a href="downloads/veylon-miner-2.7.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-miner-2.7.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
-  <tr><td>Wallet</td><td><a href="downloads/veylon-wallet-2.7.0-windows-x86_64.zip" download>Windows</a></td><td><a href="downloads/veylon-wallet-2.7.0-linux-x86_64.tar.gz" download>Linux</a></td></tr>
- </table>
- <p class="mut">Unpack, then run <b>Install.cmd</b> (Windows) or <code>./install.sh</code> (Linux). If Windows SmartScreen appears: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
- <p class="small mut">Server without a screen (Linux): <code>sudo ./veylon-console service --mine</code></p>
- <p class="small mut">Free public seed server for Linux ARM64 (no wallet, no mining): <a href="downloads/veylon-server-2.7.0-linux-aarch64.tar.gz" download>package</a> &middot; <a href="downloads/veylon-seed-install.sh" download>install script</a> &middot; <a href="downloads/veylon-seed-cloud-init.sh" download>first-boot file</a>. This version was checked in an ARM64 emulator; not yet on a real ARM server.</p>
- <p class="small mut">Checksums: <a href="downloads/SHA256SUMS-apps.txt">SHA256SUMS-apps.txt</a> &middot; signed update list: <a href="downloads/updates.json">updates.json</a></p>
-</div></section>
-
-<section id="new" style="padding-top:0"><h2>What is new in 2.7.0</h2><div class="card">
- <ul>
-  <li><b>Every node is equal.</b> There is no main node. A node asks once whether others may join the network through your computer, then sets up the firewall and router by itself.</li>
-  <li><b>Finds the network through any node.</b> Wallets and new nodes remember the nodes they have met and use any one that answers.</li>
-  <li><b>Mainnet and testnet together.</b> A node can hold both chains side by side.</li>
-  <li><b>Uses less memory</b> and no longer lists itself as a neighbour.</li>
-  <li><b>No rule changes.</b> Versions 2.5.0 and newer follow the same chain.</li>
- </ul>
- <p class="small mut">Home routers without UPnP, mobile and hotspot networks may not accept incoming connections: the node still works and syncs, but others cannot join through it. Programs are not OS code-signed yet, so Windows may show a SmartScreen warning: check the SHA-256. Shielded payments are not zero-knowledge yet. Bridges and staking are not operating, and there are no storage rewards. <a href="review.html">Security</a></p>
- <p class="small mut">Desktop apps 2.3.0 and newer update themselves: close and reopen them, or wait for the next check. Android: install 2.7.0 over the old app. Server packages do not update themselves. Your wallet and blockchain data stay where they are.</p>
-</div></section>
-
-<section id="install"><h2>Install the app</h2>
-<p class="mut">A full app on your phone: wallet, your free name, explorer and a light miner. No app store. It opens, unlocks and signs a payment without a connection, and sends it when you are back online. The miner works only while the app is open. The app does not run a node and sends no notifications.</p>
+<section id="apps" style="padding-top:0"><h2>Computer</h2>
 <div class="inst">
- <div class="card" id="i-ios"><h3>iPhone</h3>
-  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Open the <a href="app/">Veylon app</a> in <b>Safari</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/></svg><span>Tap <b>Share</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Tap <b>Add to Home Screen</b>.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Add</b>. Open Veylon from your Home Screen.</span></li></ol>
-  <p class="small mut">The same app as on Android, installed from Safari. There is no iPhone file and no App Store. Create or restore your wallet inside the installed app: iPhone keeps its storage apart from Safari. An older Veylon icon on your Home Screen keeps working.</p>
-  <a class="btn big block" href="app/">Open the Veylon app</a></div>
+ <div class="card"><h3>Wallet</h3><p>Send and receive VEY.</p><div class="row"><a class="btn" href="downloads/veylon-wallet-2.7.0-windows-x86_64.zip" download>Windows</a><a class="btn sec" href="downloads/veylon-wallet-2.7.0-linux-x86_64.tar.gz" download>Linux</a></div></div>
+ <div class="card"><h3>Node + Miner</h3><p>Support the network and mine.</p><div class="row"><a class="btn" href="downloads/veylon-node-miner-2.7.0-windows-x86_64.zip" download>Windows</a><a class="btn sec" href="downloads/veylon-node-miner-2.7.0-linux-x86_64.tar.gz" download>Linux</a></div></div>
+</div>
+<p class="small mut">Unpack, then open <b>Install.cmd</b> (Windows) or run <code>./install.sh</code> (Linux). The app updates itself. If Windows warns you: <i>More info</i> &rarr; <i>Run anyway</i>.</p>
+</section>
+
+<section id="install"><h2>Phone</h2>
+<div class="inst">
  <div class="card" id="i-android"><h3>Android</h3>
   <!--APK-->
-  <h4>The Android app (APK file)</h4>
-  <ol class="steps"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Tap <b>Download APK</b> below. Only from this page.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>Open the downloaded file.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg><span>If asked, allow <b>Install unknown apps</b> for your browser.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span>Tap <b>Install</b>.</span></li></ol>
-  <a class="btn big block" href="downloads/veylon-2.7.0-android.apk" download>Download APK 2.7.0</a>
-  <p class="small mut">Version 2.7.0, 1164 KB (1,192,076 bytes), Android 8.0 or newer. SHA-256:<br><span class="sha">fda156a9fabfa86305bf49db4bbdacaed5b8dd13d10e13b4577bbf7949541813</span></p>
-  <p class="small mut"><b>Play Protect warning:</b> Android may say it does not know this app or its developer, because the app is not on Google Play. Install it only if you downloaded it here. <a href="review.html">Security</a></p>
-  <p class="small mut"><b>Never install a Veylon APK from another site, a chat or a message.</b> The app checks for a new version when you open it (from 2.5.1) and in Settings, and accepts only a signed list and a matching file.</p>
+  <p>Download, open the file, tap <b>Install</b>. If asked, allow installing from your browser.</p>
+  <a class="btn big block" href="downloads/veylon-2.7.0-android.apk" download>Download for Android</a>
+  <p class="small mut">Android 8 or newer. Download it only from this page.</p>
   <!--/APK-->
-  <p class="small mut">Prefer not to install an APK? The wallet also works in the browser: <a href="wallet/">open the web wallet</a>.</p>
  </div>
-</div></section>
+ <div class="card" id="i-ios"><h3>iPhone</h3>
+  <p>Open the app in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+  <a class="btn big block" href="app/">Open the Veylon app</a>
+  <p class="small mut">Create or restore your wallet inside the installed app.</p>
+ </div>
+</div>
+<p class="small mut">No install: <a href="wallet/">use the wallet in your browser</a>.</p>
+</section>
+
+<section><details class="card hexdet"><summary>Other packages and checksums</summary>
+ <p><b>Node only</b></p><div class="row"><a class="btn" href="downloads/veylon-node-2.7.0-windows-x86_64.zip" download>Windows</a><a class="btn sec" href="downloads/veylon-node-2.7.0-linux-x86_64.tar.gz" download>Linux</a></div>
+ <p><b>Miner only</b></p><div class="row"><a class="btn" href="downloads/veylon-miner-2.7.0-windows-x86_64.zip" download>Windows</a><a class="btn sec" href="downloads/veylon-miner-2.7.0-linux-x86_64.tar.gz" download>Linux</a></div>
+ <p><b>Linux ARM64 server</b></p>
+ <p><a href="downloads/veylon-server-2.7.0-linux-aarch64.tar.gz" download>Package</a> &middot; <a href="downloads/veylon-seed-install.sh" download>Install script</a> &middot; <a href="downloads/veylon-seed-cloud-init.sh" download>First-boot file</a></p>
+ <p><b>Linux server without a screen</b>: <code>sudo ./veylon-console service --mine</code></p>
+ <p><b>Checksums</b>: <a href="downloads/SHA256SUMS-apps.txt">SHA-256 list</a> &middot; <a href="downloads/updates.json">Signed update list</a></p>
+ <p class="small mut">Android APK 2.7.0 SHA-256:<br><span class="sha">fda156a9fabfa86305bf49db4bbdacaed5b8dd13d10e13b4577bbf7949541813</span></p>
+</details></section>
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('download.html'); veyFooter();</script>
