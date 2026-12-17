@@ -10,16 +10,16 @@
   "genesis": "dev/testnet-v3-genesis.json",
   "genesis_hash": "d3dce4f93a748afa8ca4cda924dc7813713688b734aa5d711b5031ad946943dd",
   "endpoints": [
-   "https://qv-v2-seed-production.up.railway.app"
+   "https://veylon-test.fthelper.app"
   ],
   "seeds": [
-   "wss://qv-v2-seed-production.up.railway.app/p2p/ws"
+   "wss://veylon-test.fthelper.app/p2p/ws"
   ],
-  "note": "The public test node is offline since 2026-12-16; a test node can be run locally. No value, no uptime promise, can be reset. Testnet v2 was retired on 2026-12-15.",
+  "note": "Test coins have no value. No uptime promise; the test chain can be reset. Testnet v2 was retired on 2026-12-15.",
   "local_endpoints": [
    "http://127.0.0.1:8545"
   ],
-  "endpoints_live": false
+  "endpoints_live": true
  },
  "mainnet": {
   "id": "mainnet",

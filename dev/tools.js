@@ -28,7 +28,7 @@ pool();
 
 // ---------- HTLC commands, with the node this page is connected to ----------
 (async () => {
-  let node = 'https://qv-v2-seed-production.up.railway.app';
+  let node = 'https://veylon-test.fthelper.app';
   try { node = await veyEndpoint(); } catch (_) {}
   const w = `veylon-wallet --network testnet-v2 --rpc ${node} --wallet test-wallet.json`;
   const w2 = `veylon-wallet --network testnet-v2 --rpc ${node} --wallet second-test.json`;
