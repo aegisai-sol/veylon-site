@@ -12,20 +12,32 @@ export class WebWallet {
      * (tiered by label length) is computed here and must match the chain's schedule.
      * nonce = the account's next transparent nonce (from /api/account).
      */
-    build_domain_register(name: string, terms: number, fee: string, nonce: bigint): string;
+    build_domain_register(name: string, terms: number, fee: string, nonce: bigint, height: number): string;
+    /**
+     * `label.parent.vey`. `target_hex` is the account that will control it; empty removes it.
+     */
+    build_domain_sub(parent: string, label: string, target_hex: string, fee: string, nonce: bigint): string;
     /**
      * Short name `vey1@...`: claim suggestion `counter` of length tier `tier`. No balance is needed;
      * the proof of work takes a few seconds.
      */
-    build_handle_claim(tier: number, counter: number, anchor_hex: string): string;
+    build_handle_claim(tier: number, counter: number, anchor_hex: string, pow_bits: number): string;
     /**
      * Point the name at `to` (a full address; empty = this wallet) or switch it off / on.
      */
-    build_handle_update(name: string, to: string, active: boolean, seq: number, anchor_hex: string): string;
+    build_handle_update(name: string, to: string, active: boolean, seq: number, anchor_hex: string, pow_bits: number): string;
     /**
      * Forge L2: anchor a rollup state root (+ optional data blob, hex) on Veylon; this wallet is the sequencer.
      */
     build_l2_commit(rollup: number, l2_height: bigint, state_root_hex: string, data_hex: string, fee: string): string;
+    /**
+     * Lock `value` + `bond` for the accounts in `members_json` (array of account ids).
+     */
+    build_purse_open(value: string, bond: string, members_json: string, expiry: bigint, redeem_until: bigint, fee_base: bigint, nonce: bigint): string;
+    /**
+     * The signed redemption of a cheque made out to this wallet. Any node or relay may carry it.
+     */
+    build_purse_redeem(cheque_hex: string, fee_base: bigint): string;
     build_send(to: string, amount: string, fee: string, memo: string): string;
     build_stake(validator: number, amount: string, fee: string): string;
     /**
@@ -36,8 +48,22 @@ export class WebWallet {
      * Forge: send `amount` base units of token `token_hex` to account id `to_account_hex`.
      */
     build_token_transfer(token_hex: string, to_account_hex: string, amount: string, fee: string): string;
+    /**
+     * Move private (shielded) VEY to this wallet's public account, e.g. to pay a ".vey" name.
+     */
+    build_unshield(amount_base: bigint, fee_base: bigint): string;
     build_unstake(validator: number, amount: string, nonce: bigint): string;
     build_withdraw(amount_base: bigint, nonce: bigint): string;
+    /**
+     * Developer testnet (Veylon Capsule): pack the files, split them into 8 fragments and sign the
+     * site record with this wallet's account key. `files_json` = [{"path":..,"data":hex}].
+     * Returns {record, bundle, root, fragment_bytes}.
+     */
+    capsule_record(chain_id: string, name: string, files_json: string, issued_ms: number): string;
+    /**
+     * The recipient's offline check against the purse record synced while online.
+     */
+    check_cheque(purse_json: string, cheque_hex: string, height: bigint, previous_total: bigint): string;
     clear_pending(): void;
     /**
      * Signed offline contact card (JSON) for a name generated from this wallet's key.
@@ -60,8 +86,18 @@ export class WebWallet {
      */
     constructor();
     notes(): string;
+    /**
+     * The same signed redemption in a compact form for a relay device:
+     * "VR1" | fee | key length | payee key | signature length | signature | packed cheque.
+     */
+    purse_redeem_envelope(cheque_hex: string, fee_base: bigint): string;
     reset_state(): void;
     seed(): string;
+    /**
+     * One offline payment: `total` (base units) given to `payee` from `purse` so far. Returns the
+     * packed cheque as hex, ready for QR or copy and paste.
+     */
+    sign_cheque(purse: string, payee: string, total_base: bigint): string;
     synced_height(): bigint;
     /**
      * Number of transactions of kinds unknown to this wallet build that were skipped while syncing
@@ -77,6 +113,11 @@ export class WebWallet {
 export function argon2id_key(password: string, salt: Uint8Array | number[]): Uint8Array;
 
 /**
+ * Which purse a packed cheque belongs to, whom it pays and the running total.
+ */
+export function cheque_info(cheque_hex: string): string;
+
+/**
  * Check an offline contact card. Returns JSON {name, address, fingerprint}.
  */
 export function contact_card_check(chain_id: string, card: string): string;
@@ -86,7 +127,18 @@ export function domain_quote(name: string, terms: number): string;
 /**
  * Same as domain_quote, with the fee schedule of the given chain (testnet-v2 keeps its original schedule).
  */
-export function domain_quote_for(chain_id: string, name: string, terms: number): string;
+export function domain_quote_for(chain_id: string, height: number, name: string, terms: number): string;
+
+/**
+ * Domain rules of a chain for the wallet UI (flex = days 1..max_days or forever, 1-100 chars).
+ */
+export function domain_rules(chain_id: string, height: number): string;
+
+/**
+ * Rebuild the redemption transaction from a relay envelope. A relay cannot change anything in it:
+ * the payee's signature covers the whole transaction.
+ */
+export function envelope_tx(envelope_hex: string): string;
 
 /**
  * One character away from each other (for the look-alike warning).
@@ -105,6 +157,11 @@ export function handle_parse(input: string): string;
 export function handle_verify(chain_id: string, name: string, record: string, claim_block: string, last_block: string): string;
 
 /**
+ * A QR code of `text` as an SVG image (error correction L, quiet zone included).
+ */
+export function qr_svg(text: string): string;
+
+/**
  * True if `sig_hex` is a release-key (ML-DSA-65) signature of `data` (format of `veylon-node release sign`).
  */
 export function release_verify(data: Uint8Array | number[], sig_hex: string, pk_hex: string): boolean;
@@ -121,34 +178,62 @@ export function set_network(name: string): void;
  */
 export function token_create_fee(chain_id: string): bigint;
 
+/**
+ * `checked` is a JSON list of results of [`vey_check_answer`]; returns the one to use.
+ */
+export function vey_agree(checked: string, need: number): string;
+
+/**
+ * One resolver's answer, checked. Returns the checked answer as JSON.
+ */
+export function vey_check_answer(answer: string, chain_id: string, name: string, nonce: string): string;
+
+/**
+ * `shards` is a JSON list of `[index, hex]`. Returns `{files:[{path,mime,data(hex)}], refused}`.
+ */
+export function vey_open_site(record: string, manifest: string, shards: string): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_webwallet_free: (a: number, b: number) => void;
     readonly argon2id_key: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly cheque_info: (a: number, b: number) => [number, number, number, number];
     readonly contact_card_check: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly domain_quote: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly domain_quote_for: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly domain_quote_for: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly domain_rules: (a: number, b: number, c: number) => [number, number];
+    readonly envelope_tx: (a: number, b: number) => [number, number, number, number];
     readonly handle_looks_alike: (a: number, b: number, c: number, d: number) => number;
     readonly handle_parse: (a: number, b: number) => [number, number, number, number];
     readonly handle_verify: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+    readonly qr_svg: (a: number, b: number) => [number, number, number, number];
     readonly release_verify: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly set_network: (a: number, b: number) => [number, number];
     readonly token_create_fee: (a: number, b: number) => bigint;
+    readonly vey_agree: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly vey_check_answer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
+    readonly vey_open_site: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly webwallet_account_id: (a: number) => [number, number];
     readonly webwallet_address: (a: number) => [number, number];
     readonly webwallet_balance: (a: number) => [number, number];
-    readonly webwallet_build_domain_register: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
-    readonly webwallet_build_handle_claim: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
-    readonly webwallet_build_handle_update: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_domain_register: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint, h: number) => [number, number, number, number];
+    readonly webwallet_build_domain_sub: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
+    readonly webwallet_build_handle_claim: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly webwallet_build_handle_update: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
     readonly webwallet_build_l2_commit: (a: number, b: number, c: bigint, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_purse_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: bigint, i: bigint, j: bigint, k: bigint) => [number, number, number, number];
+    readonly webwallet_build_purse_redeem: (a: number, b: number, c: number, d: bigint) => [number, number, number, number];
     readonly webwallet_build_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly webwallet_build_stake: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly webwallet_build_token_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
     readonly webwallet_build_token_transfer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_unshield: (a: number, b: bigint, c: bigint) => [number, number, number, number];
     readonly webwallet_build_unstake: (a: number, b: number, c: number, d: number, e: bigint) => [number, number, number, number];
     readonly webwallet_build_withdraw: (a: number, b: bigint, c: bigint) => [number, number, number, number];
+    readonly webwallet_capsule_record: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number, number];
+    readonly webwallet_check_cheque: (a: number, b: number, c: number, d: number, e: number, f: bigint, g: bigint) => [number, number, number, number];
     readonly webwallet_clear_pending: (a: number) => void;
     readonly webwallet_contact_card: (a: number, b: number, c: number) => [number, number, number, number];
     readonly webwallet_export_state: (a: number) => [number, number];
@@ -159,17 +244,19 @@ export interface InitOutput {
     readonly webwallet_ingest_scan: (a: number, b: number, c: number) => [bigint, number, number];
     readonly webwallet_new: () => number;
     readonly webwallet_notes: (a: number) => [number, number];
+    readonly webwallet_purse_redeem_envelope: (a: number, b: number, c: number, d: bigint) => [number, number, number, number];
     readonly webwallet_reset_state: (a: number) => void;
     readonly webwallet_seed: (a: number) => [number, number];
+    readonly webwallet_sign_cheque: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number, number, number];
     readonly webwallet_synced_height: (a: number) => bigint;
     readonly webwallet_unknown_tx_count: (a: number) => bigint;
     readonly webwallet_viewing_key: (a: number) => [number, number];
-    readonly __wbindgen_exn_store: (a: number) => void;
-    readonly __externref_table_alloc: () => number;
-    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_exn_store: (a: number) => void;
+    readonly __externref_table_alloc: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }

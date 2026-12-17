@@ -23,7 +23,7 @@ const link = (q, text) => '<a class="num" href="?q=' + encodeURIComponent(q) + '
 const copy = v => ' <button type="button" class="xcopy" data-copy="' + esc(v) + '">Copy</button>';
 const target = () => ((X.s && (X.s.target_block_ms || X.s.block_time_ms)) || 10000) / 1000;
 const KIND = {coinbase: 'Mining reward', transfer: 'Transfer', shielded: 'Shielded', unshield: 'Unshield', token_create: 'New token', token_transfer: 'Token transfer',
-  domain_register: '.vey registration', handle_claim: 'New short name', handle_update: 'Short name change', key_migrate: 'Key upgrade', stake: 'Stake', unstake: 'Unstake', withdraw: 'Withdraw', evidence: 'Evidence', register_validator: 'Validator registration',
+  domain_register: '.vey registration', domain_subdomain: '.vey name under a name', handle_claim: 'New short name', handle_update: 'Short name change', key_migrate: 'Key upgrade', stake: 'Stake', unstake: 'Unstake', withdraw: 'Withdraw', evidence: 'Evidence', register_validator: 'Validator registration',
   gov_propose: 'Governance proposal', gov_vote: 'Governance vote', unjail: 'Unjail', l2_commit: 'Rollup update', evm_deploy: 'Contract deploy', evm_call: 'Contract call',
   bridge_deposit: 'Bridge deposit', bridge_withdraw: 'Bridge withdraw', bridge_release: 'Bridge release', bridge_forced_exit: 'Bridge forced exit', htlc_create: 'Swap lock (HTLC)', htlc_claim: 'Swap claim (HTLC)', htlc_refund: 'Swap refund (HTLC)'};
 const kindName = k => KIND[k] || String(k || 'transaction').replace(/_/g, ' ');
@@ -43,6 +43,7 @@ function txAmount(t) {
     case 'token_transfer': return esc(tokenAmt(t.token, t.amount));
     case 'token_create': return esc(t.symbol || 'token');
     case 'domain_register': return esc(amt(t.price));
+    case 'domain_subdomain': return esc(t.domain || '') + (t.removed ? ' removed' : '');
     default: return '<span class="mut">&ndash;</span>';
   }
 }
@@ -213,7 +214,7 @@ async function refresh() {
 // ---------- search ----------
 // vey1 address = "vey1" + hex(version 00 | owner tag 32 | account id 32 | encryption key 1184 | checksum 4)
 const ADDRESS_RE = /^vey100[0-9a-f]{2504}$/;
-const validName = s => /^[a-z0-9-]{3,32}$/.test(s) && !s.startsWith('-') && !s.endsWith('-') && s.slice(2, 4) !== '--';
+const validName = s => /^[a-z0-9-]{1,100}$/.test(s) && !s.startsWith('-') && !s.endsWith('-') && s.slice(2, 4) !== '--';
 function parseQuery(raw) {
   const q = String(raw || '').trim(); if (!q) return null;
   let m;
@@ -274,7 +275,8 @@ async function txView(hash) {
       d.handle ? ['Short name', link(d.handle, d.handle)] : null,
       d.kind === 'shielded' ? null : ['Amount', '<span class="num">' + txAmount(d) + '</span>'],
       d.fee != null ? ['Fee', '<span class="num">' + esc(amt(d.fee)) + '</span>'] : null,
-      d.domain ? ['Name', link(d.domain, d.domain) + ' for ' + num(d.terms) + ' term(s), ' + esc(amt(d.burned)) + ' burned'] : null,
+      d.domain && d.kind !== 'domain_subdomain' ? ['Name', link(d.domain, d.domain) + ' for ' + num(d.terms) + ' term(s), ' + esc(amt(d.burned)) + ' burned'] : null,
+      d.domain && d.kind === 'domain_subdomain' ? ['Name', link(d.domain, d.domain) + (d.removed ? ' removed' : ' opened')] : null,
       d.nonce != null && d.kind !== 'coinbase' ? ['Account sequence', '<span class="num">' + num(d.nonce) + '</span>'] : null,
       d.proof_system ? ['Proof', '<span class="k">' + esc(d.proof_system) + '</span> &middot; ' + num(d.proof_bytes) + ' bytes<br><span class="mut small">' + esc(d.proof_note || '') + '</span>'] : null,
       d.nullifiers ? ['Notes', num(d.nullifiers.length) + ' spent &middot; ' + num((d.commitments || []).length) + ' created'] : null,
@@ -300,20 +302,27 @@ async function accountView(id, address) {
   ]) + '<p class="small mut">Shielded (private) balances are never shown. Nodes do not keep a per-account history yet.</p>' + raw(d);
 }
 async function domainView(label) {
-  const full = label + '.vey';
+  const full = label + '.vey', sub = label.includes('.');
   try {
     const d = await veyApi('/api/domain/' + encodeURIComponent(label));
-    const left = d.expires_at_height - d.height, days = Math.max(0, Math.round(left * target() / 86400));
+    const never = Number(d.expires_at_height) >= 1.8e19, left = d.expires_at_height - d.height, days = Math.max(0, Math.round(left * target() / 86400));
     X.view = {kind: 'domain'};
     return head('<span class="num">' + esc(full) + '</span>', '<span class="pill ' + (d.active ? 'live' : 'warn') + '">' + (d.active ? 'registered' : 'expired') + '</span>') + warnBox(d.phishing_warning) + kv([
-      ['Owner account', link(d.owner, short(d.owner, 16, 8)) + copy(d.owner)],
+      d.held_until_height ? ['Held for its previous owner until block', '<span class="num">#' + num(d.held_until_height) + '</span>'] : null,
+      sub ? ['Under the name', link(label.slice(label.indexOf('.') + 1) + '.vey', label.slice(label.indexOf('.') + 1) + '.vey')] : null,
+      [sub ? 'Points to account' : 'Owner account', link(d.owner, short(d.owner, 16, 8)) + copy(d.owner)],
       ['Registered in block', link(String(d.registered_height), '#' + num(d.registered_height))],
-      ['Expires at block', '<span class="num">#' + num(d.expires_at_height) + '</span>' + (d.active ? ' <span class="mut">(in about ' + num(days) + ' days)</span>' : '')],
-      ['Renewals', '<span class="num">' + num(d.renewals) + '</span>'],
-      ['Total paid', esc(amt(d.total_paid)) + ' <span class="mut">(' + esc(amt(d.total_burned)) + ' burned)</span>']
+      never ? ['Expires', '<b>never</b> <span class="mut">(registered forever)</span>'] : ['Expires at block', '<span class="num">#' + num(d.expires_at_height) + '</span>' + (d.active ? ' <span class="mut">(in about ' + num(days) + ' days)</span>' : '')],
+      sub ? null : ['Renewals', '<span class="num">' + num(d.renewals) + '</span>'],
+      sub ? null : ['Total paid', esc(amt(d.total_paid)) + ' <span class="mut">(' + esc(amt(d.total_burned)) + ' burned)</span>']
     ]) + raw(d);
   } catch (e) {
     if (!notFound(e)) throw e;
+    if (sub) {
+      X.view = {kind: 'domain'};
+      return head('<span class="num">' + esc(full) + '</span>', '<span class="pill warn">not opened</span>') +
+        '<p>Nobody has opened this name. Only the owner of the name above it can.</p>';
+    }
     const p = await veyApi('/api/domain-price/' + encodeURIComponent(label));
     const days = Math.round(p.term_blocks * target() / 86400);
     X.view = {kind: 'domain'};
@@ -352,7 +361,7 @@ async function buildView(p) {
   }
   if (p.type === 'account') return accountView(p.id, p.address);
   if (p.type === 'domain') {
-    if (!validName(p.id)) return msg('Not a valid .vey name', 'A name is 3 to 32 characters (a to z, 0 to 9 and hyphens) and does not start or end with a hyphen.');
+    if (!validName(p.id)) return msg('Not a valid .vey name', 'A name is 1 to 100 characters (a to z, 0 to 9 and hyphens) and does not start or end with a hyphen. On mainnet a new registration needs 3 to 32 characters; the testnet accepts 1 to 100 (QIP-0023).');
     return domainView(p.id);
   }
   // a 64-character value: block, then transaction, then account

@@ -165,12 +165,14 @@
     <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
   </div>
   <div class="pane" id="t-domains">
-   <p class="mut small">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
+   <p class="mut small" id="d-intro">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
    <label for="d-name">Name</label>
-   <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="36" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
+   <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="104" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
+   <div id="d-dur">
    <label for="d-terms">Duration: <b id="d-terms-out"></b></label>
    <input type="range" id="d-terms" min="1" max="10" step="1" value="1" style="width:100%">
-   <div class="row" style="flex-wrap:nowrap;align-items:center"><label for="d-days" class="small mut" style="margin:0">Days you want</label><input id="d-days" type="number" inputmode="numeric" min="1" max="609" style="width:110px"><span class="small mut" id="d-days-note"></span></div>
+   <div class="row" style="flex-wrap:wrap;align-items:center"><label for="d-days" class="small mut" style="margin:0">Days you want</label><input id="d-days" type="number" inputmode="numeric" min="1" max="609" style="width:110px"><span class="small mut" id="d-days-note"></span><label class="small hidden" id="d-forever" style="margin:0 0 0 auto;white-space:nowrap"><input type="checkbox" id="d-forever-cb" style="width:auto;margin-right:6px"> Forever</label></div>
+   </div>
    <p class="notice err hidden" id="d-warn" role="alert"></p>
    <div class="card hidden" id="d-res" style="margin-top:12px;padding:14px">
     <div class="dom-res"><span class="dom-name" id="d-label"></span><span class="pill" id="d-state"></span></div>
@@ -179,13 +181,17 @@
     <div class="small mut" id="d-split"></div>
     <div class="adv small mut" id="d-adv" style="margin-top:6px"></div>
    </div>
+   <div class="hidden" id="d-sub" style="margin-top:12px">
+    <label for="d-target">Points to (leave empty for yourself)</label><input id="d-target" placeholder="vey1... address or account id" autocomplete="off" spellcheck="false">
+    <p class="small mut" style="margin:6px 0 0">You pay only the network fee. Whoever it points to can remove it, and so can you. It ends when the name above it ends. It is public forever.</p>
+   </div>
    <div class="adv"><label for="d-fee">Fee (VEY)</label><input id="d-fee" inputmode="decimal"></div>
    <div class="card hidden" id="d-before" style="margin-top:12px;padding:14px">
     <b>Before you pay</b>
     <ul class="small" style="margin:8px 0 0;padding-left:18px">
      <li>You pay <b id="d-b-total"></b> in total, including the network fee.</li>
-     <li>The name is yours for <b id="d-b-days"></b>, until about <b id="d-b-until"></b>. It is not permanent, and a permanent name cannot be bought today.</li>
-     <li>After that date there is <b>no grace period</b>: anyone can register it. Only you can renew it, and only before it expires.</li>
+     <li>The name is yours for <b id="d-b-days"></b><span id="d-b-untilw">, until about <b id="d-b-until"></b></span>. <span id="d-b-perm">It is not permanent, and a permanent name cannot be bought today.</span></li>
+     <li id="d-b-grace">After that date there is <b>no grace period</b>: anyone can register it. Only you can renew it, and only before it expires.</li>
      <li>The name and your account are <b>public forever</b>. Every full node keeps the record.</li>
      <li>Money: <b id="d-b-burn"></b> is destroyed, <b id="d-b-res"></b> goes to the miners' reward reserve, the network fee goes to the miner. Nobody else receives it.</li>
      <li>No refunds. A confirmed payment cannot be undone.</li>
@@ -193,9 +199,10 @@
    </div>
    <p class="notice err hidden" id="d-err"></p><p class="notice ok hidden" id="d-ok"></p>
    <button class="btn block" id="d-go" style="margin-top:12px" disabled>Register</button>
-   <div class="adv" style="margin-top:16px"><p class="small"><b>Price tiers</b> (per term of 525,600 blocks, about 61 days at 10 s blocks)</p>
-    <div class="dom-tiers small"><div><b>20 VEY</b>3 characters</div><div><b>5 VEY</b>4 characters</div><div><b>1 VEY</b>5+ characters</div></div>
-    <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your transparent account balance. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
+   <button class="btn block sec hidden" id="d-rm" style="margin-top:8px">Remove</button>
+   <div class="adv" style="margin-top:16px"><p class="small" id="d-tiers-h"><b>Price tiers</b> (per term of 525,600 blocks, about 61 days at 10 s blocks)</p>
+    <div class="dom-tiers small" id="d-tiers"><div><b>20 VEY</b>3 characters</div><div><b>5 VEY</b>4 characters</div><div><b>1 VEY</b>5+ characters</div></div>
+    <p class="small mut">Signed in this browser with your post-quantum account key (ML-DSA-65) and paid from your public (transparent) balance; if your coins are private, the wallet asks before moving what is needed. Look-alike names (for example digits replacing letters) are flagged as possible phishing.</p></div>
   </div>
   <div class="pane" id="t-coins"><div id="coins-body"></div></div>
   <div class="pane" id="t-settings">

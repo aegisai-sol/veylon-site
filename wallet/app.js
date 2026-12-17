@@ -1,6 +1,6 @@
 // Veylon web wallet (PWA). Keys are generated and used only in this browser (WebAssembly build of
 // veylon-wallet-core: ML-DSA-65 + ML-KEM-768). The encrypted wallet is stored in localStorage.
-import init, {WebWallet, set_network, domain_quote_for, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
+import init, {WebWallet, set_network, domain_quote_for, domain_rules, token_create_fee, argon2id_key } from './pkg/veylon_wasm.js';
 import {b64, unb64, saveState, loadState, dropState} from './store.js';
 import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName, review} from './handles.js';
 import {initSession, sessionOpened, lockNow, openTab} from './session.js';
@@ -192,7 +192,11 @@ async function sync() {
   } finally { syncing = false; }
 }
 async function syncNode() {
-    if (!GEN) { GEN = await veyApi('/api/genesis'); MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); }
+    if (!GEN) {
+      const g = await veyApi('/api/genesis');
+      CHEIGHT = Number((await veyApi('/api/status')).height) || 0;
+      GEN = g; MINFEE = (GEN.params && GEN.params.min_fee) || MINFEE; feeUi(); if (domFlex()) domInit();
+    }
     if (DEV) { if (GEN.chain_id !== (await veyCfg()).testnet.chain_id) throw new Error('Connected node is not the Veylon testnet (' + GEN.chain_id + ').'); }
     else if (VEY.testchain ? !/devnet|testnet|local/.test(GEN.chain_id) : GEN.chain_id !== 'veylon-mainnet') throw new Error('Connected node is not Veylon mainnet (' + GEN.chain_id + ').');
     if (Number(W.synced_height()) === 0) { try { W.ingest_genesis(JSON.stringify(GEN)); } catch (e) { if (!String(e).includes('already')) throw e; } }
@@ -466,9 +470,27 @@ async function tokenSend() {
 const fmtVey = base => (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 9}) + ' VEY';
 const chainId = () => (GEN && GEN.chain_id) || (DEV ? 'veylon-testnet-v3' : 'veylon-mainnet');
 let DOM = null, domSeq = 0, domTimer = null;
+// QIP-0023 flex domains (testnet): the slider runs from 1 day to forever and the price follows it live
+const D_FOREVER = 4294967295;
+const D_STEPS = [1, 2, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1095, 1825, 3650, 7300, 18250, 36500, D_FOREVER];
+let D_SPAN = 365;
+let CHEIGHT = 0;
+// the height the next block will have: rules such as QIP-0027 start at a block
+const nextHeight = () => { let h = CHEIGHT; try { h = Math.max(h, Number(W.synced_height())); } catch (_) {} return h + 1; };
+const domRules = () => { try { return JSON.parse(domain_rules(chainId(), nextHeight())); } catch (e) { return {flex: false}; } };
+const domFlex = () => !!domRules().flex;
+const domTerms = () => domFlex() ? D_SPAN : (parseInt($('d-terms').value, 10) || 1);
+function domSpanText(t) {
+  if (!domFlex()) return `${t} term${t > 1 ? 's' : ''}`;
+  if (t === D_FOREVER) return 'forever';
+  const y = t / 365;
+  return `${t.toLocaleString('en-US')} day${t > 1 ? 's' : ''}` + (t >= 365 ? ` (about ${y >= 10 ? Math.round(y) : y.toFixed(1).replace(/\.0$/, '')} year${y >= 1.05 ? 's' : ''})` : '');
+}
+const domNever = rec => rec && Number(rec.expires_at_height) >= 1.8e19;
+const domExp = rec => domNever(rec) ? 'never expires' : 'expires at block ' + veyEsc(rec.expires_at_height);
 function domQuoteLocal(name, terms) {
   // WASM: the same normalize_domain / domain_price code the chain runs
-  try { return JSON.parse(domain_quote_for(chainId(), name, terms)); } catch (e) { throw new Error(String(e.message || e)); }
+  try { return JSON.parse(domain_quote_for(chainId(), nextHeight(), name, terms)); } catch (e) { throw new Error(String(e.message || e)); }
 }
 // JSON-RPC veylon_resolveDomain: an unregistered name is a normal answer (HTTP 200 + error object), not a 404
 async function domResolve(label) {
@@ -478,41 +500,76 @@ async function domResolve(label) {
   throw new Error((j.error && j.error.message) || 'bad RPC answer');
 }
 async function domCheck() {
-  const seq = ++domSeq, name = $('d-name').value.trim(), terms = parseInt($('d-terms').value, 10) || 1;
+  const seq = ++domSeq, name = $('d-name').value.trim(), terms = domTerms(), flex = domFlex();
   err('d-err'); err('d-ok'); err('d-warn'); DOM = null; $('d-go').disabled = true; $('d-before').classList.add('hidden');
-  if (!name) { $('d-res').classList.add('hidden'); return; }
+  if (flex) domIntro();
+  const path = name.toLowerCase().replace(/\.vey$/, ''), sub = path.includes('.');
+  $('d-sub').classList.add('hidden'); $('d-rm').classList.add('hidden'); $('d-dur').classList.toggle('hidden', sub);
+  if (!name) { $('d-res').classList.add('hidden'); $('d-go').textContent = 'Register'; return; }
+  if (sub) return domSubCheck(path, seq);
   let q; try { q = domQuoteLocal(name, terms); } catch (e) { $('d-res').classList.add('hidden'); return err('d-err', e.message); }
   $('d-res').classList.remove('hidden');
   $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base);
-  $('d-split').textContent = `${terms} term${terms > 1 ? 's' : ''} · ${fmtVey(q.price_base / 2)} burned · ${fmtVey(q.price_base / 2)} to the reward reserve`;
+  $('d-split').textContent = flex
+    ? `${domSpanText(terms)} · entry ${fmtVey(q.entry_base)} + rent ${fmtVey(q.rent_base)}` + (q.premium ? ' · premium short name' : '') + ` · ${fmtVey(q.burned_base)} burned`
+    : `${terms} term${terms > 1 ? 's' : ''} · ${fmtVey(q.price_base / 2)} burned · ${fmtVey(q.price_base / 2)} to the reward reserve`;
   $('d-state').textContent = 'checking...'; $('d-state').className = 'pill'; $('d-owner').classList.add('hidden');
   try {
     const [p, rec] = await Promise.all([
-      veyApi(`/api/domain-price/${encodeURIComponent(q.label)}?terms=${terms}`),
+      veyApi(`/api/domain-price/${encodeURIComponent(q.label)}?` + (flex ? (terms === D_FOREVER ? 'forever=1' : 'days=' + terms) : 'terms=' + terms)),
       domResolve(q.label)]);
     if (seq !== domSeq) return;
     if (Number(p.price) !== Number(q.price_base)) throw new Error('price mismatch between this wallet and the node (' + p.price + ' vs ' + q.price_base + ')');
     if (p.phishing_warning) err('d-warn', 'Warning: ' + p.phishing_warning);
-    $('d-adv').innerHTML = `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
+    $('d-adv').innerHTML = p.rules === 'flex'
+      ? `Rules: flex (QIP-0023, testnet) · 1 day = ${Number(p.day_blocks).toLocaleString('en-US')} blocks · ${p.forever ? 'never expires' : Number(p.blocks).toLocaleString('en-US') + ' blocks'} · price ${veyEsc(p.price)} base units (entry ${veyEsc(p.entry)} + rent ${veyEsc(p.rent)}) · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`
+      : `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
     const mine = !!rec && rec.owner === W.account_id();
-    if (rec && rec.active !== false && !mine) {
-      $('d-state').textContent = 'Taken'; $('d-state').className = 'pill warn';
-      $('d-owner').innerHTML = `Owner account <code>${veyEsc(rec.owner.slice(0, 16))}…</code> · expires at block ${veyEsc(rec.expires_at_height)}`; $('d-owner').classList.remove('hidden');
+    if (rec && !mine && rec.held_until_height) {
+      $('d-state').textContent = 'Held'; $('d-state').className = 'pill warn';
+      $('d-owner').innerHTML = `Expired, still held for its previous owner until block ${veyEsc(rec.held_until_height)}`; $('d-owner').classList.remove('hidden');
       return;
     }
-    if (rec) { $('d-owner').innerHTML = (mine ? 'Yours' : 'Expired') + ` · expires at block ${veyEsc(rec.expires_at_height)}`; $('d-owner').classList.remove('hidden'); }
+    if (rec && rec.active !== false && !mine) {
+      $('d-state').textContent = 'Taken'; $('d-state').className = 'pill warn';
+      $('d-owner').innerHTML = `Owner account <code>${veyEsc(rec.owner.slice(0, 16))}…</code> · ${domExp(rec)}`; $('d-owner').classList.remove('hidden');
+      return;
+    }
+    if (rec) { $('d-owner').innerHTML = (mine ? 'Yours' : 'Expired') + ` · ${domExp(rec)}`; $('d-owner').classList.remove('hidden'); }
+    if (mine && domNever(rec)) { $('d-state').textContent = 'Yours forever'; $('d-state').className = 'pill ok'; return; }
     $('d-state').textContent = mine ? 'Yours (renew)' : 'Available'; $('d-state').className = 'pill ok';
     DOM = {label: q.label, terms, price: Number(q.price_base), available: true};
     $('d-go').textContent = (mine ? 'Renew ' : 'Register ') + q.label + '.vey for ' + fmtVey(q.price_base);
-    await domBefore(seq, q, terms, mine ? rec : null);
+    await domBefore(seq, q, terms, mine ? rec : null, p);
     if (seq === domSeq) $('d-go').disabled = false;
   } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
 }
 const blockSeconds = () => VEY.net === 'mainnet' ? 10 : (GEN && GEN.params && GEN.params.target_block_ms / 1000) || 15;
 // "Before you pay": the same facts the chain applies, shown above the button
-async function domBefore(seq, q, terms, renewing) {
+async function domBefore(seq, q, terms, renewing, p) {
   const s = await veyApi('/api/status');
   if (seq !== domSeq) return;
+  if (p && p.rules === 'flex') {
+    const blockSec = (Number(s.block_time_ms) || 5000) / 1000, forever = terms === D_FOREVER;
+    $('d-b-total').textContent = fmtVey(Number(q.price_base) + Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9));
+    $('d-b-days').textContent = forever ? 'ever' : domSpanText(terms) + (renewing ? ' more' : '');
+    $('d-b-untilw').classList.toggle('hidden', forever);
+    if (!forever) {
+      // a late renewal (in the grace period) is counted from now
+      const end = (renewing ? Math.max(Number(renewing.expires_at_height), Number(s.height)) : Number(s.height)) + Number(p.blocks);
+      $('d-b-until').textContent = new Date(Date.now() + (end - Number(s.height)) * blockSec * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + ' (block ' + end.toLocaleString('en-US') + ')';
+    }
+    $('d-b-perm').textContent = forever ? 'It is permanent: it never expires, and it cannot be renewed or extended again.' : 'It is not permanent; move the slider to the end (Forever) for a permanent name.';
+    const grace = domRules().subdomains ? domRules().grace_days : 0;
+    $('d-b-grace').textContent = forever ? 'There is no end date.' : grace
+      ? `After that date it is held for you for ${grace} days: it stops working, only you can renew it, then anyone can register it.`
+      : 'After that date there is no grace period: anyone can register it. Only you can renew it, and only before it expires.';
+    $('d-b-burn').textContent = fmtVey(p.burned); $('d-b-res').textContent = fmtVey(p.to_reward_reserve);
+    $('d-before').classList.remove('hidden');
+    return;
+  }
+  $('d-b-perm').textContent = 'It is not permanent, and a permanent name cannot be bought today.';
+  $('d-b-untilw').classList.remove('hidden');
   const len = 525600 * terms, blockSec = blockSeconds();
   const end = (renewing ? Number(renewing.expires_at_height) : Number(s.height)) + len;
   const days = Math.round(len * blockSec / 86400);
@@ -522,23 +579,149 @@ async function domBefore(seq, q, terms, renewing) {
   $('d-b-burn').textContent = fmtVey(q.price_base / 2); $('d-b-res').textContent = fmtVey(q.price_base / 2);
   $('d-before').classList.remove('hidden');
 }
+// Names under a name (pay.alice.vey): no name price, only the network fee (QIP-0027)
+const domLabelOk = p => /^[a-z0-9-]{1,100}$/.test(p) && !p.startsWith('-') && !p.endsWith('-') && p.slice(2, 4) !== '--';
+function domTarget(text) {
+  const v = text.trim().toLowerCase();
+  if (!v) return W.account_id();
+  if (/^[0-9a-f]{64}$/.test(v)) return v;
+  if (/^vey100[0-9a-f]{2504}$/.test(v)) return v.slice(70, 134);
+  throw new Error('Points to: paste a Veylon address (vey1...) or an account id (64 characters), or leave it empty for yourself.');
+}
+async function domSubCheck(path, seq) {
+  const r = domRules(), parts = path.split('.'), label = parts[0], parent = parts.slice(1).join('.');
+  if (!r.subdomains) { $('d-res').classList.add('hidden'); return err('d-err', 'Names under a name (like pay.yourname.vey) are not open on this network yet.'); }
+  if (parts.length > r.max_depth || !parts.every(domLabelOk)) { $('d-res').classList.add('hidden'); return err('d-err', `Use a-z, 0-9 and hyphens, at most ${r.max_depth} parts before .vey.`); }
+  $('d-res').classList.remove('hidden'); $('d-owner').classList.add('hidden'); $('d-adv').textContent = '';
+  $('d-label').textContent = path + '.vey'; $('d-price').textContent = 'network fee only';
+  $('d-split').textContent = `No name price. It lives as long as ${parent}.vey.`;
+  $('d-state').textContent = 'checking...'; $('d-state').className = 'pill'; $('d-go').textContent = 'Open ' + path + '.vey';
+  const say = (state, cls, text) => {
+    $('d-state').textContent = state; $('d-state').className = 'pill ' + cls;
+    if (text) { $('d-owner').innerHTML = text; $('d-owner').classList.remove('hidden'); }
+  };
+  try {
+    const [up, rec] = await Promise.all([domResolve(parent), domResolve(path)]);
+    if (seq !== domSeq) return;
+    const me = W.account_id(), mineUp = !!up && up.active !== false && up.owner === me, live = !!rec && rec.active !== false;
+    const points = live ? `Points to account <code>${veyEsc(rec.owner.slice(0, 16))}…</code>` : '';
+    if (!up || up.active === false) return say('Not available', 'warn', `${veyEsc(parent)}.vey is not registered. Register it first.`);
+    if (!mineUp && !(live && rec.owner === me)) return say(live ? 'Taken' : 'Closed', 'warn', (points ? points + '. ' : '') + `Only the owner of ${veyEsc(parent)}.vey can open names under it.`);
+    say(live ? (mineUp ? 'Yours' : 'Points to you') : 'Available', 'ok', points);
+    DOM = {sub: true, parent, label, path};
+    $('d-rm').classList.toggle('hidden', !live); $('d-rm').textContent = 'Remove ' + path + '.vey';
+    if (mineUp) {
+      $('d-sub').classList.remove('hidden');
+      $('d-go').textContent = (live ? 'Change ' : 'Open ') + path + '.vey';
+      $('d-go').disabled = false;
+    }
+  } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
+}
+// Names are paid from the public balance. Coins that are still private (mined or received) are moved
+// there first, only after the owner says yes, because the moved amount becomes visible.
+async function domFunds(need) {
+  let a = await veyApi('/api/account/' + W.account_id());
+  const have = Number(a.available || 0);
+  if (have >= need) return a;
+  const move = need - have, spare = 100 * MINFEE; // a little extra, so later fees do not need another move
+  let free = 0;
+  for (let i = 0; i < 36; i++) {
+    while (syncing) await new Promise(z => setTimeout(z, 300)); // a running sync would make ours return at once
+    await sync();
+    const b = JSON.parse(W.balance());
+    free = Number(b.spendable_base);
+    if (free >= move + MINFEE || b.pending === '0 VEY') break;
+    err('d-ok', 'Your coins are still being confirmed, waiting...');
+    await new Promise(z => setTimeout(z, 5000));
+  }
+  err('d-ok');
+  if (free < move + MINFEE) throw new Error(`needs ${fmtVey(need)}; your public balance is ${fmtVey(have)} and your private balance cannot cover the rest. If you just received coins, try again after a few blocks.`);
+  const amount = Math.min(move + spare, free - MINFEE);
+  if (!confirm(`Names are paid from your public balance.\n\nMove ${fmtVey(amount)} there from your private balance first (network fee ${fmtVey(MINFEE)})? The moved amount becomes visible to everyone.`)) throw new Error('you did not confirm the move, nothing was paid');
+  try {
+    await veyPost('/api/submit', W.build_unshield(BigInt(amount), BigInt(MINFEE)));
+    await persist(); render();
+  } catch (e) { W.clear_pending(); throw e; }
+  err('d-ok', 'Moving ' + fmtVey(amount) + ' to your public balance. The payment follows after the next block.');
+  for (let i = 0; i < 120; i++) {
+    await new Promise(z => setTimeout(z, 5000));
+    a = await veyApi('/api/account/' + W.account_id());
+    if (Number(a.available || 0) >= need) { await sync(); return a; }
+  }
+  throw new Error('the move is still waiting to be mined; try again in a few minutes');
+}
+async function domSubSend(remove) {
+  const d = DOM;
+  if (!d || !d.sub) return;
+  err('d-err'); err('d-ok');
+  const fee = ($('d-fee').value || '').trim() || String(MINFEE / 1e9);
+  if (remove && !confirm('Remove ' + d.path + '.vey and every name under it?')) return;
+  $('d-go').disabled = true; $('d-rm').disabled = true;
+  try {
+    const target = remove ? '' : domTarget($('d-target').value);
+    const a = await domFunds(Math.round(Number(fee) * 1e9));
+    await submitBuilt(() => W.build_domain_sub(d.parent, d.label, target, fee, BigInt(a.nonce || 0)), 'd-ok', 'd-err', (remove ? 'Removal of ' : '') + d.path + '.vey');
+  } catch (e) { err('d-err', 'Not sent: ' + (e.message || e)); }
+  finally { $('d-go').disabled = false; $('d-rm').disabled = false; }
+}
 async function domRegister() {
   if (!DOM) return;
+  if (DOM.sub) return domSubSend(false);
   err('d-err'); err('d-ok');
   const fee = ($('d-fee').value || '').trim() || String(MINFEE / 1e9), d = DOM;
   $('d-go').disabled = true;
   try {
-    const a = await veyApi('/api/account/' + W.account_id());
-    const need = d.price + Math.round(Number(fee) * 1e9);
-    if (Number(a.available || 0) < need) throw new Error(`needs ${fmtVey(need)} in your transparent account; available ${fmtVey(a.available || 0)}`);
+    const a = await domFunds(d.price + Math.round(Number(fee) * 1e9));
     const nonce = BigInt(a.nonce || 0);
-    await submitBuilt(() => W.build_domain_register(d.label, d.terms, fee, nonce), 'd-ok', 'd-err', d.label + '.vey');
+    await submitBuilt(() => W.build_domain_register(d.label, d.terms, fee, nonce, nextHeight()), 'd-ok', 'd-err', d.label + '.vey');
   } catch (e) { err('d-err', 'Not registered: ' + (e.message || e)); }
   finally { $('d-go').disabled = false; }
+}
+function domIntro() {
+  const r = domRules();
+  $('d-name').maxLength = r.subdomains ? (r.max_len + 1) * r.max_depth + 3 : r.max_len + 4;
+  $('d-intro').innerHTML = 'Register a human-readable <b>.vey</b> name for this wallet. On this <b>testnet</b> names are 1-100 characters (a-z, 0-9, hyphen) for any period from 1 day to forever (QIP-0023 proposal; mainnet keeps 3-32 characters and terms). 1 and 2 characters are premium names. Half of the price is burned, half returns to the mining reward reserve.'
+    + (r.subdomains ? ' <b>Names under your name</b> (like pay.yourname.vey): type the whole name; you pay only the network fee.' : '');
+}
+function domFlexInit(later) {
+  const r = domRules();
+  domIntro();
+  $('d-terms').min = 0; $('d-terms').max = D_STEPS.length - 1; $('d-terms').value = D_STEPS.indexOf(365);
+  $('d-days').max = r.max_days;
+  $('d-forever').classList.remove('hidden');
+  // price table: entry by length, rent per day = entry / 60, forever = entry + 20 years of rent
+  const tiers = [['1 character (premium)', 'a'], ['2 characters (premium)', 'ab'], ['3 characters', 'abc'], ['4 characters', 'abcd'], ['5-100 characters', 'abcde']];
+  $('d-tiers-h').innerHTML = '<b>Prices</b> (testnet, QIP-0023 proposal): entry fee by length, plus rent per day; Forever = entry + 20 years of rent. Live price is always shown above.';
+  $('d-tiers').innerHTML = tiers.map(([t, n]) => {
+    const one = domQuoteLocal(n, 1), yr = domQuoteLocal(n, 365), fv = domQuoteLocal(n, D_FOREVER);
+    return `<div><b>${veyEsc(fmtVey(one.entry_base))}</b>${veyEsc(t)}<br><span class="mut">1 day ${veyEsc(fmtVey(one.price_base))} · 1 year ${veyEsc(fmtVey(yr.price_base))} · forever ${veyEsc(fmtVey(fv.price_base))}</span></div>`;
+  }).join('');
+  const live = fromDays => {
+    if (!fromDays) { D_SPAN = D_STEPS[parseInt($('d-terms').value, 10) || 0]; $('d-days').value = D_SPAN === D_FOREVER ? '' : D_SPAN; }
+    $('d-forever-cb').checked = D_SPAN === D_FOREVER;
+    $('d-terms-out').textContent = D_SPAN === D_FOREVER ? 'Forever' : domSpanText(D_SPAN);
+    $('d-days-note').textContent = '';
+    const name = $('d-name').value.trim(); DOM = null; $('d-go').disabled = true; $('d-before').classList.add('hidden');
+    if (name) { try { $('d-price').textContent = fmtVey(domQuoteLocal(name, D_SPAN).price_base); } catch (e) {} }
+    later();
+  };
+  $('d-terms').oninput = () => live(false);
+  $('d-days').oninput = () => {
+    const d = parseInt($('d-days').value, 10);
+    if (!(d > 0)) return;
+    if (d > r.max_days) { $('d-days-note').textContent = `maximum is ${r.max_days.toLocaleString('en-US')} days; choose Forever for longer`; return; }
+    D_SPAN = d;
+    let i = D_STEPS.findIndex(x => x >= d); if (i < 0) i = D_STEPS.length - 2;
+    $('d-terms').value = i; live(true);
+  };
+  $('d-forever-cb').onchange = () => { if ($('d-forever-cb').checked) { $('d-terms').value = D_STEPS.length - 1; live(false); } else { $('d-terms').value = D_STEPS.indexOf(365); live(false); } };
+  live(false);
 }
 function domInit() {
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
+  $('d-name').oninput = later; $('d-go').onclick = domRegister; $('d-rm').onclick = () => domSubSend(true);
+  if (domFlex()) return domFlexInit(later);
   const termDays = () => 525600 * blockSeconds() / 86400;
   // live: the duration text and the price follow the slider or the typed days before the node answers
   const live = fromDays => {
@@ -553,7 +736,6 @@ function domInit() {
   };
   $('d-terms').oninput = () => live(false);
   $('d-days').oninput = () => { const d = parseInt($('d-days').value, 10); if (!(d > 0)) return; $('d-terms').value = Math.min(10, Math.max(1, Math.ceil((d - 0.5) / termDays()))); live(true); };
-  $('d-name').oninput = later; $('d-go').onclick = domRegister;
   live(false);
 }
 window.__veyDomain = {check: domCheck, register: domRegister, state: () => DOM};
