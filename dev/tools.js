@@ -30,8 +30,8 @@ pool();
 (async () => {
   let node = 'https://veylon-test.fthelper.app';
   try { node = await veyEndpoint(); } catch (_) {}
-  const w = `veylon-wallet --network testnet-v2 --rpc ${node} --wallet test-wallet.json`;
-  const w2 = `veylon-wallet --network testnet-v2 --rpc ${node} --wallet second-test.json`;
+  const w = `veylon-wallet --network testnet-v3 --rpc ${node} --wallet test-wallet.json`;
+  const w2 = `veylon-wallet --network testnet-v3 --rpc ${node} --wallet second-test.json`;
   $('htlc').textContent = `# two new TEST wallet files (never reuse a mainnet one); the tool asks for a password
 ${w} new
 ${w2} new

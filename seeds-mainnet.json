@@ -14,12 +14,5 @@
   "wss://qv-main-seed-production.up.railway.app/p2p/ws",
   "https://veylon.fthelper.app",
   "wss://veylon.fthelper.app/p2p/ws"
- ],
- "suspended": [
-  {
-   "url": "https://qv-main-seed-render.onrender.com",
-   "since": "2026-12-12",
-   "reason": "HTTP 503 Service Suspended"
-  }
  ]
 }

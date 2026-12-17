@@ -94,9 +94,6 @@
    "external human security audit of shielded / EVM / bridges / HTLC"
   ],
   "proof_system": "veylon-stark-v2-rp128",
-  "suspended_seeds": [
-   "https://qv-main-seed-render.onrender.com"
-  ],
   "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://qv-main-seed-production.up.railway.app and the node syncs over plain HTTPS."
  },
  "release": {

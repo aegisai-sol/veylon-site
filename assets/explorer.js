@@ -48,14 +48,6 @@ function txAmount(t) {
 }
 
 // ---------- seeds and public nodes ----------
-function seedName(u) { return /railway/i.test(u) ? 'Public node 1' : /onrender/i.test(u) ? 'Public node 2' : veyShort(u); }
-function endpointLabel(u) {
-  if (!u) return 'none';
-  if (/^http:\/\/(127\.0\.0\.1|localhost)/.test(u)) return 'your own node (' + veyShort(u) + ')';
-  if (/railway|onrender/.test(u)) return seedName(u);
-  if (u === location.origin) return 'this node (' + veyShort(u) + ')';
-  return veyShort(u);
-}
 async function loadCfg() { if (!X.cfg) X.cfg = await veyCfg(); return X.cfg; }
 // probe the public mainnet seeds (liveness + height), checking chain id and genesis hash
 async function probeSeeds() {
@@ -63,8 +55,8 @@ async function probeSeeds() {
   X.seeds = await Promise.all((cfg.mainnet.endpoints || []).map(async u => {
     try { const r = await fetch(u + '/api/status', {signal: AbortSignal.timeout(6000), cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json();
       if (j.chain_id !== 'veylon-mainnet' || (want && j.genesis_hash !== want)) throw new Error('wrong network');
-      return {url: u, name: seedName(u), up: true, height: j.height};
-    } catch (e) { return {url: u, name: seedName(u), up: false}; }
+      return {url: u, name: u, up: true, height: j.height};
+    } catch (e) { return {url: u, name: u, up: false}; }
   }));
   X.seedsAt = Date.now();
 }
@@ -86,8 +78,8 @@ function evalState() {
   const s = X.s;
   if (!s) {
     const off = navigator.onLine === false;
-    if (!off && !X.errCount && !X.lastOk) return {cls: 'y', title: 'Connecting…', detail: 'Contacting the Veylon Mainnet seeds.', chips: [], pill: 'connecting'};
-    const why = off ? 'No internet connection detected on this device' : 'Mainnet seeds are unreachable from this browser' + (X.lastErr ? ' (' + X.lastErr + ')' : '');
+    if (!off && !X.errCount && !X.lastOk) return {cls: 'y', title: 'Connecting…', detail: 'Looking for Veylon nodes.', chips: [], pill: 'connecting'};
+    const why = off ? 'No internet connection detected on this device' : 'No node answers this browser' + (X.lastErr ? ' (' + X.lastErr + ')' : '');
     return {cls: 'r', title: 'Disconnected', detail: why + '. Retrying every ' + POLL_MS / 1000 + ' s.', chips: [['Attempts failed', X.errCount]], pill: 'offline'};
   }
   const cfg = X.cfg, ep = X.ep, seedMax = Math.max(0, ...X.seeds.filter(q => q.up).map(q => q.height || 0));

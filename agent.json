@@ -18,7 +18,7 @@
    "status": "live",
    "launch_date": "2026-12-12T10:12:00Z",
    "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-   "note": "External audit: on the roadmap (see review.html). The chain grows only while miners run. Use the latest apps (2.7.3): versions older than 2.5.0 no longer follow the chain since short names were switched on at block 10,080.",
+   "note": "External audit: on the roadmap (see review.html). The chain grows only while miners run. Use the latest apps (2.8.0): versions older than 2.5.0 no longer follow the chain since short names were switched on at block 10,080.",
    "seed_list": "seedlist-mainnet.json"
   }
  },
@@ -176,14 +176,14 @@
  "cli": {
   "note": "Examples use mainnet (port 9545, addresses vey1...). The public testnet (see dev/api.html) uses veyt1... addresses.",
   "veylon-node": [
-   "init --network mainnet|testnet-v2|devnet --dir DIR [--web-root WEB]",
+   "init --network mainnet|testnet-v3|devnet --dir DIR [--web-root WEB]",
    "start --dir DIR",
    "mine --dir DIR --threads N",
    "status --rpc 127.0.0.1:9545",
    "bench"
   ],
   "veylon-wallet": [
-   "--network mainnet|testnet-v2 --wallet FILE new",
+   "--network mainnet|testnet-v3 --wallet FILE new",
    "--wallet FILE address",
    "--wallet FILE balance",
    "--rpc 127.0.0.1:9545 --wallet FILE send --to vey1... --amount X --wait",
@@ -199,10 +199,10 @@
   ]
  },
  "downloads": {
-  "version": "2.7.3",
+  "version": "2.8.0",
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },
  "docs": "docs.html#agents",
- "note_testnet": "CLI wallet against the public testnet: veylon-wallet --network testnet-v2 --rpc https://veylon-test.fthelper.app"
+ "note_testnet": "CLI wallet against the public testnet: veylon-wallet --network testnet-v3 --rpc https://veylon-test.fthelper.app"
 }

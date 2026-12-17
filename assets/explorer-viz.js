@@ -175,7 +175,7 @@
       for (const n of pn) { beam(n, n.up ? COL.cyan : COL.grey, 1, .13, false);
         add(n.p.d, () => { const born = clamp((tNow - n.born) / 900, 0, 1); const gs = .1 * n.p.s * born; x.globalAlpha = .75 * fade(n.p.d); x.drawImage(sprite(n.up ? COL.violet : COL.grey), n.p.x - gs * 1.6, n.p.y - gs * 1.6, gs * 3.2, gs * 3.2);
           x.globalAlpha = fade(n.p.d); x.strokeStyle = rgba(n.up ? COL.cyan : COL.grey, .9); x.lineWidth = 1; x.beginPath(); x.arc(n.p.x, n.p.y, Math.max(2, gs * .38), 0, TAU); x.stroke();
-          hits.push({x: n.p.x, y: n.p.y, r: Math.max(9, gs), info: ['Node', (n.inbound ? 'Connected to the seed (inbound)' : 'Seed connects to it (outbound)') + (n.up ? '' : ' - not responding'), n.height != null ? 'Reports height #' + n.height : 'Height not reported']}); }); }
+          hits.push({x: n.p.x, y: n.p.y, r: Math.max(9, gs), info: ['Node', (n.inbound ? 'Connected to this node (inbound)' : 'This node connects to it (outbound)') + (n.up ? '' : ' - not responding'), n.height != null ? 'Reports height #' + n.height : 'Height not reported']}); }); }
       for (const s of sn) { const col = s.up ? COL.green : COL.red; beam({id: s.name, name: s.name, p: s.p}, col, 1.4, s.up ? .3 : .08, true);
         add(s.p.d, () => { const gs = .16 * s.p.s; x.globalAlpha = .9 * fade(s.p.d); x.drawImage(sprite(col), s.p.x - gs * 1.8, s.p.y - gs * 1.8, gs * 3.6, gs * 3.6);
           x.globalAlpha = fade(s.p.d); x.strokeStyle = rgba(col, 1); x.lineWidth = s.active ? 2.2 : 1.3; x.beginPath(); for (let q = 0; q < 6; q++) { const a = q / 6 * TAU + t * .3; const px = s.p.x + Math.cos(a) * gs * .55, py = s.p.y + Math.sin(a) * gs * .55; q ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); x.stroke();

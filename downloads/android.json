@@ -1,8 +1,8 @@
 {
  "product": "veylon-android",
- "version": "2.7.2",
- "versionCode": 11,
- "file": "veylon-2.7.2-android.apk",
- "sha256": "438fdf0e301868a3e0287dd96087dc02ccfb11f885ae390575ec6de839b45918",
+ "version": "2.8.0",
+ "versionCode": 12,
+ "file": "veylon-2.8.0-android.apk",
+ "sha256": "503b33adfc4736dd88e0d68468121639b4ab222bbbb11f266460edc829226d31",
  "size": 1192076
 }
