@@ -15,11 +15,11 @@
   "seeds": [
    "wss://qv-v2-seed-production.up.railway.app/p2p/ws"
   ],
-  "note": "One public test node with a faucet. A block is made only when there is a transaction to confirm (plus a slow heartbeat). No value, no uptime promise, can be reset. Testnet v2 was retired on 2026-12-15.",
+  "note": "The public test node is offline since 2026-12-16; a test node can be run locally. No value, no uptime promise, can be reset. Testnet v2 was retired on 2026-12-15.",
   "local_endpoints": [
    "http://127.0.0.1:8545"
   ],
-  "endpoints_live": true
+  "endpoints_live": false
  },
  "mainnet": {
   "id": "mainnet",

@@ -7,8 +7,8 @@
   "testnet-v3": {
    "status": "public test node",
    "coins_have_value": false,
-   "public_seed_nodes_online": true,
-   "note": "One public node with a faucet (GET/POST /api/faucet). Blocks are made on demand. REST /api/*. Testnet v2 retired 2026-12-15.",
+   "public_seed_nodes_online": false,
+   "note": "The public test node is offline since 2026-12-16. A local test node serves REST /api/*. Testnet v2 retired 2026-12-15.",
    "public_rpc": "https://qv-v2-seed-production.up.railway.app",
    "public_rpc_endpoints": [
     "https://qv-v2-seed-production.up.railway.app"
