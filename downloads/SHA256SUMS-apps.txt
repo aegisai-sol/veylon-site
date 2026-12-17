@@ -1,8 +1,8 @@
-4e05bed5efbf23c87d26f0b32943823e4cfa82c4a75f1b6210bd34c50f49ab75  veylon-miner-2.8.0-linux-x86_64.tar.gz
-e741f655bbbf306ab99d38d5e9b50d26cf45ebf21416f73a301c370e48e88497  veylon-miner-2.8.0-windows-x86_64.zip
-21110276fd994b5e54de9c5e342dfe905930d19c41874037a5723da89a077e02  veylon-node-2.8.0-linux-x86_64.tar.gz
-a7e892c505c17d6a1870f06d35d455c329d0e7f0ad5cc76523f97ed0ca15f823  veylon-node-2.8.0-windows-x86_64.zip
-c1e768ba50d6c19f80ad2c34c53f0f5d2d5c7874ff7641a82cf9285172867089  veylon-node-miner-2.8.0-linux-x86_64.tar.gz
-cb16b01ba25a0bed345a8b8c136f4e5dd0cff35280e4ce073b587b4529b01abc  veylon-node-miner-2.8.0-windows-x86_64.zip
-cff898499526f5042389b5a535f1d4e680d3409a9f694e3f5cc53218e6224b7b  veylon-wallet-2.8.0-linux-x86_64.tar.gz
-6c2888f812718002f7ad3d1f3a0f486466b8f827dfd63d09c18b351351ee5960  veylon-wallet-2.8.0-windows-x86_64.zip
+270f333e8a9013a15b41872df795a077c04fdf337f25fd9c31a5a7c0f8dcb8ca  veylon-miner-2.8.1-linux-x86_64.tar.gz
+ead5ba05cd166b84e01d903d9afef12e677add198966768cb01088ec738e640f  veylon-miner-2.8.1-windows-x86_64.zip
+7fe120c7384b183a37663f704915f30941a524b46368891f464b96fa4fb45864  veylon-node-2.8.1-linux-x86_64.tar.gz
+391dde641be2ea577134b669e697342bc2ea59324024c0cacf19603d9f2aeebf  veylon-node-2.8.1-windows-x86_64.zip
+0daf1f1cabc9461a072cea7684910dc8258569e8e58d34c4e659862737fe2103  veylon-node-miner-2.8.1-linux-x86_64.tar.gz
+e2e560ea0a28efeebbffa9c5a2849a0456e677d427dff39421bc5b51881c7e66  veylon-node-miner-2.8.1-windows-x86_64.zip
+1e76a73272fd3351c08d6286c0a9cdc6b19cb8dee5a5fe6de51a5b6575dda68f  veylon-wallet-2.8.1-linux-x86_64.tar.gz
+4971fb82ef0bfe5098e290a8a33427ec3c022eba94e51049e3237629e8b55a43  veylon-wallet-2.8.1-windows-x86_64.zip
