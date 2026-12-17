@@ -6,7 +6,6 @@
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 .wl{max-width:560px;margin:0 auto;padding:28px 0}
-.bal{font-size:clamp(2rem,9vw,2.8rem);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tabs{display:flex;gap:2px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{all:unset;cursor:pointer;padding:10px 12px;white-space:nowrap;font-size:.92rem;color:var(--t2);border-bottom:2px solid transparent;font-weight:600}
 .tabs button.on{color:var(--t);border-color:var(--c)}
@@ -83,9 +82,12 @@
  <div id="v-main" class="hidden">
   <button class="btn sec hidden" id="m-back" type="button" style="margin-bottom:10px">&#8592; Back</button>
   <div class="card hidden" id="m-node"></div>
-  <div class="card">
+  <div class="card bal-card">
    <div class="row" style="justify-content:space-between"><span class="testbadge"><img src="test-icon.svg" alt="Test wallet (construction sign)" width="28" height="28"><b>TEST</b></span><span class="pill warn">TESTNET &middot; no real value</span><span class="small mut" id="m-sync">not synced</span></div>
-   <div class="bal" id="m-bal">&mdash;</div>
+   <div class="bal-label">Test balance &middot; no value</div>
+   <div class="bal" id="m-bal" title="Tap to copy">&mdash;</div>
+   <div class="bal-parts hidden" id="m-parts"><span>Private <b id="m-priv"></b></span><span>Public <b id="m-pub"></b></span></div>
+   <div class="bal-foot"><span class="bal-gain" id="m-gain" role="status"></span><button type="button" class="bal-eye" id="m-hide">Hide amount</button></div>
    <div class="small mut" id="m-pend"></div>
    <div class="prog"><i id="m-prog"></i></div>
    <div class="row"><button class="btn sec" id="m-refresh">Refresh</button><button class="btn sec" id="m-lock">Lock</button><button class="btn sec" type="button" data-mainnet>Switch to mainnet wallet</button></div>

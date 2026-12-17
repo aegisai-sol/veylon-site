@@ -1,6 +1,6 @@
 // Veylon app service worker: caches everything the app needs so it opens and signs offline.
 // Node API calls (/api/...) are never cached.
-const CACHE = 'veylon-app-v2-2026-12-17';
+const CACHE = 'veylon-app-v3-2026-12-17';
 const W = '../wallet/';
 const SHELL = ['./', './index.html', './shell.js', './manifest.webmanifest',
   ...['app.js', 'handles.js', 'apk.js', 'store.js', 'session.js', 'mine.js', 'miner-worker.js', 'miner-pkg/veylon_miner.js', 'miner-pkg/veylon_miner_bg.wasm', 'bip39-en.js', 'pkg/veylon_wasm.js', 'pkg/veylon_wasm_bg.wasm'].map(f => W + f),

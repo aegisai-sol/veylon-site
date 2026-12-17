@@ -212,12 +212,64 @@ async function syncNode() {
       if (j.to >= j.tip || j.to < from) break;
       await persist(); // keep the progress if the app is closed during a long sync
     }
+    await publicBalance();
     render(); await persist();
 }
+// ---------- the balance card ----------
+// The amount is the private coins plus the transparent account. PEAK is the most this session has owned
+// (spendable and waiting), so change coming back from a payment is not shown as money received.
+const HIDE = 'vey.hide_balance';
+let PUB = null, PEAK = null, SHOWN = null, gainOff = 0, anim = 0;
+const amountParts = v => { const [w, f = ''] = fromBase(v).split('.'); return [w.replace(/\B(?=(\d{3})+$)/g, ','), '.' + f.padEnd(2, '0')]; };
+const amountText = v => amountParts(v).join('');
+function paintAmount(v) { const [w, f] = amountParts(v); $('m-bal').innerHTML = `<b>${w}</b><small>${f}</small><em>VEY</em>`; }
+function countTo(to) {
+  cancelAnimationFrame(anim);
+  const from = SHOWN, start = performance.now();
+  SHOWN = to;
+  if (from === null || from === to || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return paintAmount(to);
+  const step = now => {
+    const t = Math.min(1, (now - start) / 900), ease = 1 - (1 - t) ** 3;
+    paintAmount(from + (to - from) * BigInt(Math.round(ease * 1000)) / 1000n);
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  step(start);
+}
+function balanceUi() {
+  const b = JSON.parse(W.balance()), priv = BigInt(b.spendable_base), total = priv + (PUB || 0n);
+  const hidden = localStorage.getItem(HIDE) === '1';
+  $('m-hide').textContent = hidden ? 'Show amount' : 'Hide amount';
+  $('m-parts').classList.toggle('hidden', hidden || !PUB);
+  $('m-priv').textContent = amountText(priv); $('m-pub').textContent = amountText(PUB || 0n);
+  if (PUB !== null) {
+    const owned = total + toBase(b.pending);
+    if (PEAK !== null && total > PEAK) {
+      $('m-gain').textContent = '+' + amountText(total - PEAK) + ' VEY'; $('m-gain').style.opacity = 1;
+      clearTimeout(gainOff); gainOff = setTimeout(() => { $('m-gain').style.opacity = 0; }, 8000);
+    }
+    if (PEAK === null || owned > PEAK) PEAK = owned;
+  }
+  if (hidden) { cancelAnimationFrame(anim); SHOWN = null; $('m-gain').textContent = ''; $('m-bal').innerHTML = '<b>&bull;&bull;&bull;&bull;&bull;&bull;</b><em>VEY</em>'; }
+  else countTo(total);
+  $('m-pend').textContent = b.pending !== '0 VEY' && !hidden ? 'Awaiting confirmation: ' + b.pending + ' (change returns after 3 confirmations)' : '';
+}
+async function publicBalance() {
+  const w = W; if (!w) return;
+  try { const acc = await veyApi('/api/account/' + w.account_id()); if (W === w) PUB = BigInt(acc.available || 0); } catch (_) {} // the last known value stays
+}
+function balanceInit() {
+  $('m-hide').onclick = () => { localStorage.setItem(HIDE, localStorage.getItem(HIDE) === '1' ? '0' : '1'); render(); };
+  $('m-bal').onclick = () => {
+    if (!W || localStorage.getItem(HIDE) === '1' || SHOWN === null) return;
+    navigator.clipboard?.writeText(fromBase(SHOWN)).then(() => { $('m-gain').textContent = 'Copied'; $('m-gain').style.opacity = 1; clearTimeout(gainOff); gainOff = setTimeout(() => { $('m-gain').style.opacity = 0; }, 2000); });
+  };
+}
+function balanceClear() {
+  cancelAnimationFrame(anim); clearTimeout(gainOff); PUB = PEAK = SHOWN = null;
+  for (const id of ['m-bal', 'm-priv', 'm-pub', 'm-gain', 'm-pend']) $(id).textContent = '';
+}
 function render() {
-  const b = JSON.parse(W.balance());
-  $('m-bal').textContent = b.spendable;
-  $('m-pend').textContent = (b.pending !== '0 VEY' ? 'Locked in unconfirmed transactions: ' + b.pending + ' (change returns after 3 confirmations) · ' : '') + b.unspent_notes + ' unspent note(s)';
+  balanceUi();
   const ad = W.address(); $('r-addr').textContent = ad; $('r-short').textContent = ad.slice(0, 20) + '…' + ad.slice(-12); $('r-acc').textContent = W.account_id();
   coinUi();
 }
@@ -518,7 +570,8 @@ function lockKeys(soft) {
   clearBackupViews();
   if (!soft) return;
   W.free(); W = AES = null;
-  for (const id of ['st-out', 'm-bal', 'm-pend', 'r-short', 'r-addr', 'r-acc']) $(id).textContent = '';
+  balanceClear();
+  for (const id of ['st-out', 'r-short', 'r-addr', 'r-acc']) $(id).textContent = '';
   $('st-out').classList.add('hidden');
   const s = JSON.parse(localStorage.getItem(KEY));
   $('u-addr').textContent = 'Address ' + s.addr.slice(0, 22) + '\u2026' + s.addr.slice(-8); show('v-unlock');
@@ -533,7 +586,7 @@ async function main() {
   set_network(DEV ? 'testnet' : VEY.testchain ? 'devnet' : 'mainnet');
   if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
   initNames({wallet: () => W, chain: chainId, key: KEY, test: DEV || !!VEY.testchain, sync});
-  tabs();
+  tabs(); balanceInit();
   initSession({isUnlocked: () => !!W, tab: showTab, lock: lockKeys});
   // a new node is picked up in place: reloading would ask for the password again
   window.veyKeepPage = () => { if (!W) return false; sync(); return true; };

@@ -1,1 +1,1 @@
-fda156a9fabfa86305bf49db4bbdacaed5b8dd13d10e13b4577bbf7949541813  veylon-2.7.0-android.apk
+40aa49feb410633461b9bf8e66bfa082a44b44df303d13c7df019ef21b3f83cc  veylon-2.7.1-android.apk
