@@ -1,62 +1,62 @@
 {
  "product": "veylon-apps",
- "version": "2.7.2",
+ "version": "2.7.3",
  "files": [
   {
    "platform": "windows-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-2.7.2-windows-x86_64.zip",
-   "sha256": "72ffc6136ff01eceb96a8b469f69d782af24a9d55583e24e9f8f0cc72ac6c1a3",
-   "size": 21974300
+   "file": "veylon-node-miner-2.7.3-windows-x86_64.zip",
+   "sha256": "c258694be2bd50eb9d90e0021096feb822650242ab4f97bea8b2ba23bef9ae00",
+   "size": 21975839
   },
   {
    "platform": "windows-x86_64",
    "edition": "node",
-   "file": "veylon-node-2.7.2-windows-x86_64.zip",
-   "sha256": "83df8505356edde138c5ad4088c2a5dd5e653159098d9c67176480de08408bbb",
-   "size": 13623674
+   "file": "veylon-node-2.7.3-windows-x86_64.zip",
+   "sha256": "3a8606da6d971570c12ace76553e7f1eb4dc0083d01df6a8a63d81929b0cdf9d",
+   "size": 13627335
   },
   {
    "platform": "windows-x86_64",
    "edition": "miner",
-   "file": "veylon-miner-2.7.2-windows-x86_64.zip",
-   "sha256": "6507035152dbd5959d0e16d76a92f57868df492de5edfcbd537e715611124bc9",
-   "size": 21974223
+   "file": "veylon-miner-2.7.3-windows-x86_64.zip",
+   "sha256": "8f1b14fa63907fa651b857d8ff62a894c399affe22f1afcefc48177668a6d69b",
+   "size": 21975763
   },
   {
    "platform": "windows-x86_64",
    "edition": "wallet",
-   "file": "veylon-wallet-2.7.2-windows-x86_64.zip",
-   "sha256": "782ed957ab6d2721e7b5c09b811af745deadf556e68fba2368a0ed90d0fda1f9",
-   "size": 10848125
+   "file": "veylon-wallet-2.7.3-windows-x86_64.zip",
+   "sha256": "495139d534b051584f07acf4ac133e5346ac3d0c5b69f44f8eb9fdfa537fe77e",
+   "size": 10846115
   },
   {
    "platform": "linux-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-2.7.2-linux-x86_64.tar.gz",
-   "sha256": "17654c25b4403812b5204a1e72897cedefb67e8763693c3ba5e300b32ce43ac4",
-   "size": 18171147
+   "file": "veylon-node-miner-2.7.3-linux-x86_64.tar.gz",
+   "sha256": "c41d2759f00ddc4a7bd634da87861929676c2f4c73dabe5adbd5506ec4e79b39",
+   "size": 18172998
   },
   {
    "platform": "linux-x86_64",
    "edition": "node",
-   "file": "veylon-node-2.7.2-linux-x86_64.tar.gz",
-   "sha256": "c0735a1048a77025d0260ba329e8b9cbbc3be8b0113809969c39633493050108",
-   "size": 12275337
+   "file": "veylon-node-2.7.3-linux-x86_64.tar.gz",
+   "sha256": "1278158879a83f2fe1d599ca46240618ab0e144a027149fd863ab3412f1d51af",
+   "size": 12276353
   },
   {
    "platform": "linux-x86_64",
    "edition": "miner",
-   "file": "veylon-miner-2.7.2-linux-x86_64.tar.gz",
-   "sha256": "aed3cedeea90cc91c8133d2aa6c71ef6be3d3dde548c12301438402fb8dcf1c1",
-   "size": 18171136
+   "file": "veylon-miner-2.7.3-linux-x86_64.tar.gz",
+   "sha256": "ebbe66904e8d980fa710369120492dba0e95527c400d291ed0ee4c1914d18403",
+   "size": 18172963
   },
   {
    "platform": "linux-x86_64",
    "edition": "wallet",
-   "file": "veylon-wallet-2.7.2-linux-x86_64.tar.gz",
-   "sha256": "34a38ce2e7048a1dfa04cfdff359e51e1652449744d4023ad78918b6a3690610",
-   "size": 9728690
+   "file": "veylon-wallet-2.7.3-linux-x86_64.tar.gz",
+   "sha256": "f328cfaec89df265631a926f1b5b36c7fa4f4e91d181d56919b0a3ff52738c6e",
+   "size": 9729333
   }
  ]
 }
