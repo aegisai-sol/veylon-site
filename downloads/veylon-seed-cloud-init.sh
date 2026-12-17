@@ -6,5 +6,5 @@ exec > /var/log/veylon-install.log 2>&1
 set -ex
 cd /root
 curl -fsSL --retry 10 --retry-delay 15 -o veylon-seed-install.sh https://aegisai-sol.github.io/veylon-site/downloads/veylon-seed-install.sh
-echo "dee13446e6cf005da3915751bb360caf9a0063074051035181a6f3562f324bb4  veylon-seed-install.sh" | sha256sum -c -
+echo "63be1af10306adc3311841c68e86a87664065d2b7b7688f74562379f564837f3  veylon-seed-install.sh" | sha256sum -c -
 bash veylon-seed-install.sh

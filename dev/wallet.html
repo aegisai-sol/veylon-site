@@ -166,7 +166,7 @@
     <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
   </div>
   <div class="pane" id="t-domains">
-   <p class="mut small" id="d-intro">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve.</p>
+   <p class="mut small" id="d-intro">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve. From block 29,500: 1-100 characters, 1 day to forever, and names under your name.</p>
    <label for="d-name">Name</label>
    <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="104" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
    <div id="d-dur">
@@ -179,6 +179,7 @@
     <div class="dom-res"><span class="dom-name" id="d-label"></span><span class="pill" id="d-state"></span></div>
     <div id="d-owner" class="small mut hidden" style="margin-top:8px"></div>
     <div class="dom-res" style="margin-top:10px"><span class="small mut">Price</span><span class="dom-price" id="d-price"></span></div>
+    <div class="dom-res small" id="d-netfee-row"><span class="mut">Network fee</span><span id="d-netfee"></span></div>
     <div class="small mut" id="d-split"></div>
     <div class="adv small mut" id="d-adv" style="margin-top:6px"></div>
    </div>
@@ -190,7 +191,7 @@
    <div class="card hidden" id="d-before" style="margin-top:12px;padding:14px">
     <b>Before you pay</b>
     <ul class="small" style="margin:8px 0 0;padding-left:18px">
-     <li>You pay <b id="d-b-total"></b> in total, including the network fee.</li>
+     <li>You pay <b id="d-b-total"></b> in total.</li>
      <li>The name is yours for <b id="d-b-days"></b><span id="d-b-untilw">, until about <b id="d-b-until"></b></span>. <span id="d-b-perm">It is not permanent, and a permanent name cannot be bought today.</span></li>
      <li id="d-b-grace">After that date there is <b>no grace period</b>: anyone can register it. Only you can renew it, and only before it expires.</li>
      <li>The name and your account are <b>public forever</b>. Every full node keeps the record.</li>

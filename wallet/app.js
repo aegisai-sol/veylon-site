@@ -509,7 +509,7 @@ async function domCheck() {
   if (sub) return domSubCheck(path, seq);
   let q; try { q = domQuoteLocal(name, terms); } catch (e) { $('d-res').classList.add('hidden'); return err('d-err', e.message); }
   $('d-res').classList.remove('hidden');
-  $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base);
+  $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base); domNetFee();
   $('d-split').textContent = flex
     ? `${domSpanText(terms)} · entry ${fmtVey(q.entry_base)} + rent ${fmtVey(q.rent_base)}` + (q.premium ? ' · premium short name' : '') + ` · ${fmtVey(q.burned_base)} burned`
     : `${terms} term${terms > 1 ? 's' : ''} · ${fmtVey(q.price_base / 2)} burned · ${fmtVey(q.price_base / 2)} to the reward reserve`;
@@ -522,7 +522,7 @@ async function domCheck() {
     if (Number(p.price) !== Number(q.price_base)) throw new Error('price mismatch between this wallet and the node (' + p.price + ' vs ' + q.price_base + ')');
     if (p.phishing_warning) err('d-warn', 'Warning: ' + p.phishing_warning);
     $('d-adv').innerHTML = p.rules === 'flex'
-      ? `Rules: flex (QIP-0023, testnet) · 1 day = ${Number(p.day_blocks).toLocaleString('en-US')} blocks · ${p.forever ? 'never expires' : Number(p.blocks).toLocaleString('en-US') + ' blocks'} · price ${veyEsc(p.price)} base units (entry ${veyEsc(p.entry)} + rent ${veyEsc(p.rent)}) · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`
+      ? `Rules: QIP-0023 · 1 day = ${Number(p.day_blocks).toLocaleString('en-US')} blocks · ${p.forever ? 'never expires' : Number(p.blocks).toLocaleString('en-US') + ' blocks'} · price ${veyEsc(p.price)} base units (entry ${veyEsc(p.entry)} + rent ${veyEsc(p.rent)}) · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`
       : `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
     const mine = !!rec && rec.owner === W.account_id();
     if (rec && !mine && rec.held_until_height) {
@@ -544,6 +544,13 @@ async function domCheck() {
     if (seq === domSeq) $('d-go').disabled = false;
   } catch (e) { if (seq === domSeq) { $('d-state').textContent = 'unknown'; err('d-err', 'Cannot check the name: ' + (e.message || e)); } }
 }
+const domFeeBase = () => Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9);
+// the total, then what it is made of, so the fee that is shown is the fee that is paid
+function domNetFee() { $('d-netfee-row').classList.remove('hidden'); $('d-netfee').textContent = fmtVey(domFeeBase()); }
+function domTotal(priceBase) {
+  const fee = domFeeBase();
+  $('d-b-total').textContent = fmtVey(Number(priceBase) + fee) + ' (name ' + fmtVey(Number(priceBase)) + ' + network fee ' + fmtVey(fee) + ')';
+}
 const blockSeconds = () => VEY.net === 'mainnet' ? 10 : (GEN && GEN.params && GEN.params.target_block_ms / 1000) || 15;
 // "Before you pay": the same facts the chain applies, shown above the button
 async function domBefore(seq, q, terms, renewing, p) {
@@ -551,7 +558,7 @@ async function domBefore(seq, q, terms, renewing, p) {
   if (seq !== domSeq) return;
   if (p && p.rules === 'flex') {
     const blockSec = (Number(s.block_time_ms) || 5000) / 1000, forever = terms === D_FOREVER;
-    $('d-b-total').textContent = fmtVey(Number(q.price_base) + Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9));
+    domTotal(q.price_base);
     $('d-b-days').textContent = forever ? 'ever' : domSpanText(terms) + (renewing ? ' more' : '');
     $('d-b-untilw').classList.toggle('hidden', forever);
     if (!forever) {
@@ -573,7 +580,7 @@ async function domBefore(seq, q, terms, renewing, p) {
   const len = 525600 * terms, blockSec = blockSeconds();
   const end = (renewing ? Number(renewing.expires_at_height) : Number(s.height)) + len;
   const days = Math.round(len * blockSec / 86400);
-  $('d-b-total').textContent = fmtVey(Number(q.price_base) + Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9));
+  domTotal(q.price_base);
   $('d-b-days').textContent = (renewing ? days + ' more days' : 'about ' + days + ' days');
   $('d-b-until').textContent = new Date(Date.now() + (end - Number(s.height)) * blockSec * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + ' (block ' + end.toLocaleString('en-US') + ')';
   $('d-b-burn').textContent = fmtVey(q.price_base / 2); $('d-b-res').textContent = fmtVey(q.price_base / 2);
@@ -593,8 +600,8 @@ async function domSubCheck(path, seq) {
   if (!r.subdomains) { $('d-res').classList.add('hidden'); return err('d-err', 'Names under a name (like pay.yourname.vey) are not open on this network yet.'); }
   if (parts.length > r.max_depth || !parts.every(domLabelOk)) { $('d-res').classList.add('hidden'); return err('d-err', `Use a-z, 0-9 and hyphens, at most ${r.max_depth} parts before .vey.`); }
   $('d-res').classList.remove('hidden'); $('d-owner').classList.add('hidden'); $('d-adv').textContent = '';
-  $('d-label').textContent = path + '.vey'; $('d-price').textContent = 'network fee only';
-  $('d-split').textContent = `No name price. It lives as long as ${parent}.vey.`;
+  $('d-label').textContent = path + '.vey'; $('d-price').textContent = 'network fee only: ' + fmtVey(domFeeBase()); $('d-netfee-row').classList.add('hidden');
+  $('d-split').textContent = `This is the network fee. There is no name price. It lives as long as ${parent}.vey.`;
   $('d-state').textContent = 'checking...'; $('d-state').className = 'pill'; $('d-go').textContent = 'Open ' + path + '.vey';
   const say = (state, cls, text) => {
     $('d-state').textContent = state; $('d-state').className = 'pill ' + cls;
@@ -680,7 +687,8 @@ async function domRegister() {
 function domIntro() {
   const r = domRules();
   $('d-name').maxLength = r.subdomains ? (r.max_len + 1) * r.max_depth + 3 : r.max_len + 4;
-  $('d-intro').innerHTML = 'Register a human-readable <b>.vey</b> name for this wallet. On this <b>testnet</b> names are 1-100 characters (a-z, 0-9, hyphen) for any period from 1 day to forever (QIP-0023 proposal; mainnet keeps 3-32 characters and terms). 1 and 2 characters are premium names. Half of the price is burned, half returns to the mining reward reserve.'
+  const test = chainId() !== 'veylon-mainnet';
+  $('d-intro').innerHTML = 'Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on ' + (test ? 'the Veylon <b>testnet</b>' : 'Veylon mainnet') + ': 1-100 characters (a-z, 0-9, hyphen) for any period from 1 day to forever. 1 and 2 characters are premium names. Half of the price is burned, half returns to the mining reward reserve.'
     + (r.subdomains ? ' <b>Names under your name</b> (like pay.yourname.vey): type the whole name; you pay only the network fee.' : '');
 }
 function domFlexInit(later) {
@@ -691,7 +699,7 @@ function domFlexInit(later) {
   $('d-forever').classList.remove('hidden');
   // price table: entry by length, rent per day = entry / 60, forever = entry + 20 years of rent
   const tiers = [['1 character (premium)', 'a'], ['2 characters (premium)', 'ab'], ['3 characters', 'abc'], ['4 characters', 'abcd'], ['5-100 characters', 'abcde']];
-  $('d-tiers-h').innerHTML = '<b>Prices</b> (testnet, QIP-0023 proposal): entry fee by length, plus rent per day; Forever = entry + 20 years of rent. Live price is always shown above.';
+  $('d-tiers-h').innerHTML = '<b>Prices</b>' + (chainId() === 'veylon-mainnet' ? '' : ' (testnet)') + ': entry fee by length, plus rent per day. Forever = entry + 20 years of rent, and no period costs more than that. The network fee is added. The live price is shown above.';
   $('d-tiers').innerHTML = tiers.map(([t, n]) => {
     const one = domQuoteLocal(n, 1), yr = domQuoteLocal(n, 365), fv = domQuoteLocal(n, D_FOREVER);
     return `<div><b>${veyEsc(fmtVey(one.entry_base))}</b>${veyEsc(t)}<br><span class="mut">1 day ${veyEsc(fmtVey(one.price_base))} · 1 year ${veyEsc(fmtVey(yr.price_base))} · forever ${veyEsc(fmtVey(fv.price_base))}</span></div>`;
@@ -720,7 +728,7 @@ function domFlexInit(later) {
 function domInit() {
   $('d-fee').value = (MINFEE / 1e9).toString();
   const later = () => { clearTimeout(domTimer); domTimer = setTimeout(domCheck, 350); };
-  $('d-name').oninput = later; $('d-go').onclick = domRegister; $('d-rm').onclick = () => domSubSend(true);
+  $('d-name').oninput = later; $('d-fee').oninput = later; $('d-go').onclick = domRegister; $('d-rm').onclick = () => domSubSend(true);
   if (domFlex()) return domFlexInit(later);
   const termDays = () => 525600 * blockSeconds() / 86400;
   // live: the duration text and the price follow the slider or the typed days before the node answers

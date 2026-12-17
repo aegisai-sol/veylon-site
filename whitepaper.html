@@ -309,7 +309,8 @@
 <p>The bridges flag is <strong>on</strong> at genesis, but the genesis state contains <strong>0 relayer committees</strong> and no Ethereum or Solana lock contracts exist. Federated bridge deposits and withdrawals are therefore <strong>rejected</strong>: the node answers that there is no committee for the network. Adding a committee needs a protocol upgrade. Do not expect bridged assets at launch.</p>
 <h2 id="8-vey-naming-and-node-modes">8. .vey Naming and Node Modes</h2>
 <h3 id="81-vey-names">8.1 .vey names</h3>
-<p><code>.vey</code> names map a human-readable name to an account. A name is registered for a term with <code>DomainRegister</code> and paid from the transparent account:</p>
+<p><code>.vey</code> names map a human-readable name to an account. From mainnet block 29,500 (QIP-0023 and QIP-0027) a name has 1 to 100 characters and is kept from 1 day to forever. The price is entry × (60 + days) / 60, where the entry price is 500, 100, 20, 5 or 1 VEY for 1, 2, 3, 4 and 5 or more characters, and no period costs more than forever. An expired name stays reserved for its owner for 30 days, and the owner can open names under it (for example <code>pay.shop.vey</code>) for the network fee only.</p>
+<p>Before block 29,500 a name is registered for a term of 525,600 blocks with <code>DomainRegister</code> and paid from the transparent account:</p>
 <div class="tbl"><table>
 <thead>
 <tr>
