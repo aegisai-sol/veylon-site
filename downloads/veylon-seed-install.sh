@@ -5,10 +5,10 @@
 # the node's API stays on 127.0.0.1.
 set -euo pipefail
 
-VER=2.8.1
+VER=2.8.2
 PKG=veylon-server-$VER-linux-aarch64
 URL=${VEYLON_URL:-https://aegisai-sol.github.io/veylon-site/downloads/$PKG.tar.gz}
-SHA=764933b939dcd7553b52e78c648eacc6d92b10bd1ed9dda4c52881dc4a2d0941
+SHA=8aac259f3d214332615babe3153ef798be9b7223de67265bfd1eee43b7187171
 HOME_DIR=/var/lib/veylon
 DATA=$HOME_DIR/node
 PORT=9546
