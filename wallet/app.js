@@ -121,6 +121,7 @@ async function unlock(pw) {
 // The signed payment is kept encrypted on the device and sent when a node answers. Only one can wait
 // at a time, so two payments can never be signed over the same coins.
 let OUT = null, flushing = false;
+const showNodeCount = () => { $('st-node').textContent = 'Connected'; veyNodeCounts().then(n => { if (n.total) $('st-node').textContent = 'Connected: ' + n.up + ' of ' + n.total + ' nodes'; }).catch(() => {}); };
 const netError = e => e instanceof TypeError || /TimeoutError|AbortError/.test(e && e.name) || /No Veylon node reachable/.test(e && e.message);
 const outboxKey = KEY + '.outbox';
 async function saveOutbox() { if (OUT) await saveState(outboxKey, AES.key, JSON.stringify(OUT)); else await dropState(outboxKey); }
@@ -178,7 +179,7 @@ async function sync() {
     let online = true;
     try { await veyEndpoint(); } catch (_) { online = false; }
     if (online) {
-      $('m-node').classList.add('hidden'); $('st-node').textContent = 'Connected to ' + VEY.endpoint;
+      $('m-node').classList.add('hidden'); showNodeCount();
       if (APP) $('m-err').classList.remove('info');
       if (failed) err('m-err', 'Cannot sync: ' + (failed.message || failed) + ' Try again in a minute, or choose another node in Settings.');
     } else if (APP && (!navigator.onLine || VEY.tried.every(t => t[1] === 'not answering'))) {
@@ -272,7 +273,7 @@ async function openMain() {
   show('v-main'); render(); feeUi(); sessionOpened();
   await loadOutbox();
   $('st-node').textContent = 'checking...';
-  veyEndpoint().then(e => $('st-node').textContent = 'Connected to ' + e).catch(e => $('st-node').textContent = e.message);
+  veyEndpoint().then(showNodeCount).catch(e => $('st-node').textContent = e.message);
   await sync();
   coins(); tokens(); refreshName();
   flushOutbox();

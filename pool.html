@@ -107,7 +107,7 @@ veylon-node start --dir veylon-pool --pool-enable --pool-name my-pool</pre><butt
       $('pw').innerHTML = '<tr><td class="mut">Pool disabled on this node.</td></tr>'; $('pb').innerHTML = '<tr><td class="mut">-</td></tr>';
       renderCmds(d); return;
     }
-    $('pmsg').textContent = 'Source: ' + base + ' - pool ' + d.pool_id + ' - fee ' + (d.fee_bps / 100) + '% - PPLNS window ' + d.window + ' shares';
+    $('pmsg').textContent = 'Pool ' + d.pool_id + ' - fee ' + (d.fee_bps / 100) + '% - PPLNS window ' + d.window + ' shares';
     $('pk').innerHTML = [['Active workers', d.active_workers], ['Start share difficulty (' + d.share_difficulty_mode + ')', d.share_difficulty], ['Network difficulty', d.network_difficulty], ['Shares in window', d.window_shares], ['Total shares', d.total_shares], ['Blocks found', d.blocks_found + ' (' + d.blocks_on_chain + ' on chain)']]
       .map(([k, v]) => '<div><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>').join('');
     const paid = {}; (d.paid || []).forEach((p) => { paid[p.address] = p.amount; });
@@ -124,7 +124,7 @@ veylon-node start --dir veylon-pool --pool-enable --pool-name my-pool</pre><butt
   async function tick() {
     clearTimeout(timer);
     try { render(await getPool()); }
-    catch (e) { last = null; $('pp').className = 'pill bad'; $('pp').textContent = 'offline'; $('pmsg').textContent = 'Pool node not reachable' + (custom ? ' (' + custom + ')' : '') + ': ' + e.message; $('pk').innerHTML = ''; renderCmds(null); }
+    catch (e) { last = null; $('pp').className = 'pill bad'; $('pp').textContent = 'offline'; $('pmsg').textContent = 'Pool node not reachable' + ': ' + e.message; $('pk').innerHTML = ''; renderCmds(null); }
     timer = setTimeout(tick, 10000);
   }
   $('pgo').onclick = () => { custom = $('purl').value.trim(); if (custom && !/^https?:\/\//.test(custom)) custom = 'http://' + custom; localStorage.setItem('vey-pool-url', custom); tick(); };

@@ -76,7 +76,7 @@ async function veyLive() {
   try {
     const s = await veyApi('/api/status');
     const net = s.network_kind === 'mainnet' ? 'mainnet' : veyEsc(s.chain_id || '');
-    el.innerHTML = `${net === 'mainnet' ? '' : '<span class="dot ok"></span>live ' + net + ' &middot; '}block ${Number(s.height).toLocaleString('en-US')}<span class="advi"> &middot; ${s.peers} peers &middot; ${veyShort(VEY.endpoint)}</span>`;
+    el.innerHTML = `${net === 'mainnet' ? '' : '<span class="dot ok"></span>live ' + net + ' &middot; '}block ${Number(s.height).toLocaleString('en-US')}<span class="advi"> &middot; ${s.peers} peers</span>`;
     document.dispatchEvent(new CustomEvent('vey-status', {detail: s}));
   } catch (e) {
     VEY.endpoint = null;
@@ -119,11 +119,25 @@ function veyWssDoor(httpsOrigin) {
   if (o.startsWith('wss://') || o.startsWith('ws://')) return o;
   return o.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:') + '/p2p/ws';
 }
+// Doors this device has learned from live nodes. They are kept here so the wallet can still find the
+// network when the built-in first addresses are gone. A kept address is only a hint: every node is
+// checked for the right chain and genesis before it is used.
+const veyDoorKey = () => 'vey.doors.' + VEY.net;
+function veyKeptDoors() {
+  try {
+    const l = JSON.parse(localStorage.getItem(veyDoorKey()) || '[]');
+    return Array.isArray(l) ? l.filter(u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u)).slice(0, 24) : [];
+  } catch (_) { return []; }
+}
+function veyKeepDoors(found) {
+  const l = [...new Set([...found, ...veyKeptDoors()])].filter(u => /^https:\/\//.test(u) && !u.includes('.trycloudflare.com')).slice(0, 24);
+  try { if (l.length) localStorage.setItem(veyDoorKey(), JSON.stringify(l)); } catch (_) {}
+}
 // Live public doors from advertisements on reachable nodes (not the static seeds file).
 async function veyLiveDoors() {
   if (VEY._liveDoors && (Date.now() - VEY._liveDoors.at) < 8000) return VEY._liveDoors.list;
   const c = await veyCfg();
-  const bootstrap = VEY.net === 'mainnet' ? (c.mainnet.endpoints || []) : [];
+  const bootstrap = VEY.net === 'mainnet' ? [...new Set([...(c.mainnet.endpoints || []), ...veyKeptDoors()])] : [];
   const byId = new Map();
   const sources = [];
   await Promise.all(bootstrap.map(async origin => {
@@ -150,21 +164,32 @@ async function veyLiveDoors() {
   }));
   const list = [...byId.values()];
   VEY._liveDoors = {at: Date.now(), list, sources};
+  veyKeepDoors([...sources, ...list.map(d => d.https)]);
   return list;
 }
+// How many nodes the network reports: connected, not answering, known. Names and addresses stay out of the page.
+async function veyNodeCounts() {
+  if (VEY._counts && Date.now() - VEY._counts.at < 15000) return VEY._counts;
+  const c = await veyCfg();
+  const urls = new Set(VEY.testchain ? [] : VEY.net === 'mainnet' ? [...(c.mainnet.endpoints || []), ...veyKeptDoors()] : (c.testnet.endpoints || []));
+  if (VEY.endpoint) urls.add(VEY.endpoint);
+  const seen = new Map();
+  await Promise.all([...urls].map(async u => {
+    try {
+      const j = await (await fetch(u.replace(/\/$/, '') + '/api/peers', {signal: AbortSignal.timeout(4500), cache: 'no-store'})).json();
+      if (j.node_id) seen.set(j.node_id, true);
+      for (const p of j.peers || []) { const id = p.node_id || p.addr; if (id) seen.set(id, seen.get(id) === true || !!p.up); }
+    } catch (_) {}
+  }));
+  const up = [...seen.values()].filter(Boolean).length;
+  return (VEY._counts = {at: Date.now(), up, down: seen.size - up, total: seen.size});
+}
+function veyCountText(n) { return n && n.total ? n.up + ' connected \u00b7 ' + n.down + ' not answering \u00b7 ' + n.total + ' known' : 'No node answered just now'; }
 function veyRenderLiveDoors(el) {
   if (!el) return;
-  el.innerHTML = '<p class="mut">Asking live nodes for public doors&hellip;</p>';
-  veyLiveDoors().then(list => {
-    if (!list.length) {
-      el.innerHTML = '<p class="mut">No live public door answered. This page does not fall back to a static seed file.</p>';
-      return;
-    }
-    const src = (VEY._liveDoors && VEY._liveDoors.sources) ? VEY._liveDoors.sources.length : 0;
-    el.innerHTML = '<div class="card tscroll"><table><thead><tr><th>Live door</th><th>Height</th><th>PQ id</th></tr></thead><tbody>' +
-      list.map(d => `<tr><td><code>${veyEsc(d.addr || d.https || '')}</code></td><td>${d.height != null ? Number(d.height).toLocaleString('en-US') : '—'}</td><td class="small mut">${veyEsc(String(d.node_address || '').replace(/^veylon:\/\/node\//, '').slice(0, 16))}</td></tr>`).join('') +
-      '</tbody></table></div><p class="small mut">' + list.length + ' live door(s) from ' + src + ' answering node(s). Example, disconnected and dead ads are omitted.</p>';
-  }).catch(() => { el.innerHTML = '<p class="mut">Could not load live doors.</p>'; });
+  el.innerHTML = '<p class="mut">Counting nodes&hellip;</p>';
+  veyNodeCounts().then(n => { el.innerHTML = '<div class="card"><p>' + veyEsc(veyCountText(n)) + '</p></div>'; })
+    .catch(() => { el.innerHTML = '<p class="mut">Could not count the nodes.</p>'; });
 }
 // HTTPS origins of live doors the browser can actually call (quick-tunnels are node-only).
 async function veyListedNodes() {
@@ -202,7 +227,7 @@ async function veyEndpoint2() {
     catch (x) { errs.push([veyShort(e), /fetch|network|abort|time/i.test(x.name + ' ' + x.message) ? 'not answering' : x.message]); }
   }
   VEY.tried = errs;
-  if (!VEY.endpoint) throw new Error('No Veylon node reachable (' + errs.map(x => x.join(': ')).join('; ') + ')');
+  if (!VEY.endpoint) throw new Error('No Veylon node reachable (tried ' + errs.length + ')');
   return VEY.endpoint;
 }
 async function veyApi(path) {
@@ -222,9 +247,8 @@ async function veyPost(path, body) {
 }
 // Shown when no node answers: why, what was tried, and how to run your own (optional).
 function veyNodeHelp(box, retry) {
-  const tried = VEY.tried.map(([a, m]) => `<li><code style="word-break:break-all">${veyEsc(a)}</code>: ${veyEsc(m)}</li>`).join('');
   box.innerHTML = `<h3>No Veylon node is answering</h3><p>The wallet cannot read your balance or send right now. Your keys and coins are safe: they do not depend on any one node.</p>
-    <p class="small mut">Tried just now:</p><ul class="small mut">${tried}</ul>
+    <p class="small mut">Nodes tried just now: ${VEY.tried.length}. None answered.</p>
     <div class="row"><button class="btn" data-a="retry">Try again</button><button class="btn sec" data-a="node">Choose another node</button></div>
     <details class="hexdet"><summary>Run your own node on this computer (optional)</summary>
     <ol class="small"><li>Download <a href="${VEY.root}download.html">Veylon Node</a> for Windows or Linux and unpack it.</li>

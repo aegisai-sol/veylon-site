@@ -87,9 +87,9 @@ function showBlocks(c) {
 }
 function showNodes(c) {
   if (!c) return;
-  const up = c.v.filter(p => p.up);
-  $('x-nodes-note').textContent = `${up.length} seen by the node this app is connected to.`;
-  $('x-nodes').innerHTML = up.slice(0, 25).map(p => `<tr><td>${esc(p.name)}</td><td class="small mut">${p.inbound ? 'behind a router' : 'public address'}</td></tr>`).join('');
+  const up = c.v.filter(p => p.up).length;
+  $('x-nodes-note').textContent = `${up} connected \u00b7 ${c.v.length - up} not answering \u00b7 ${c.v.length} known`;
+  $('x-nodes').innerHTML = '';
 }
 async function explorer() {
   showBlocks(load('blocks')); showNodes(load('peers'));

@@ -68,20 +68,12 @@ async function probeSeeds() {
   }));
   X.seedsAt = Date.now();
 }
-// every announced public address, checked from this browser
-const PRIVATE_HOST = /^(localhost$|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/;
+// how many nodes the network reports (counts only)
 async function probeNodes() {
   if (VEY.testchain) { $('nodes').innerHTML = ''; const h = document.querySelector('.xhint'); if (h) h.textContent = 'Local test chain: nothing here has value.'; return; }
-  const cfg = await loadCfg(), want = cfg.mainnet.mainnet_genesis_hash, seeds = cfg.mainnet.endpoints || [];
-  const hosts = new Set();
-  const add = u => { try { const x = new URL(String(u).replace(/^ws/, 'http')); if (x.protocol === 'https:' && !PRIVATE_HOST.test(x.hostname)) hosts.add(x.host); } catch (e) {} };
-  seeds.forEach(add);
-  await Promise.all(seeds.map(async u => { try { const r = await fetch(u + '/p2p/peers', {signal: AbortSignal.timeout(6000), cache: 'no-store'}); ((await r.json()).peers || []).forEach(add); } catch (e) {} }));
-  const found = await Promise.all([...hosts].slice(0, 40).map(async host => {
-    try { const j = await (await fetch('https://' + host + '/p2p/pow/status', {signal: AbortSignal.timeout(6000), cache: 'no-store'})).json(); return !want || j.genesis_hash === want ? {host, height: j.height} : null; } catch (e) { return null; }
-  }));
-  const up = found.filter(Boolean).sort((a, b) => b.height - a.height);
-  $('nodes').innerHTML = up.length ? '<tr><th>Node</th><th>Height</th><th>Invite link</th></tr>' + up.map(n => '<tr><td>' + esc(n.host) + '</td><td class="num">#' + num(n.height) + '</td><td><code>' + esc('veylon://peer/wss://' + n.host + '/p2p/ws') + '</code></td></tr>').join('') : '<tr><td class="mut">No public node answered just now.</td></tr>';
+  const n = X.counts = await veyNodeCounts();
+  $('nodes').innerHTML = '<tr><td>' + esc(veyCountText(n)) + '</td></tr>';
+  if (X.s) renderStatus();
 }
 
 // ---------- status banner: green / yellow / red ----------
@@ -100,7 +92,7 @@ function evalState() {
   }
   const cfg = X.cfg, ep = X.ep, seedMax = Math.max(0, ...X.seeds.filter(q => q.up).map(q => q.height || 0));
   const lastB = X.blocks[0], tgt = target();
-  const chips = [['Source', endpointLabel(ep)]];
+  const nc = X.counts, chips = nc && nc.total ? [['Nodes connected', nc.up + ' of ' + nc.total]] : [];
   const launchMs = s.launch_time_ms || (cfg && cfg.mainnet.launch_time_ms);
   if (launchMs && Date.now() < launchMs) return {cls: 'y', title: 'Waiting: Mainnet starts soon', detail: 'Mainnet genesis is at ' + utc(launchMs) + '.', chips, pill: 'waiting'};
   // the node's own view of the network (nodes 2.3.0 and newer)
@@ -119,7 +111,7 @@ function renderStatus() {
   const e = evalState(); X.state = e; setBanner(e.cls, e.title, e.detail, e.chips);
   const np = $('np'); np.className = 'pill ' + (e.cls === 'g' ? 'live' : e.cls === 'y' ? 'warn' : 'bad'); np.textContent = e.pill;
   const vb = $('vz-badge'); vb.className = 'vz-badge' + (e.cls === 'g' ? ' live' : ''); vb.textContent = !X.s ? e.title : X.s.height === 0 ? 'Waiting for block #1' : e.cls === 'g' ? 'Live: block #' + num(X.s.height) : e.title;
-  $('seeds').innerHTML = X.seeds.map(q => '<span class="seed ' + (q.up ? 'up' : 'down') + '"><i></i>' + esc(q.name) + ' seed: ' + (q.up ? 'online, block #' + num(q.height) : 'not reachable') + '</span>').join('');
+  const n = X.counts; $('seeds').innerHTML = n && n.total ? '<span class="seed up"><i></i>' + n.up + ' node(s) connected</span><span class="seed ' + (n.down ? 'down' : 'up') + '"><i></i>' + n.down + ' not answering</span><span class="seed">' + n.total + ' known</span>' : '';
 }
 
 // ---------- live numbers ----------
