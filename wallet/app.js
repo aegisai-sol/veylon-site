@@ -509,10 +509,10 @@ async function domCheck() {
   if (sub) return domSubCheck(path, seq);
   let q; try { q = domQuoteLocal(name, terms); } catch (e) { $('d-res').classList.add('hidden'); return err('d-err', e.message); }
   $('d-res').classList.remove('hidden');
-  $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base); domNetFee();
+  $('d-label').textContent = q.label + '.vey'; $('d-price').textContent = fmtVey(q.price_base); domNetFee(q);
   $('d-split').textContent = flex
-    ? `${domSpanText(terms)} · entry ${fmtVey(q.entry_base)} + rent ${fmtVey(q.rent_base)}` + (q.premium ? ' · premium short name' : '') + ` · ${fmtVey(q.burned_base)} burned`
-    : `${terms} term${terms > 1 ? 's' : ''} · ${fmtVey(q.price_base / 2)} burned · ${fmtVey(q.price_base / 2)} to the reward reserve`;
+    ? `${domSpanText(terms)} · entry ${fmtVey(q.entry_base)} + rent ${fmtVey(q.rent_base)}` + (q.premium ? ' · premium short name' : '') + (Number(q.to_treasury_base) > 0 ? ' · all ' + fmtVey(q.to_treasury_base) + ' goes whole to the Genesis Treasury, nothing burned' : ` · ${fmtVey(q.burned_base)} burned`)
+    : `${terms} term${terms > 1 ? 's' : ''} · ` + (Number(q.to_treasury_base) > 0 ? fmtVey(q.to_treasury_base) + ' goes whole to the Genesis Treasury, nothing burned' : `${fmtVey(q.burned_base)} burned · ${fmtVey(q.price_base - Number(q.burned_base))} to the reward reserve`);
   $('d-state').textContent = 'checking...'; $('d-state').className = 'pill'; $('d-owner').classList.add('hidden');
   try {
     const [p, rec] = await Promise.all([
@@ -521,9 +521,10 @@ async function domCheck() {
     if (seq !== domSeq) return;
     if (Number(p.price) !== Number(q.price_base)) throw new Error('price mismatch between this wallet and the node (' + p.price + ' vs ' + q.price_base + ')');
     if (p.phishing_warning) err('d-warn', 'Warning: ' + p.phishing_warning);
+    const cut = Number(p.to_treasury) > 0 ? ` · all ${veyEsc(p.to_treasury)} base units to the Genesis Treasury, nothing burned` : ` · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
     $('d-adv').innerHTML = p.rules === 'flex'
-      ? `Rules: QIP-0023 · 1 day = ${Number(p.day_blocks).toLocaleString('en-US')} blocks · ${p.forever ? 'never expires' : Number(p.blocks).toLocaleString('en-US') + ' blocks'} · price ${veyEsc(p.price)} base units (entry ${veyEsc(p.entry)} + rent ${veyEsc(p.rent)}) · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`
-      : `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units · burned ${veyEsc(p.burned)} · reserve ${veyEsc(p.to_reward_reserve)}`;
+      ? `Rules: QIP-0023 · 1 day = ${Number(p.day_blocks).toLocaleString('en-US')} blocks · ${p.forever ? 'never expires' : Number(p.blocks).toLocaleString('en-US') + ' blocks'} · price ${veyEsc(p.price)} base units (entry ${veyEsc(p.entry)} + rent ${veyEsc(p.rent)})` + cut
+      : `Term: ${Number(p.term_blocks).toLocaleString('en-US')} blocks · price ${veyEsc(p.price)} base units` + cut;
     const mine = !!rec && rec.owner === W.account_id();
     if (rec && !mine && rec.held_until_height) {
       $('d-state').textContent = 'Held'; $('d-state').className = 'pill warn';
@@ -546,10 +547,23 @@ async function domCheck() {
 }
 const domFeeBase = () => Math.round(Number(($('d-fee').value || '').trim() || MINFEE / 1e9) * 1e9);
 // the total, then what it is made of, so the fee that is shown is the fee that is paid
-function domNetFee() { $('d-netfee-row').classList.remove('hidden'); $('d-netfee').textContent = fmtVey(domFeeBase()); }
-function domTotal(priceBase) {
-  const fee = domFeeBase();
-  $('d-b-total').textContent = fmtVey(Number(priceBase) + fee) + ' (name ' + fmtVey(Number(priceBase)) + ' + network fee ' + fmtVey(fee) + ')';
+function domNetFee(q) {
+  const fee = domFeeBase(), pr = Number(q && q.price_base) || 0;
+  $('d-netfee-row').classList.remove('hidden'); $('d-total-row').classList.remove('hidden');
+  $('d-netfee').textContent = fmtVey(fee);
+  $('d-total-top').textContent = fmtVey(pr + fee) + ' (name ' + fmtVey(pr) + ' + network fee ' + fmtVey(fee) + ')';
+}
+// The same numbers the transaction will carry: price, fee under it, total, and where each part goes.
+function domTotal(priceBase, q) {
+  const fee = domFeeBase(), price = Number(priceBase);
+  $('d-b-name').textContent = fmtVey(price); $('d-b-fee').textContent = fmtVey(fee);
+  $('d-b-total').textContent = fmtVey(price + fee);
+  const toT = Number(q && q.to_treasury_base) || 0, burned = Number(q && q.burned_base) || 0;
+  $('d-b-money').innerHTML = toT > 0
+    ? `<b>${fmtVey(toT)}</b> goes whole to the <b>Genesis Treasury</b>: a public address with no private key. Nothing is burned.`
+    : burned > 0
+      ? `<b>${fmtVey(burned)}</b> is destroyed and <b>${fmtVey(price - burned)}</b> goes to the mining reward reserve.`
+      : `<b>${fmtVey(price)}</b> goes whole to the mining reward reserve. Nothing is burned.`;
 }
 const blockSeconds = () => VEY.net === 'mainnet' ? 10 : (GEN && GEN.params && GEN.params.target_block_ms / 1000) || 15;
 // "Before you pay": the same facts the chain applies, shown above the button
@@ -558,7 +572,7 @@ async function domBefore(seq, q, terms, renewing, p) {
   if (seq !== domSeq) return;
   if (p && p.rules === 'flex') {
     const blockSec = (Number(s.block_time_ms) || 5000) / 1000, forever = terms === D_FOREVER;
-    domTotal(q.price_base);
+    domTotal(q.price_base, p);
     $('d-b-days').textContent = forever ? 'ever' : domSpanText(terms) + (renewing ? ' more' : '');
     $('d-b-untilw').classList.toggle('hidden', forever);
     if (!forever) {
@@ -571,7 +585,6 @@ async function domBefore(seq, q, terms, renewing, p) {
     $('d-b-grace').textContent = forever ? 'There is no end date.' : grace
       ? `After that date it is held for you for ${grace} days: it stops working, only you can renew it, then anyone can register it.`
       : 'After that date there is no grace period: anyone can register it. Only you can renew it, and only before it expires.';
-    $('d-b-burn').textContent = fmtVey(p.burned); $('d-b-res').textContent = fmtVey(p.to_reward_reserve);
     $('d-before').classList.remove('hidden');
     return;
   }
@@ -580,10 +593,9 @@ async function domBefore(seq, q, terms, renewing, p) {
   const len = 525600 * terms, blockSec = blockSeconds();
   const end = (renewing ? Number(renewing.expires_at_height) : Number(s.height)) + len;
   const days = Math.round(len * blockSec / 86400);
-  domTotal(q.price_base);
+  domTotal(q.price_base, p);
   $('d-b-days').textContent = (renewing ? days + ' more days' : 'about ' + days + ' days');
   $('d-b-until').textContent = new Date(Date.now() + (end - Number(s.height)) * blockSec * 1000).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + ' (block ' + end.toLocaleString('en-US') + ')';
-  $('d-b-burn').textContent = fmtVey(q.price_base / 2); $('d-b-res').textContent = fmtVey(q.price_base / 2);
   $('d-before').classList.remove('hidden');
 }
 // Names under a name (pay.alice.vey): no name price, only the network fee (QIP-0027)
@@ -688,7 +700,8 @@ function domIntro() {
   const r = domRules();
   $('d-name').maxLength = r.subdomains ? (r.max_len + 1) * r.max_depth + 3 : r.max_len + 4;
   const test = chainId() !== 'veylon-mainnet';
-  $('d-intro').innerHTML = 'Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on ' + (test ? 'the Veylon <b>testnet</b>' : 'Veylon mainnet') + ': 1-100 characters (a-z, 0-9, hyphen) for any period from 1 day to forever. 1 and 2 characters are premium names. Half of the price is burned, half returns to the mining reward reserve.'
+  let toVault = false; try { toVault = Number(domQuoteLocal('sample', 1).to_treasury_base) > 0; } catch (e) {}
+  $('d-intro').innerHTML = 'Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on ' + (test ? 'the Veylon <b>testnet</b>' : 'Veylon mainnet') + ': 1-100 characters (a-z, 0-9, hyphen) for any period from 1 day to forever. 1 and 2 characters are premium names. ' + (toVault ? 'Every payment goes whole to the <b>Genesis Treasury</b>: nothing is burned.' : 'Half of the price is burned, half returns to the mining reward reserve.')
     + (r.subdomains ? ' <b>Names under your name</b> (like pay.yourname.vey): type the whole name; you pay only the network fee.' : '');
 }
 function domFlexInit(later) {

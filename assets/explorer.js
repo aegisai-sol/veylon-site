@@ -202,13 +202,57 @@ async function refresh() {
     }
     X.newTip = tipChanged && X.tipSeen !== null; X.tipSeen = s.tip; X.s = s; X.pc = X.peers ? (X.peers.outbound || 0) + (X.peers.inbound || 0) : (s.peers || 0);
     X.lastOk = Date.now(); X.errCount = 0; X.lastErr = null; $('off').hidden = true;
-    renderStatus(); renderKpis(); if (tipChanged || due) { renderBlocks(); renderNetwork(); } feedViz();
+    renderStatus(); renderKpis(); if (tipChanged || due) { renderBlocks(); renderNetwork(); renderTreasury().catch(() => {}); } feedViz();
     loadTxs().catch(() => {});
     if (X.newTip) followView();
   } catch (e) {
     X.errCount++; X.lastErr = String(e.message || e).slice(0, 140); VEY.endpoint = null; X.ep = null; X.s = null; X.tipSeen = null;
     renderStatus(); renderKpis(); $('off').hidden = false; $('off').textContent = 'Not connected to a Veylon Mainnet node: ' + X.lastErr + '. This page only reads Mainnet and never falls back to testnet. You can choose a node under "Node connection" at the bottom.';
   } finally { X.busy = false; }
+}
+
+// ---------- Genesis Treasury ----------
+// Shown only when the chain has opened a treasury (QIP-0028/0029). Every figure is the node's own answer.
+function circles(p, rules) {
+  const t = p.tally, mark = ok => ok ? '\u2713' : '\u2717';
+  if (t && rules) return 'Miners ' + mark(t.miners_ok) + ' ' + num(t.miner_yes) + '/' + num(t.window) + ' blocks \u00b7 Nodes ' + mark(t.nodes_ok) + ' ' + num(t.node_yes_count) + '/' + num(p.nodes_counted) + ' \u00b7 Holders ' + mark(t.holders_ok) + ' ' + esc(amt(t.holder_yes, 0)) + ' yes, ' + esc(amt(t.holder_no, 0)) + ' no';
+  return 'miners ' + num(p.miner_yes) + ' blocks \u00b7 nodes ' + num(p.nodes_voted) + '/' + num(p.nodes_counted) + ' \u00b7 holders ' + num(p.holders_voted);
+}
+function proposalRow(p, rules) {
+  const a = p.action || {}, s = a.Spend || a.spend, l = a.Lane || a.lane;
+  const what = s ? 'Spend <b class="num">' + esc(amt(s.amount)) + '</b> to ' + link(s.to, short(s.to, 8, 6)) : l ? (l.attestors.length ? 'Open the card sale lane' : 'Close the card sale lane') : esc(JSON.stringify(a));
+  const r = p.receipt;
+  return '<tr><td class="num">#' + num(p.id) + '</td><td>' + what + '<br><span class="mut small">' + esc(p.title) + '</span></td><td>' + esc(p.status) + '</td><td class="small">' + circles(p, rules) +
+    (r ? '<br>Proof at block ' + link(String(r.height), '#' + num(r.height)) + ': treasury ' + esc(amt(r.vault_before)) + ' \u2192 ' + esc(amt(r.vault_after)) + ', receiver ' + esc(amt(r.to_before)) + ' \u2192 ' + esc(amt(r.to_after)) + ', coins created: ' + esc(amt(r.supply_after - r.supply_before)) : '') + '</td></tr>';
+}
+async function renderTreasury() {
+  const box = $('treasury-s'); if (!box) return;
+  const t = await veyApi('/api/treasury').catch(() => null);
+  if (!t || !t.active) { box.hidden = true; return; }
+  const c = t.card || {}, inn = t.domain_in + t.other_in + t.donated + t.forfeited, out = t.released + t.spent + t.fees_paid;
+  const recent = (c.recent || []).slice().reverse().slice(0, 5), props = (t.proposals || []).slice(0, 8);
+  const canSpend = !!t.rules;
+  const cell = (label, value, title) => '<div title="' + esc(title) + '"><b>' + value + '</b><span>' + esc(label) + '</span></div>';
+  box.hidden = false;
+  $('treasury-note').textContent = 'Live on mainnet \u00b7 no private key \u00b7 VEY leaves only by a vote of miners, nodes and holders';
+  $('treasury').innerHTML = '<div class="kpi xkpi">' +
+    cell('Treasury balance', esc(amt(t.balance, 3)), 'What the treasury holds now, from the chain state') +
+    cell('Domain payments in', esc(amt(t.domain_in, 3)), num(t.domain_payments) + ' .vey payments, each one whole: nothing burned') +
+    cell('Total burned', esc(amt(t.total_burned, 3)), 'All VEY ever burned on this chain: none from .vey names') +
+    (canSpend ? cell('Sold by card (test)', esc(amt(t.released, 3)), 'Sent to buyers after a confirmed test payment') : '') +
+    cell('Spent by vote', esc(amt(t.spent, 3)), 'Sent out after all three circles said yes') + '</div>' +
+    kv([
+      ['Treasury address', '<span class="k">' + esc(t.address) + '</span>' + copy(t.address) + ' ' + link(t.address, 'Open')],
+      ['Other money in', 'Gifts ' + esc(amt(t.donated)) + ' \u00b7 former burns ' + esc(amt(t.other_in)) + ' \u00b7 lost vote deposits ' + esc(amt(t.forfeited))],
+      ['Check', 'In ' + esc(amt(inn)) + ' \u2212 out ' + esc(amt(out)) + ' = ' + esc(amt(inn - out)) + (inn - out === t.balance ? ' \u2713 matches the balance' : ' \u2717 the balance is ' + esc(amt(t.balance)))],
+      ['Who can spend', canSpend ? 'No key. Only a vote where miners (' + t.rules.miner_pct + '%), nodes (' + t.rules.node_pct + '%) and coin holders (' + t.rules.holder_pct + '%) all say yes.' : 'No key. Voting on spending is not open on mainnet yet, so today nothing can leave the treasury.'],
+      canSpend ? ['Node circle', num(t.nodes.counted) + ' counted of ' + num(t.nodes.registered) + ' registered'] : null,
+      canSpend ? ['Card sale', !c.lane ? 'closed (no vote has opened it)' : c.frozen ? 'paused' : 'open in test mode \u00b7 limit ' + num((c.buyer_limit_cents || 0) / 100) + ' EUR per buyer a day \u00b7 ' + num(c.queued) + ' waiting'] : null,
+      t.snapshot ? ['Holographic proof', 'Snapshot at block ' + link(String(t.snapshot.height), '#' + num(t.snapshot.height)) + ' in ' + t.snapshot.fragments + ' fragments, any ' + t.snapshot.needed + ' rebuild it<br><span class="k">' + esc(t.snapshot.root) + '</span>'] : null
+    ]) +
+    (props.length ? '<h3 class="xsub">Votes</h3><div class="tscroll"><table><tr><th>No.</th><th>What</th><th>Status</th><th>Three circles</th></tr>' + props.map(p => proposalRow(p, t.rules)).join('') + '</table></div>' : '') +
+    (recent.length ? '<h3 class="xsub">Latest card purchases (test)</h3><div class="tscroll"><table><tr><th>Block</th><th>Buyer</th><th>Paid</th><th>Received</th></tr>' +
+      recent.map(x => '<tr><td>' + link(String(x.height), '#' + num(x.height)) + '</td><td>' + link(x.buyer, short(x.buyer, 8, 6)) + '</td><td class="num">' + (x.paid_cents / 100).toFixed(2) + ' ' + esc(x.currency) + '</td><td class="num">' + esc(amt(x.vey)) + '</td></tr>').join('') + '</table></div>' : '');
 }
 
 // ---------- search ----------
@@ -275,7 +319,7 @@ async function txView(hash) {
       d.handle ? ['Short name', link(d.handle, d.handle)] : null,
       d.kind === 'shielded' ? null : ['Amount', '<span class="num">' + txAmount(d) + '</span>'],
       d.fee != null ? ['Fee', '<span class="num">' + esc(amt(d.fee)) + '</span>'] : null,
-      d.domain && d.kind !== 'domain_subdomain' ? ['Name', link(d.domain, d.domain) + ' for ' + num(d.terms) + ' term(s), ' + esc(amt(d.burned)) + ' burned'] : null,
+      d.domain && d.kind !== 'domain_subdomain' ? ['Name', link(d.domain, d.domain) + ' for ' + num(d.terms) + ' term(s), ' + (Number(d.to_treasury) > 0 ? esc(amt(d.to_treasury)) + ' to the Genesis Treasury, nothing burned' : esc(amt(d.burned)) + ' burned')] : null,
       d.domain && d.kind === 'domain_subdomain' ? ['Name', link(d.domain, d.domain) + (d.removed ? ' removed' : ' opened')] : null,
       d.nonce != null && d.kind !== 'coinbase' ? ['Account sequence', '<span class="num">' + num(d.nonce) + '</span>'] : null,
       d.proof_system ? ['Proof', '<span class="k">' + esc(d.proof_system) + '</span> &middot; ' + num(d.proof_bytes) + ' bytes<br><span class="mut small">' + esc(d.proof_note || '') + '</span>'] : null,
@@ -314,7 +358,7 @@ async function domainView(label) {
       ['Registered in block', link(String(d.registered_height), '#' + num(d.registered_height))],
       never ? ['Expires', '<b>never</b> <span class="mut">(registered forever)</span>'] : ['Expires at block', '<span class="num">#' + num(d.expires_at_height) + '</span>' + (d.active ? ' <span class="mut">(in about ' + num(days) + ' days)</span>' : '')],
       sub ? null : ['Renewals', '<span class="num">' + num(d.renewals) + '</span>'],
-      sub ? null : ['Total paid', esc(amt(d.total_paid)) + ' <span class="mut">(' + esc(amt(d.total_burned)) + ' burned)</span>']
+      sub ? null : ['Total paid', esc(amt(d.total_paid)) + ' <span class="mut">(' + (Number(d.total_burned) ? esc(amt(d.total_burned)) + ' burned' : 'to the Genesis Treasury, nothing burned') + ')</span>']
     ]) + raw(d);
   } catch (e) {
     if (!notFound(e)) throw e;
@@ -327,7 +371,7 @@ async function domainView(label) {
     const days = Math.round(p.term_blocks * target() / 86400);
     X.view = {kind: 'domain'};
     return head('<span class="num">' + esc(full) + '</span>', '<span class="pill live">available</span>') + warnBox(p.phishing_warning) +
-      '<p>Nobody has registered this name. Price: <b class="num">' + esc(amt(p.price)) + '</b> for one term of ' + num(p.term_blocks) + ' blocks (about ' + num(days) + ' days at ' + target() + ' s blocks); ' + esc(amt(p.burned)) + ' of it is burned.</p>' +
+      '<p>Nobody has registered this name. Price: <b class="num">' + esc(amt(p.price)) + '</b> for one term of ' + num(p.term_blocks) + ' blocks (about ' + num(days) + ' days at ' + target() + ' s blocks); ' + (Number(p.to_treasury) > 0 ? 'all of it goes to the Genesis Treasury, nothing is burned' : esc(amt(p.burned)) + ' of it is burned') + '.</p>' +
       '<p class="row"><a class="btn" href="wallet/#domains">Register in the wallet</a></p>';
   }
 }
