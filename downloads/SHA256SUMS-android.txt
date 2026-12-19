@@ -1,1 +1,1 @@
-f0a10d14b6057983e8e77283cedd1a19e981056d65ac4fc24d788cbf76e0a604  veylon-3.0.1-android.apk
+e6cb5fd65c3447181d489ee28e229b9e10cca933a4be1c0543bdca0febfe0c19  veylon-3.0.2-android.apk

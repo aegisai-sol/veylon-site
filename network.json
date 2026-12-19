@@ -104,8 +104,8 @@
     "seed_signing_pubkey": "scripts/seed-pubkey.txt"
   },
   "release": {
-    "tag": "v3.0.1",
-    "version": "3.0.1",
+    "tag": "v3.0.2",
+    "version": "3.0.2",
     "base": "downloads/",
     "manifest": "downloads/release-manifest.json",
     "checksums": "downloads/SHA256SUMS.txt",
