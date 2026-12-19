@@ -100,11 +100,16 @@
   "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://qv-main-seed-production.up.railway.app and the node syncs over plain HTTPS."
  },
  "release": {
-  "tag": "v2.0.0",
-  "version": "2.0.0",
+  "tag": "v3.0.0",
+  "version": "3.0.0",
   "base": "downloads/",
-  "manifest": "downloads/release.json",
-  "checksums": "downloads/SHA256SUMS.txt"
+  "manifest": "downloads/release-manifest.json",
+  "checksums": "downloads/SHA256SUMS.txt",
+  "checksums_sig": "downloads/SHA256SUMS.txt.mldsa65.sig",
+  "update_list": "downloads/updates.json",
+  "update_list_sig": "downloads/updates.json.mldsa65.sig",
+  "android_list": "downloads/android.json",
+  "android_list_sig": "downloads/android.json.mldsa65.sig"
  },
  "whitepaper": {
   "html": "whitepaper.html",

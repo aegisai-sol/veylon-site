@@ -24,7 +24,7 @@ function veySetMode(m) {
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
 const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
-const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
+const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['superapp/', 'Superapp'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
