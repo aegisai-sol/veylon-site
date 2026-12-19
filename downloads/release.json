@@ -1,8 +1,7 @@
 {
- "version": "2.0.0",
- "commit": "803548d",
- "built": "2026-12-12",
+ "version": "2.8.6",
  "network": "mainnet",
+ "updated": "2026-12-19",
  "mainnet": {
   "chain_id": "veylon-mainnet",
   "launch_utc": "2026-12-12T10:12:00Z",
@@ -19,39 +18,82 @@
  "files": [
   {
    "platform": "linux-x86_64",
-   "file": "veylon-2.0.0-linux-x86_64.tar.gz",
-   "size": 14088678,
-   "sha256": "c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011",
-   "contains": [
-    "veylon-node",
-    "veylon-wallet",
-    "veylon-miner",
-    "desktop apps: Veylon Node, Veylon Miner, Veylon Wallet (no browser)",
-    "1-click installer support",
-    "web apps"
-   ],
-   "status": "tested",
-   "status_label": "Tested",
-   "test_status": "Static (musl) build of v2.0.0 (mainnet genesis 2026-12-12T10:12:00Z, hash 0bdad840...4cc0). On 2026-12-12 (Linux x86_64, Debian 13): node/wallet/miner --version = 2.0.0, mainnet-genesis = 0bdad840...4cc0; a 2-node mainnet pre-start check served /api/status, peered over pq:// and kept mining paused by the launch gate at height 0; the same code passed cargo test (166 passed, 0 failed, 1 ignored), clippy -D warnings (0), the 4-node mainnet dry-run, P1b unshield e2e and T6 node e2e (see docs/MAINNET-V2-LAUNCH-REPORT.md). Shielded, EVM and bridges are NOT externally audited."
+   "edition": "node-miner",
+   "file": "veylon-node-miner-2.8.6-linux-x86_64.tar.gz",
+   "size": 20056118,
+   "sha256": "032cb54ca214f71bda989975e989f3895a6549ecbcea49666fc0b42ebffded38"
+  },
+  {
+   "platform": "linux-x86_64",
+   "edition": "node",
+   "file": "veylon-node-2.8.6-linux-x86_64.tar.gz",
+   "size": 14033921,
+   "sha256": "495bae28fb143b22acd992a8f2a57f12c1368a9c2eccac749f3aad4b16054852"
+  },
+  {
+   "platform": "linux-x86_64",
+   "edition": "miner",
+   "file": "veylon-miner-2.8.6-linux-x86_64.tar.gz",
+   "size": 20056079,
+   "sha256": "b7756225c53f075cf6b2bfdc39fb16757c7174c02f633d4f71b74cbd3c23b783"
+  },
+  {
+   "platform": "linux-x86_64",
+   "edition": "wallet",
+   "file": "veylon-wallet-2.8.6-linux-x86_64.tar.gz",
+   "size": 9854995,
+   "sha256": "e33cc54219986e127c12b61a5b13ea85f42e6950ac8b0c07e7788983f450ab8a"
+  },
+  {
+   "platform": "linux-aarch64",
+   "edition": "server",
+   "file": "veylon-server-2.8.6-linux-aarch64.tar.gz",
+   "size": 12911290,
+   "sha256": "b5e8dbfff6471eb2902b0bc5944dcab7639025560d9c404909940a460935d857"
   },
   {
    "platform": "windows-x86_64",
-   "file": "veylon-2.0.0-windows-x86_64.zip",
-   "size": 19490928,
-   "sha256": "04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd",
-   "contains": [
-    "veylon-node",
-    "veylon-wallet",
-    "veylon-miner",
-    "desktop apps: Veylon Node, Veylon Miner, Veylon Wallet (no browser)",
-    "1-click installer support",
-    "web apps"
-   ],
-   "status": "cross-compiled",
-   "status_label": "Beta: Wine-tested",
-   "test_status": "Cross-compiled on Linux (x86_64-pc-windows-gnu) and run under Wine on 2026-12-12: node/wallet/miner --version = 2.0.0, mainnet-genesis = 0bdad840...4cc0 (identical to Linux); not yet run on a native Windows PC."
+   "edition": "node-miner",
+   "file": "veylon-node-miner-2.8.6-windows-x86_64.zip",
+   "size": 24097550,
+   "sha256": "78628d1029f5df6826e32a147d89567c167ef4f7a78a143b0404b80eee68cce6"
+  },
+  {
+   "platform": "windows-x86_64",
+   "edition": "node",
+   "file": "veylon-node-2.8.6-windows-x86_64.zip",
+   "size": 15550483,
+   "sha256": "e1a92670412a06cd05d9f2fb4ef9bfce579c629df197a5c2f780373ac0c6bb8c"
+  },
+  {
+   "platform": "windows-x86_64",
+   "edition": "miner",
+   "file": "veylon-miner-2.8.6-windows-x86_64.zip",
+   "size": 24097473,
+   "sha256": "32cfa8d8ff8f72beb8bee85c919958b3435d4844406fd5efda284a65e5112ca2"
+  },
+  {
+   "platform": "windows-x86_64",
+   "edition": "wallet",
+   "file": "veylon-wallet-2.8.6-windows-x86_64.zip",
+   "size": 11034148,
+   "sha256": "8a41c5d088da46391dc65cf9dc496328571d1176b28c7854bd881726c31f7182"
   }
  ],
+ "android": {
+  "version": "2.8.0",
+  "file": "veylon-2.8.0-android.apk",
+  "size": 1192076,
+  "sha256": "503b33adfc4736dd88e0d68468121639b4ab222bbbb11f266460edc829226d31"
+ },
+ "checksums": {
+  "all": "downloads/SHA256SUMS.txt",
+  "apps": "downloads/SHA256SUMS-apps.txt",
+  "android": "downloads/SHA256SUMS-android.txt",
+  "signed_update_list": "downloads/updates.json",
+  "signed_update_list_sig": "downloads/updates.json.mldsa65.sig"
+ },
+ "note": "File list, sizes and SHA-256 hashes computed directly from the files in downloads/ on 2026-12-19. This file is unsigned; the ML-DSA-65 signed lists are downloads/updates.json and downloads/android.json. v2/release-manifest.json is signed and still describes v2.0.0.",
  "pending": [
   {
    "platform": "macos",
@@ -66,9 +108,25 @@
    "reason": "iOS uses the installable web wallet (PWA); iOS does not allow background mining."
   }
  ],
- "repack": "2026-12-12: native desktop apps (Veylon Node / Miner / Wallet), 1-click installers; binaries byte-identical",
  "installers": {
   "windows": "downloads/Install-Veylon-Windows.bat",
   "linux": "downloads/Install-Veylon-Linux.sh"
- }
+ },
+ "previous": [
+  {
+   "version": "2.0.0",
+   "files": [
+    {
+     "file": "veylon-2.0.0-linux-x86_64.tar.gz",
+     "size": 14088678,
+     "sha256": "c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011"
+    },
+    {
+     "file": "veylon-2.0.0-windows-x86_64.zip",
+     "size": 19490928,
+     "sha256": "04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd"
+    }
+   ]
+  }
+ ]
 }

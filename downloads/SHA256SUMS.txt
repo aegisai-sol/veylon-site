@@ -1,2 +1,12 @@
+032cb54ca214f71bda989975e989f3895a6549ecbcea49666fc0b42ebffded38  veylon-node-miner-2.8.6-linux-x86_64.tar.gz
+495bae28fb143b22acd992a8f2a57f12c1368a9c2eccac749f3aad4b16054852  veylon-node-2.8.6-linux-x86_64.tar.gz
+b7756225c53f075cf6b2bfdc39fb16757c7174c02f633d4f71b74cbd3c23b783  veylon-miner-2.8.6-linux-x86_64.tar.gz
+e33cc54219986e127c12b61a5b13ea85f42e6950ac8b0c07e7788983f450ab8a  veylon-wallet-2.8.6-linux-x86_64.tar.gz
+b5e8dbfff6471eb2902b0bc5944dcab7639025560d9c404909940a460935d857  veylon-server-2.8.6-linux-aarch64.tar.gz
+78628d1029f5df6826e32a147d89567c167ef4f7a78a143b0404b80eee68cce6  veylon-node-miner-2.8.6-windows-x86_64.zip
+e1a92670412a06cd05d9f2fb4ef9bfce579c629df197a5c2f780373ac0c6bb8c  veylon-node-2.8.6-windows-x86_64.zip
+32cfa8d8ff8f72beb8bee85c919958b3435d4844406fd5efda284a65e5112ca2  veylon-miner-2.8.6-windows-x86_64.zip
+8a41c5d088da46391dc65cf9dc496328571d1176b28c7854bd881726c31f7182  veylon-wallet-2.8.6-windows-x86_64.zip
+503b33adfc4736dd88e0d68468121639b4ab222bbbb11f266460edc829226d31  veylon-2.8.0-android.apk
 c8e956945e6a153cbc9ab6b2aac66f7b02b31394649eeda0088208a335e2e011  veylon-2.0.0-linux-x86_64.tar.gz
 04112040c4f5cefc6c0ca21a9e04c9e88e55fdf57506d959c911e217ba7ecbcd  veylon-2.0.0-windows-x86_64.zip
