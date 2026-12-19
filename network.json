@@ -10,6 +10,7 @@
   "genesis": "dev/testnet-v3-genesis.json",
   "genesis_hash": "d3dce4f93a748afa8ca4cda924dc7813713688b734aa5d711b5031ad946943dd",
   "endpoints": [
+   "https://qv-main-seed-production.up.railway.app/testnet",
    "https://veylon-test.fthelper.app"
   ],
   "seeds": [
@@ -17,6 +18,8 @@
   ],
   "note": "Test coins have no value. No uptime promise; the test chain can be reset. Testnet v2 was retired on 2026-12-15.",
   "local_endpoints": [
+   "http://127.0.0.1:19545",
+   "http://127.0.0.1:9545/testnet",
    "http://127.0.0.1:8545"
   ],
   "endpoints_live": true
