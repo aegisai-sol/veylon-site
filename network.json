@@ -35,14 +35,13 @@
     "rpc_port": 9545,
     "endpoints": [
       "https://veylon.fthelper.app",
-      "https://veylon-archive.fthelper.app",
       "https://veylon-gcp.fthelper.app"
     ],
     "seeds": [
       "https://veylon.fthelper.app",
       "wss://veylon.fthelper.app/p2p/ws",
-      "https://veylon-archive.fthelper.app",
-      "wss://veylon-archive.fthelper.app/p2p/ws"
+      "https://veylon-gcp.fthelper.app",
+      "wss://veylon-gcp.fthelper.app/p2p/ws"
     ],
     "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
     "params": {
@@ -99,7 +98,11 @@
       "external human security audit of shielded / EVM / bridges / HTLC"
     ],
     "proof_system": "veylon-stark-v2-rp128",
-    "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://veylon.fthelper.app and the node syncs over plain HTTPS."
+    "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://veylon.fthelper.app and the node syncs over plain HTTPS.",
+    "direct_p2p": [
+      "ws://34.170.11.113:9545/p2p/ws"
+    ],
+    "seeds_updated_utc": "2026-12-19T22:50:21Z"
   },
   "release": {
     "tag": "v3.0.1",

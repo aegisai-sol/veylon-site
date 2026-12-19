@@ -7,14 +7,17 @@
   "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
   "endpoints": [
     "https://veylon.fthelper.app",
-    "https://veylon-archive.fthelper.app",
     "https://veylon-gcp.fthelper.app"
   ],
   "peers": [
     "https://veylon.fthelper.app",
     "wss://veylon.fthelper.app/p2p/ws",
-    "https://veylon-archive.fthelper.app",
-    "wss://veylon-archive.fthelper.app/p2p/ws",
-    "wss://veylon-gcp.fthelper.app/p2p/ws"
-  ]
+    "https://veylon-gcp.fthelper.app",
+    "wss://veylon-gcp.fthelper.app/p2p/ws",
+    "ws://34.170.11.113:9545/p2p/ws"
+  ],
+  "direct_p2p": [
+    "ws://34.170.11.113:9545/p2p/ws"
+  ],
+  "updated_utc": "2026-12-19T22:50:21Z"
 }

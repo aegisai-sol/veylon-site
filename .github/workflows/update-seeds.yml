@@ -1,0 +1,32 @@
+name: update-seeds
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-seeds
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Probe nodes and refresh seed lists
+        run: python3 scripts/update-seeds.py
+      - name: Validate JSON
+        run: python3 -c "import json; json.load(open('network.json')); json.load(open('seeds-mainnet.json'))"
+      - name: Commit if changed
+        run: |
+          if git diff --quiet network.json seeds-mainnet.json; then
+            echo "No seed changes"; exit 0
+          fi
+          git config user.name "Veylon Seed Bot"
+          git config user.email "aibot.universe@gmail.com"
+          git add network.json seeds-mainnet.json
+          git commit -m "seeds: auto-update live mainnet node list"
+          git pull --rebase origin main
+          git push origin HEAD:main
