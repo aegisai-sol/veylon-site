@@ -94,6 +94,13 @@
   "size": 1565358,
   "sha256": "d8401152e248182eb73ea943d77cba85e637b89f7cec5d7d468f8a9f9ea21a2a"
  },
+ "site_source": {
+  "version": "3.0.0",
+  "file": "veylon-website-v2.tar.gz",
+  "size": 2563042,
+  "sha256": "cbeae7bbdb836e8fc4639c74e1ce31f6ad058c95eabe9e707e7835961c89603b",
+  "note": "Full source of this website and the Superapp, 122 files, ready to host yourself. Not part of the ML-DSA-65 signed app checksum list; this hash is informational and can be checked against the downloaded file."
+ },
  "checksums": {
   "all": "downloads/SHA256SUMS.txt",
   "all_sig": "downloads/SHA256SUMS.txt.mldsa65.sig",
