@@ -15,18 +15,38 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Probe nodes and refresh seed lists
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/seed-signer
+      - name: Build veylon-seed-signer
+        run: cargo build --release --manifest-path tools/seed-signer/Cargo.toml
+      - name: Probe nodes, sanitize, sign and seal seed registry
+        env:
+          VEYLON_SEED_SIGNING_KEY: ${{ secrets.VEYLON_SEED_SIGNING_KEY }}
+          VEYLON_SEED_ENVELOPE_KEY: ${{ secrets.VEYLON_SEED_ENVELOPE_KEY }}
         run: python3 scripts/update-seeds.py
-      - name: Validate JSON
-        run: python3 -c "import json; json.load(open('network.json')); json.load(open('seeds-mainnet.json'))"
+      - name: Verify ML-DSA-65 signatures and privacy invariants
+        run: |
+          set -euo pipefail
+          BIN="tools/seed-signer/target/release/veylon-seed-signer"
+          PUBKEY="$(cat scripts/seed-pubkey.txt)"
+          python3 -c "import json; [json.load(open(p)) for p in ('network.json', 'seeds-mainnet.json', 'seeds.pq.json')]"
+          "$BIN" verify-json --pubkey "$PUBKEY" --input network.json
+          "$BIN" verify-json --pubkey "$PUBKEY" --input seeds-mainnet.json
+          "$BIN" verify-json --pubkey "$PUBKEY" --input seeds.pq.json
+          if grep -E '34.170.11.113|box-veylon-286|veylon-seed-gcp|DESKTOP-0NRJMPU|node-85cd636f|direct_p2p' network.json seeds-mainnet.json seeds.pq.json; then
+            echo "FAIL: sensitive IP, internal node name, or plaintext direct_p2p leaked" >&2
+            exit 1
+          fi
       - name: Commit if changed
         run: |
-          if git diff --quiet network.json seeds-mainnet.json; then
+          if git diff --quiet network.json seeds-mainnet.json seeds.pq.json && [ -z "$(git ls-files --others --exclude-standard seeds.pq.json)" ]; then
             echo "No seed changes"; exit 0
           fi
           git config user.name "Veylon Seed Bot"
           git config user.email "aibot.universe@gmail.com"
-          git add network.json seeds-mainnet.json
-          git commit -m "seeds: auto-update live mainnet node list"
+          git add network.json seeds-mainnet.json seeds.pq.json
+          git commit -m "seeds: auto-update ML-DSA-65 signed mainnet seed registry"
           git pull --rebase origin main
           git push origin HEAD:main
