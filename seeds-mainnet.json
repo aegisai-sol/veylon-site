@@ -6,13 +6,13 @@
  "genesis_time_ms": 1797070320000,
  "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
  "endpoints": [
-  "https://qv-main-seed-production.up.railway.app",
-  "https://veylon.fthelper.app"
+  "https://veylon.fthelper.app",
+  "https://veylon-archive.fthelper.app"
  ],
  "peers": [
-  "https://qv-main-seed-production.up.railway.app",
-  "wss://qv-main-seed-production.up.railway.app/p2p/ws",
   "https://veylon.fthelper.app",
-  "wss://veylon.fthelper.app/p2p/ws"
+  "wss://veylon.fthelper.app/p2p/ws",
+  "https://veylon-archive.fthelper.app",
+  "wss://veylon-archive.fthelper.app/p2p/ws"
  ]
 }
