@@ -23,7 +23,7 @@ function netState() {
 async function api(path) { const r = await veyApi(path); lastOk = Date.now(); netState(); return r; }
 
 // ---------- home ----------
-function showStats(c) {
+let showStats = function showStats(c) {
   if (!c) return;
   const s = c.v;
   $('home-height').textContent = num(s.height);
@@ -164,3 +164,61 @@ homeName();
 const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (ios && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) $('ios-hint').classList.remove('hidden');
 $('home-ver').textContent = window.VeyAndroid?.versionCode ? 'Android app, build ' + VeyAndroid.versionCode() + '. Updates are signed and checked on this phone.' : 'Web app. Works offline after the first visit.';
+
+// ---------- v3.0.2 live disk sizes & Power Tools (Quantum Vault + Capsules) ----------
+function fmtDisk(b) {
+  const n = Number(b) || 0;
+  if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  return Math.round(n / 1024) + ' KB';
+}
+function updateDiskCard(s) {
+  const h = Number(s && s.height) || 37989;
+  const lightB = Number(s && s.estimated_light_bytes) || 2097152;
+  const prunedB = Number(s && s.estimated_pruned_bytes) || Math.max(21695872, h * 580 + 3145728);
+  const archB = Number(s && s.estimated_archive_bytes) || (h * 2600 + 4194304);
+  if ($('app-disk-light')) $('app-disk-light').textContent = '~' + fmtDisk(lightB);
+  if ($('app-disk-pruned')) $('app-disk-pruned').textContent = '~' + fmtDisk(prunedB);
+  if ($('app-disk-archive')) $('app-disk-archive').textContent = '~' + fmtDisk(archB);
+  if ($('app-doors-note') && window.VEY && VEY.endpoint) {
+    const mode = VEY.pruned && VEY.pruned.has(VEY.endpoint) ? 'Pruned fallback' : 'Full Archive';
+    $('app-doors-note').textContent = 'Connected: ' + VEY.endpoint.replace(/^https?:\/\//, '') + ' (' + mode + ') · dynamic /api/peers failover active.';
+  }
+}
+const _origShowStats = showStats;
+showStats = function(c) { _origShowStats(c); if (c && c.v) updateDiskCard(c.v); };
+updateDiskCard(load('status')?.v);
+
+function updateVaultTool() {
+  if (!$('qv-json')) return;
+  const owner = ($('qv-owner')?.value || '').trim() || 'vey1-owner-primary';
+  const ben = ($('qv-ben')?.value || '').trim() || 'vey1-beneficiary-backup';
+  const days = Math.max(1, Math.min(3650, parseInt($('qv-days')?.value || '180', 10) || 180));
+  $('qv-json').textContent = JSON.stringify({
+    schema: 'veylon.vault.intent.v1',
+    network: 'veylon-mainnet',
+    primary_scheme: 'ML-DSA-65',
+    recovery_scheme: 'SLH-DSA-SHA2-128s',
+    owner, beneficiary: ben,
+    inactivity_days: days,
+    inactivity_blocks_est: days * 2880
+  }, null, 2);
+}
+function updateCapsuleTool() {
+  if (!$('cap-out')) return;
+  const clean = (($('cap-name')?.value || 'welcome').trim().toLowerCase().replace(/\.vey.*$/, '').replace(/[^a-z0-9-]/g, '')) || 'welcome';
+  const mb = Math.max(0.1, Math.min(10000, parseFloat($('cap-mb')?.value || '4') || 4));
+  const data = Math.ceil((mb * 1024) / 256);
+  const parity = Math.max(1, Math.ceil(data * 0.5));
+  $('cap-out').textContent = clean + '.vey → https://' + clean + '.vey.fthelper.app · L1 Root ~1 KB · ' + data + ' data + ' + parity + ' parity shards (256 KiB BLAKE3)';
+}
+for (const id of ['qv-owner', 'qv-ben', 'qv-days']) $(id)?.addEventListener('input', updateVaultTool);
+for (const id of ['cap-name', 'cap-mb']) $(id)?.addEventListener('input', updateCapsuleTool);
+$('qv-copy')?.addEventListener('click', () => veyCopy($('qv-json').textContent));
+$('qv-dl')?.addEventListener('click', () => {
+  const b = new Blob([$('qv-json').textContent], {type: 'application/json'});
+  const u = URL.createObjectURL(b); const a = document.createElement('a');
+  a.href = u; a.download = 'veylon-vault-intent.json'; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+});
+updateVaultTool();
+updateCapsuleTool();

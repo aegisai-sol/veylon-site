@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://veylon.fthelper.app; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0B0618">
-  <title>Veylon Superapp — Quantum Vault, Capsules, 0%-Fee Pool &amp; Quick Entry</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Veylon SuperApp">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Veylon SuperApp — Wallet, Network, Tools &amp; Settings</title>
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
@@ -13,26 +19,26 @@
 <body>
   <div class="statusbar" role="status" aria-live="polite">
     <div class="wrap">
-      <span><i id="sb-dot" class="dot warn" aria-hidden="true"></i><strong id="sb-net" class="st-main">veylon-mainnet</strong></span>
-      <span class="st-live">Height: <strong id="sb-height" class="num">--</strong></span>
-      <span class="st-live">PoW: <strong id="sb-pow" class="num">qv-ram-v1</strong></span>
-      <span class="st-live">Pool Fee: <strong class="num st-ok">0.00%</strong></span>
-      <span class="st-live" id="sb-state">Connecting...</span>
+      <span class="sb-item"><i id="sb-dot" class="dot warn" aria-hidden="true"></i><strong id="sb-net" class="st-main">veylon-mainnet</strong></span>
+      <span class="sb-item"><span data-i18n="height">Height</span>: <strong id="sb-height" class="num">--</strong></span>
+      <span class="sb-item"><span data-i18n="doors">Public Doors</span>: <strong id="sb-doors" class="num">--</strong></span>
+      <span class="sb-item"><span data-i18n="prunedShort">Pruned Size</span>: <strong id="sb-size" class="num">~20.7 MB</strong></span>
+      <span class="sb-item sb-state" id="sb-state">Discovering doors...</span>
     </div>
   </div>
 
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="#vault" data-tab-link="vault">
-        <img src="./assets/logo-192.png" alt="Veylon emblem" width="30" height="30">
+      <a class="brand" href="#wallet" data-tab-link="wallet">
+        <img src="./assets/logo-192.png" alt="Veylon official logo" width="32" height="32">
         <span>Veylon</span>
-        <span class="pill prev">Superapp</span>
+        <span class="pill live">SuperApp</span>
       </a>
-      <nav class="main" aria-label="Primary sections">
-        <button type="button" class="nav-btn on" data-tab="vault" aria-pressed="true">Quantum Vault</button>
-        <button type="button" class="nav-btn" data-tab="capsules" aria-pressed="false">Capsules &amp; .vey</button>
-        <button type="button" class="nav-btn" data-tab="pool" aria-pressed="false">Miner &amp; Pool</button>
-        <button type="button" class="nav-btn" data-tab="onramp" aria-pressed="false">Quick Entry</button>
+      <nav class="main" aria-label="Primary tabs">
+        <button type="button" class="nav-btn on" data-tab="wallet" aria-pressed="true" data-i18n="tabWallet">Wallet</button>
+        <button type="button" class="nav-btn" data-tab="network" aria-pressed="false" data-i18n="tabNetwork">Network</button>
+        <button type="button" class="nav-btn" data-tab="tools" aria-pressed="false" data-i18n="tabTools">Tools</button>
+        <button type="button" class="nav-btn" data-tab="settings" aria-pressed="false" data-i18n="tabSettings">Settings</button>
       </nav>
     </div>
   </header>
@@ -40,415 +46,256 @@
   <main class="wrap">
     <section class="hero">
       <div class="hero-row">
-        <img class="hero-logo" src="./assets/logo-512.png" alt="Veylon V emblem" width="72" height="72">
+        <img class="hero-logo" src="./assets/logo-512.png" alt="Veylon V emblem" width="68" height="68">
         <div class="hero-copy">
           <div class="row">
             <span class="pill live">Post-Quantum L1</span>
-            <span class="pill prev">Strict CSP</span>
-            <span class="pill warn">Preview Console</span>
+            <span class="pill ok">ML-DSA-65 + SLH-DSA</span>
+            <span class="pill cyan">iPhone PWA &amp; Cross-Platform</span>
           </div>
-          <h1>One Quantum Console for <span class="grad">Vaults, Capsules &amp; Fair Mining</span></h1>
-          <p class="lead">
-            Built for zero-compromise post-quantum security: ML-DSA-65 + SLH-DSA recovery vaults,
-            holographic 1 KB file capsules, 0%-fee PPLNS home mining, and 30-second mobile onboarding.
+          <h1 data-i18n="heroTitle">One Post-Quantum SuperApp for Every Device</h1>
+          <p class="lead" data-i18n="heroLead">
+            Four clear tabs everywhere — Wallet, Network, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1: QUANTUM VAULT -->
-    <section id="panel-vault" class="pane on" aria-label="Quantum Digital Vault">
+    <!-- TAB 1: WALLET -->
+    <section id="panel-wallet" class="pane on" aria-label="Wallet">
       <div class="sec-h">
-        <h2>Quantum Digital Vault</h2>
-        <span class="pill live">ML-DSA-65 + SLH-DSA</span>
+        <h2 data-i18n="walletHead">Post-Quantum Wallet</h2>
+        <span class="pill live">Keys stay on device</span>
       </div>
 
       <div class="grid two">
         <article class="card hl">
           <div class="card-head">
-            <h3>Crypto-Agile Dual-Key Architecture</h3>
-            <span class="pill live">NIST PQC</span>
+            <h3 data-i18n="wasmWalletTitle">Local WASM Wallet (Web &amp; iPhone PWA)</h3>
+            <span class="pill ok">Ready</span>
           </div>
-          <p class="mut small">
-            Every Veylon L1 Vault pairs a fast lattice primary key with a stateless hash-based
-            emergency recovery key. If lattice assumptions ever weaken, emergency migration freezes
-            the primary key permanently on-chain.
+          <p class="mut small" data-i18n="wasmWalletDesc">
+            Generate or restore your 24-word ML-DSA-65 + ML-KEM-768 wallet directly in this browser or installed iPhone Home Screen app. Private keys never leave your device.
           </p>
-          <div class="kpi">
-            <div><b class="num">ML-DSA-65</b><span>Primary daily signing (FIPS 204)</span></div>
-            <div><b class="num">SLH-DSA</b><span>Emergency recovery (FIPS 205)</span></div>
-            <div><b class="num">0%</b><span>L1 dev fee / premine</span></div>
+          <div class="metrics">
+            <div><span data-i18n="sigScheme">Signatures</span><strong>ML-DSA-65</strong></div>
+            <div><span data-i18n="encScheme">Key Exchange</span><strong>ML-KEM-768</strong></div>
+            <div><span data-i18n="walletStorage">Chain Storage</span><strong>~2.0 MB (Light)</strong></div>
           </div>
-          <div class="key-list">
-            <div class="key-row">
-              <span class="key-lbl">Primary Key Slot</span>
-              <code class="mono">mldsa65::active (FIPS 204, 1952 B pk)</code>
-            </div>
-            <div class="key-row">
-              <span class="key-lbl">Recovery Key Slot</span>
-              <code class="mono">slh-dsa-shake-128s::armed (FIPS 205)</code>
-            </div>
+          <div class="row actions">
+            <a class="btn pri" href="../app/index.html" data-i18n="openWalletBtn">Open Full Device Wallet</a>
+            <button type="button" class="btn sec" data-tab-link="tools" data-i18n="openVaultBtn">Open Quantum Vault</button>
           </div>
         </article>
 
         <article class="card">
           <div class="card-head">
-            <h3>Air-Gapped Cold-Signer Mode</h3>
-            <span class="pill prev">Offline Phone</span>
+            <h3 data-i18n="nameLookupTitle">.vey Short Name &amp; Address Check</h3>
+            <span class="pill cyan">Live RPC</span>
           </div>
-          <p class="mut small">
-            Turn any spare offline smartphone into a post-quantum hardware wallet. Build unsigned
-            canonical intent JSON here, transfer the frame offline, sign with your air-gapped key,
-            and broadcast only the signed envelope.
+          <p class="mut small" data-i18n="nameLookupDesc">
+            Resolve any human-readable short name (e.g. vey1@river-stone) or .vey domain across dynamically discovered public doors before sending funds.
           </p>
-          <div class="airgap-box">
-            <canvas id="qr-canvas" width="148" height="148" aria-label="Deterministic offline payload digest matrix"></canvas>
-            <div class="airgap-meta">
-              <div class="pill prev">Offline Payload Matrix</div>
-              <p class="small mut">
-                Visual checksum of your current canonical intent payload. Transfer the JSON file or
-                copy text to your offline Veylon CLI / WASM signer.
-              </p>
-              <div class="mono small" id="qr-digest">SHA-256: waiting for intent...</div>
+          <form id="wallet-name-form" class="form">
+            <label for="wallet-name-input" data-i18n="nameInputLabel">Short name or .vey domain</label>
+            <div class="inline-form">
+              <input id="wallet-name-input" type="text" placeholder="vey1@river-stone or welcome.vey" autocomplete="off">
+              <button type="submit" class="btn pri" data-i18n="resolveBtn">Resolve</button>
             </div>
+          </form>
+          <div id="wallet-name-result" class="result-box mut small">Enter a short name or .vey domain to verify on-chain.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: NETWORK -->
+    <section id="panel-network" class="pane" aria-label="Network">
+      <div class="sec-h">
+        <h2 data-i18n="networkHead">Decentralized Network, Disk Size &amp; Explorer</h2>
+        <span class="pill ok">Dynamic /api/peers</span>
+      </div>
+
+      <article class="card hl disk-card">
+        <div class="card-head">
+          <h3 data-i18n="diskTitle">Live Blockchain Size &amp; Required Disk Space</h3>
+          <span class="pill cyan" id="disk-height-pill">Height --</span>
+        </div>
+        <p class="mut small" data-i18n="diskDesc">
+          Exact storage footprint reported by live nodes so you know before installing how much disk space Veylon needs on your phone or computer.
+        </p>
+        <div class="grid three disk-grid">
+          <div class="disk-tile">
+            <span class="disk-label" data-i18n="modeLight">Light (iPhone / Android / Web)</span>
+            <strong id="disk-light" class="num cyan-txt">~2.0 MB</strong>
+            <span class="mut tiny" data-i18n="modeLightNote">No full blocks stored; verifies via public doors</span>
+          </div>
+          <div class="disk-tile">
+            <span class="disk-label" data-i18n="modePruned">Pruned Node (Recommended Desktop)</span>
+            <strong id="disk-pruned" class="num ok-txt">~20.7 MB</strong>
+            <span class="mut tiny" data-i18n="modePrunedNote">Snapshot + recent window + holographic pieces</span>
+          </div>
+          <div class="disk-tile">
+            <span class="disk-label" data-i18n="modeArchive">Full Archive Node</span>
+            <strong id="disk-archive" class="num warn-txt">~98.6 MB</strong>
+            <span class="mut tiny" data-i18n="modeArchiveNote">Complete history from genesis (~2.6 KB/block)</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <h3 data-i18n="discoveryTitle">Decentralized Public Door Mesh</h3>
+            <button type="button" class="btn sec sm" id="btn-refresh-doors" data-i18n="rotateBtn">Discover &amp; Rotate</button>
+          </div>
+          <p class="mut small" data-i18n="discoveryDesc">
+            Bootstrap seeds are only used for first contact. Once connected, Veylon pulls /api/peers, caches healthy community public doors locally, and fails over automatically.
+          </p>
+          <div class="metrics">
+            <div><span data-i18n="activeDoorLabel">Active Door</span><strong id="net-active-door" class="mono small">--</strong></div>
+            <div><span data-i18n="cachedDoorsLabel">Known Doors</span><strong id="net-known-doors">0</strong></div>
+            <div><span data-i18n="peersLabel">Live Peers</span><strong id="net-peers">--</strong></div>
+          </div>
+          <ul id="door-list" class="door-list"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3 data-i18n="explorerTitle">Live Chain Explorer &amp; 0%-Fee Pool</h3>
+            <span class="pill ok">0.00% Pool Fee</span>
+          </div>
+          <form id="explorer-form" class="form">
+            <label for="explorer-query" data-i18n="explorerLabel">Block height or address</label>
+            <div class="inline-form">
+              <input id="explorer-query" type="text" placeholder="37989 or vey1..." autocomplete="off">
+              <button type="submit" class="btn pri" data-i18n="searchBtn">Search</button>
+            </div>
+          </form>
+          <div id="explorer-result" class="result-box mut small">Search any block height or account across live public doors.</div>
+
+          <div class="pool-box">
+            <h4 data-i18n="minerCmdTitle">Desktop / Server 0%-Fee Miner Command</h4>
+            <div class="inline-form">
+              <input id="pool-addr" type="text" placeholder="Your vey1... payout address" autocomplete="off">
+              <button type="button" class="btn sec" id="btn-copy-miner" data-i18n="copyCmdBtn">Copy</button>
+            </div>
+            <pre id="miner-cmd" class="code-box">veylon-miner --pool https://veylon.fthelper.app --address vey1... --threads 4</pre>
           </div>
         </article>
       </div>
-
-      <article class="card mt-12">
-        <div class="card-head">
-          <h3>Dead-Man's Switch &amp; Scheduled Transfer Builder</h3>
-          <span class="pill warn">Unsigned Intent JSON</span>
-        </div>
-        <p class="mut small">
-          Generates a canonical JSON intent payload compatible with <code>veylon-quantum-vaults</code>
-          for offline CLI or WASM signing. Private keys never enter this page.
-        </p>
-
-        <form id="vault-form" class="form-grid" novalidate>
-          <div>
-            <label for="v-type">Automation Intent Type</label>
-            <select id="v-type" name="intentType">
-              <option value="DeadMansSwitch">Dead-Man's Switch (Inheritance)</option>
-              <option value="ScheduledTransfer">Scheduled Transfer (Time-Locked)</option>
-            </select>
-          </div>
-          <div>
-            <label for="v-recipient">Recipient / Beneficiary Address</label>
-            <input id="v-recipient" name="recipient" type="text" value="vey1qbeneficiary00000000000000000000001" maxlength="128" autocomplete="off">
-          </div>
-          <div>
-            <label for="v-amount">Amount (VEY)</label>
-            <input id="v-amount" name="amount" type="number" min="0.00000001" step="0.01" value="250.00">
-          </div>
-          <div>
-            <label for="v-delay">Inactivity / Delay Window (Days)</label>
-            <input id="v-delay" name="delayDays" type="number" min="1" max="3650" step="1" value="180">
-          </div>
-          <div>
-            <label for="v-keymode">Signing Algorithm Slot</label>
-            <select id="v-keymode" name="keyMode">
-              <option value="ML-DSA-65">ML-DSA-65 (Primary)</option>
-              <option value="SLH-DSA-SHAKE-128s">SLH-DSA-SHAKE-128s (Emergency Recovery)</option>
-            </select>
-          </div>
-          <div>
-            <label for="v-memo">Public Note (Optional)</label>
-            <input id="v-memo" name="memo" type="text" value="Family vault succession rule" maxlength="96" autocomplete="off">
-          </div>
-        </form>
-
-        <div class="row mt-12">
-          <button type="button" class="btn" id="btn-build-intent">Refresh Canonical Intent</button>
-          <button type="button" class="btn sec" id="btn-copy-intent">Copy JSON</button>
-          <button type="button" class="btn sec" id="btn-download-intent">Download .json</button>
-        </div>
-
-        <pre id="vault-json" class="mt-12" aria-label="Generated canonical intent JSON"></pre>
-      </article>
     </section>
 
-    <!-- TAB 2: CAPSULES & .VEY BROWSER -->
-    <section id="panel-capsules" class="pane" aria-label="Capsules and dot-vey Browser" hidden>
+    <!-- TAB 3: TOOLS -->
+    <section id="panel-tools" class="pane" aria-label="Tools">
       <div class="sec-h">
-        <h2>Veylon Capsules &amp; .vey Browser</h2>
-        <span class="pill warn">Local Preview</span>
+        <h2 data-i18n="toolsHead">Unique Veylon Power Tools</h2>
+        <span class="pill live">Same tools on Desktop, Android &amp; iPhone</span>
       </div>
 
-      <article class="card hl">
-        <div class="card-head">
-          <h3>.vey Decentralized Address Bar</h3>
-          <span class="pill prev">Community Gateway Preview</span>
-        </div>
-        <p class="mut small">
-          Enter any <code>name.vey</code> domain or <code>name.vey.fthelper.app</code> gateway URL.
-          Standard browsers resolve <code>.vey</code> via open community gateways; native Veylon
-          clients verify every chunk's BLAKE3 root locally without a central host.
-        </p>
+      <div class="grid two">
+        <article class="card hl">
+          <div class="card-head">
+            <h3 data-i18n="vaultTitle">Quantum Vault (Dead-Man's Switch)</h3>
+            <span class="pill live">ML-DSA-65 + SLH-DSA</span>
+          </div>
+          <p class="mut small" data-i18n="vaultDesc">
+            Build a dual-key post-quantum inheritance &amp; timelock intent. If your primary key stays inactive for the chosen window, your backup beneficiary can unlock recovery.
+          </p>
+          <form id="vault-form" class="form">
+            <label for="vault-owner" data-i18n="vaultOwner">Primary Owner Address</label>
+            <input id="vault-owner" type="text" placeholder="vey1-owner-primary" autocomplete="off">
+            <label for="vault-beneficiary" data-i18n="vaultBeneficiary">Backup Beneficiary Address</label>
+            <input id="vault-beneficiary" type="text" placeholder="vey1-beneficiary-backup" autocomplete="off">
+            <label for="vault-days" data-i18n="vaultDays">Inactivity Window (days)</label>
+            <input id="vault-days" type="number" min="1" max="3650" value="180">
+          </form>
+          <pre id="vault-json" class="code-box"></pre>
+          <div class="row actions">
+            <button type="button" class="btn pri" id="btn-copy-intent" data-i18n="copyJsonBtn">Copy Intent JSON</button>
+            <button type="button" class="btn sec" id="btn-download-intent" data-i18n="downloadJsonBtn">Download .json</button>
+          </div>
+        </article>
 
-        <form id="vey-browser-form" class="url-bar" novalidate>
-          <label class="vh" for="vey-url">Enter .vey domain</label>
-          <input id="vey-url" type="text" value="welcome.vey" placeholder="example.vey or demo.vey.fthelper.app" autocomplete="off">
-          <button type="submit" class="btn">Resolve Preview</button>
-        </form>
-
-        <div class="row mt-8">
-          <span class="small mut">Presets:</span>
-          <button type="button" class="chip" data-vey-preset="welcome.vey">welcome.vey</button>
-          <button type="button" class="chip" data-vey-preset="cinema.vey">cinema.vey</button>
-          <button type="button" class="chip" data-vey-preset="docs.vey.fthelper.app">docs.vey.fthelper.app</button>
-        </div>
-
-        <div id="vey-preview" class="preview-box mt-12">
-          <div class="row space-between">
+        <article class="card">
+          <div class="card-head">
+            <h3 data-i18n="capsuleTitle">Holographic Capsules (1 KB L1 Root)</h3>
+            <span class="pill cyan">256 KiB BLAKE3</span>
+          </div>
+          <p class="mut small" data-i18n="capsuleDesc">
+            Split any website or file into 256 KiB BLAKE3-verified erasure-coded shards with 1.5x redundancy, anchored on L1 by a ~1 KB Capsule root.
+          </p>
+          <form id="vey-browser-form" class="form">
+            <label for="vey-input" data-i18n="capsuleName">Capsule .vey name</label>
+            <input id="vey-input" type="text" value="welcome.vey" autocomplete="off">
+            <label for="capsule-mb" data-i18n="capsuleSize">Payload size (MB)</label>
+            <input id="capsule-mb" type="number" min="0.1" max="10000" step="0.5" value="4">
+            <button type="submit" class="btn pri" data-i18n="calcCapsuleBtn">Calculate Shards &amp; Gateway</button>
+          </form>
+          <div class="result-box">
             <strong id="vey-resolved-name" class="mono">welcome.vey</strong>
-            <span class="pill warn" id="vey-resolved-badge">Preview Resolution</span>
+            <div id="vey-resolved-gw" class="small cyan-txt">https://welcome.vey.fthelper.app</div>
+            <div id="vey-resolved-desc" class="mut small">L1 Root: ~1 KB · 16 data + 8 parity shards (256 KiB BLAKE3)</div>
           </div>
-          <p class="small mut mt-8" id="vey-resolved-gw">Gateway URL: https://welcome.vey.fthelper.app</p>
-          <p class="small" id="vey-resolved-desc">
-            Decentralized static bundle manifest preview. Full sandboxed streaming player activates
-            after veylon-capsules node integration.
-          </p>
-        </div>
-      </article>
-
-      <article class="card mt-12">
-        <div class="card-head">
-          <h3>File Capsule Manifest Estimator (Web Crypto)</h3>
-          <span class="pill live">Real Local SHA-256</span>
-        </div>
-        <p class="mut small">
-          Drop any file (video, audio, PDF, or static site archive) to calculate its real local
-          SHA-256 digest, 256 KiB chunk plan, 12-of-20 Reed-Solomon holographic shard layout, and
-          exact ~1 KB L1 Capsule manifest size.
-        </p>
-
-        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a file or click to inspect capsule manifest">
-          <strong>Drop a file here or click to select</strong>
-          <span class="small mut">100% local Web Crypto API — zero bytes uploaded over the network</span>
-          <input id="capsule-file" type="file" hidden>
-        </div>
-
-        <div class="row mt-8">
-          <button type="button" class="btn sec" id="btn-sample-capsule">Run 1 GiB Video Math Sample</button>
-        </div>
-
-        <div class="kpi mt-12">
-          <div><b id="cap-orig" class="num">--</b><span>Original file size</span></div>
-          <div><b id="cap-l1" class="num">~1.0 KB</b><span>L1 Capsule footprint</span></div>
-          <div><b id="cap-chunks" class="num">--</b><span>256 KiB stream chunks</span></div>
-          <div><b id="cap-shards" class="num">12-of-20</b><span>Reed-Solomon N-of-K shards</span></div>
-        </div>
-
-        <div class="notice mt-12" id="cap-notice">
-          Local preview only: no file is uploaded or anchored on-chain until veylon-capsules
-          storage-node integration ships on mainnet.
-        </div>
-
-        <pre id="cap-manifest" class="mt-12" aria-label="Computed capsule manifest"></pre>
-      </article>
-    </section>
-
-    <!-- TAB 3: 1-CLICK MINER & POOL -->
-    <section id="panel-pool" class="pane" aria-label="1-Click Miner and 0-Percent Fee Pool" hidden>
-      <div class="sec-h">
-        <h2>1-Click Miner &amp; 0%-Fee PPLNS Pool</h2>
-        <span class="pill live" id="pool-live-pill">Mainnet Read-Only</span>
-      </div>
-
-      <article class="card hl">
-        <div class="card-head">
-          <h3>Live Veylon Mainnet Telemetry</h3>
-          <button type="button" class="btn sec btn-sm" id="btn-refresh-status">Refresh</button>
-        </div>
-        <p class="small mut" id="mainnet-status-msg">
-          Querying read-only mainnet endpoint https://veylon.fthelper.app/api/status ...
-        </p>
-
-        <div class="kpi mt-8">
-          <div><b id="m-height" class="num">--</b><span>Block height</span></div>
-          <div><b id="m-diff" class="num">--</b><span>CPU difficulty</span></div>
-          <div><b id="m-hash" class="num">--</b><span>Network H/s (CPU)</span></div>
-          <div><b id="m-peers" class="num">--</b><span>Active peers</span></div>
-          <div><b id="m-mined" class="num">--</b><span>Mined supply (VEY)</span></div>
-          <div><b id="m-ver" class="num">--</b><span>Node version</span></div>
-        </div>
-      </article>
-
-      <div class="grid two mt-12">
-        <article class="card">
-          <div class="card-head">
-            <h3>Official 0%-Fee PPLNS Pool</h3>
-            <span class="pill warn">Pool Daemon Preview</span>
-          </div>
-          <p class="mut small">
-            Backed by <code>crates/veylon-pool</code> with compile-time enforced
-            <code>POOL_FEE_BPS = 0</code>, exact integer <code>u128</code> zero-loss PPLNS
-            accounting, and per-worker DoS rate limiting.
-          </p>
-          <div class="kpi">
-            <div><b class="num st-ok">0.00%</b><span>Pool fee (enforced)</span></div>
-            <div><b class="num">1,000</b><span>PPLNS window (N shares)</span></div>
-            <div><b class="num">1.0 VEY</b><span>Auto-payout threshold</span></div>
-          </div>
-          <label for="worker-addr">Your Payout Address (for CLI command)</label>
-          <input id="worker-addr" type="text" value="vey1qminer000000000000000000000000000001" autocomplete="off">
-          <pre id="miner-cmd" class="mt-8"></pre>
-          <button type="button" class="btn sec" id="btn-copy-miner">Copy Miner Command</button>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h3>Worker Dashboard Preview</h3>
-            <span class="pill warn">Simulated Snapshot</span>
-          </div>
-          <p class="mut small">
-            Illustrative layout of live worker telemetry once connected to a running
-            <code>veylon-pool</code> Stratum-lite endpoint.
-          </p>
-          <div class="tbl">
-            <table>
-              <thead>
-                <tr>
-                  <th>Worker</th>
-                  <th>Status</th>
-                  <th>Shares</th>
-                  <th>Est. H/s</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono">home-pc-01</td>
-                  <td><span class="pill prev">Preview</span></td>
-                  <td class="num">128 / 0</td>
-                  <td class="num">14.2 H/s</td>
-                </tr>
-                <tr>
-                  <td class="mono">laptop-eco</td>
-                  <td><span class="pill prev">Preview</span></td>
-                  <td class="num">64 / 0</td>
-                  <td class="num">6.8 H/s</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="row actions">
+            <a class="btn sec" href="../app/index.html" data-i18n="vrc1Link">VRC-1 Tokens &amp; .vey Domains in Wallet</a>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- TAB 4: QUICK ENTRY (ON-RAMP) -->
-    <section id="panel-onramp" class="pane" aria-label="30-Second Mobile Quick Entry" hidden>
+    <!-- TAB 4: SETTINGS -->
+    <section id="panel-settings" class="pane" aria-label="Settings">
       <div class="sec-h">
-        <h2>30-Second Mobile Quick Entry</h2>
-        <span class="pill warn">On-Ramp Preview</span>
+        <h2 data-i18n="settingsHead">Settings, Language &amp; Install</h2>
+        <span class="pill ok">v3.0.2</span>
       </div>
 
-      <article class="card hl">
-        <div class="card-head">
-          <h3>Start on Phone in 30 Seconds</h3>
-          <span class="pill live">Self-Custody</span>
-        </div>
-        <ol class="steps-grid">
-          <li>
-            <span class="step-num">1</span>
-            <div>
-              <strong>Generate Quantum Vault</strong>
-              <p class="small mut">Create an ML-DSA-65 + SLH-DSA keypair locally on your device — no email, no account, no custodian.</p>
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <h3 data-i18n="langNetTitle">Language &amp; Network</h3>
+          </div>
+          <div class="form">
+            <label data-i18n="langLabel">Interface Language</label>
+            <div class="row">
+              <button type="button" class="btn sec lang-btn on" data-lang="en">English</button>
+              <button type="button" class="btn sec lang-btn" data-lang="bg">Български</button>
             </div>
-          </li>
-          <li>
-            <span class="step-num">2</span>
-            <div>
-              <strong>Save Recovery Backup</strong>
-              <p class="small mut">Store your encrypted backup or pair a spare offline phone as an Air-Gapped Cold Signer.</p>
+            <label data-i18n="netLabel">Active Network</label>
+            <div class="row">
+              <button type="button" class="btn sec net-btn on" data-net="mainnet">Mainnet</button>
+              <button type="button" class="btn sec net-btn" data-net="testnet">Testnet v3</button>
             </div>
-          </li>
-          <li>
-            <span class="step-num">3</span>
-            <div>
-              <strong>Receive, Mine, or Bridge VEY</strong>
-              <p class="small mut">Mine with 0% pool fee on any home PC, receive peer-to-peer VEY, or use the upcoming 1-click on-ramp.</p>
-            </div>
-          </li>
-        </ol>
-      </article>
-
-      <article class="card mt-12">
-        <div class="card-head">
-          <h3>Card / Fiat On-Ramp Flow</h3>
-          <span class="pill warn">Preview — Not Yet Live</span>
-        </div>
-        <div class="notice">
-          Preview only — activates once the wrapped VEY (wVEY) bridge and a licensed KYC/AML fiat
-          partner (MoonPay, Transak, Ramp, or Revolut) are live. No card payments are processed here.
-        </div>
-
-        <div class="grid two mt-12">
-          <div class="subcard">
-            <span class="pill prev">Phase 1 — Immediate Post-Bridge</span>
-            <h3 class="mt-8">1-Click Card &rarr; USDC &rarr; Native L1 VEY</h3>
-            <p class="small mut">
-              Purchase USDC with Visa, Mastercard, or Apple Pay through a licensed partner; the
-              wallet automatically swaps wVEY and bridges to native L1 VEY in one guided flow.
-            </p>
           </div>
-          <div class="subcard">
-            <span class="pill prev">Phase 2 — Direct Listing</span>
-            <h3 class="mt-8">Direct Native VEY Fiat Listing</h3>
-            <p class="small mut">
-              Once exchange liquidity and external audit milestones are complete, VEY lists directly
-              on licensed fiat ramps without an intermediate USDC hop.
-            </p>
-          </div>
-        </div>
+        </article>
 
-        <div class="form-grid mt-12">
-          <div>
-            <label for="onramp-usd">Preview Amount (USD)</label>
-            <input id="onramp-usd" type="number" min="10" max="10000" step="10" value="100">
+        <article class="card hl">
+          <div class="card-head">
+            <h3 data-i18n="installTitle">Install on iPhone, Android &amp; Desktop</h3>
+            <span class="pill cyan">Official Logo</span>
           </div>
-          <div>
-            <label for="onramp-rail">Licensed Partner Rail (Planned)</label>
-            <select id="onramp-rail">
-              <option value="MoonPay">MoonPay (Card / Apple Pay)</option>
-              <option value="Transak">Transak (SEPA / Card)</option>
-              <option value="Ramp">Ramp Network (Instant Bank / Card)</option>
-              <option value="Revolut">Revolut Pay</option>
-            </select>
+          <ul class="clean-list small mut">
+            <li data-i18n="installIos"><strong>iPhone / iPad (PWA):</strong> Open in Safari → tap Share → <em>Add to Home Screen</em>. Runs full-screen with the official Veylon icon (~2 MB storage).</li>
+            <li data-i18n="installAndroid"><strong>Android APK:</strong> Download signed APK with embedded wallet, light miner, explorer &amp; Quantum Vault (~2 MB chain storage).</li>
+            <li data-i18n="installDesktop"><strong>Windows / Linux / macOS:</strong> Full native SuperApp with local Pruned (~21 MB) or Archive (~99 MB) node, miner, Public Door &amp; desktop logo icon.</li>
+          </ul>
+          <div class="row actions">
+            <a class="btn pri" href="../download.html" data-i18n="downloadPageBtn">Download Native Apps</a>
+            <a class="btn sec" href="../index.html" data-i18n="mainSiteBtn">Back to Veylon Website</a>
           </div>
-        </div>
-
-        <div class="preview-box mt-12">
-          <div class="row space-between">
-            <span class="small mut">Planned 2-Hop Route</span>
-            <span class="pill warn">Illustrative Only</span>
-          </div>
-          <p id="onramp-summary" class="mono small mt-8"></p>
-        </div>
-
-        <div class="row mt-12">
-          <button type="button" class="btn" disabled>Buy with Card (Activates After Bridge &amp; Partner Launch)</button>
-        </div>
-      </article>
+        </article>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap">
-    <div class="row">
-      <span>Veylon Layer-1 &mdash; Post-Quantum Digital Vault, Holographic Capsules &amp; 0%-Fee Fair Mining</span>
-      <span class="mono">CSP: default-src 'self' | Zero Inline JS/CSS</span>
-    </div>
-  </footer>
-
-  <nav class="tabbar" aria-label="Mobile quick tabs">
-    <button type="button" class="tab-btn on" data-tab="vault">Vault</button>
-    <button type="button" class="tab-btn" data-tab="capsules">Capsules</button>
-    <button type="button" class="tab-btn" data-tab="pool">Pool</button>
-    <button type="button" class="tab-btn" data-tab="onramp">Entry</button>
+  <nav class="mobile-bar" aria-label="Mobile navigation">
+    <button type="button" class="m-btn on" data-tab="wallet" data-i18n="tabWallet">Wallet</button>
+    <button type="button" class="m-btn" data-tab="network" data-i18n="tabNetwork">Network</button>
+    <button type="button" class="m-btn" data-tab="tools" data-i18n="tabTools">Tools</button>
+    <button type="button" class="m-btn" data-tab="settings" data-i18n="tabSettings">Settings</button>
   </nav>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-
-  <script src="./app.js" defer></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
 </body>
 </html>

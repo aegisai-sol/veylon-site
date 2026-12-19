@@ -5,7 +5,7 @@ const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*
 // A page that names its network keeps it. A page that does not (dashboard, forge, pool, DEX) follows the node
 // that serves it: mainnet, unless a node on a test chain marked the page (meta "veylon-network").
 const VEY_PAGE_NET = (VEY_SCRIPT && VEY_SCRIPT.dataset.net) || (document.querySelector('meta[name="veylon-network"]') ? 'testnet' : 'mainnet');
-const VEY = {cfg: null, endpoint: null, bad: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: VEY_PAGE_NET === 'testnet' ? 'testnet' : 'mainnet'};
+const VEY = {cfg: null, endpoint: null, bad: new Set(), pruned: new Set(), tried: [], root: (VEY_SCRIPT && VEY_SCRIPT.dataset.root) || './', net: VEY_PAGE_NET === 'testnet' ? 'testnet' : 'mainnet'};
 // Keep every page on the newest published version (see sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register(VEY.root + 'sw.js', {updateViaCache: 'none'}).catch(() => {});
 // Developer switch, only on this computer: `?testchain=http://127.0.0.1:PORT` points the wallet at a local test chain.
@@ -24,7 +24,7 @@ function veySetMode(m) {
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
 const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
-const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['superapp/', 'Superapp'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
+const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -202,16 +202,18 @@ async function veyProbe(e) {
   const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
-  if (VEY.testchain) { if (!/devnet|testnet|local/.test(String(j.chain_id))) throw new Error('not a test chain'); return e; }
+  const isPruned = j.pruned === true || j.storage_mode === 'pruned' || j.storage_mode === 'light';
+  if (isPruned) VEY.pruned.add(e); else VEY.pruned.delete(e);
+  if (VEY.testchain) { if (!/devnet|testnet|local/.test(String(j.chain_id))) throw new Error('not a test chain'); return {e, height: j.height || 0, pruned: isPruned}; }
   if (VEY.net === 'mainnet') {
     const want = (await veyCfg()).mainnet.mainnet_genesis_hash;
     if (j.chain_id !== 'veylon-mainnet') throw new Error('not a Veylon mainnet node');
     if (want && j.genesis_hash !== want) throw new Error('mainnet genesis hash mismatch (expected ' + want.slice(0, 8) + '...)');
-    return e;
+    return {e, height: j.height || 0, pruned: isPruned};
   }
   const id = (await veyCfg()).testnet.chain_id;
   if (j.chain_id !== id) throw new Error('not a node of ' + id);
-  return e;
+  return {e, height: j.height || 0, pruned: isPruned};
 }
 async function veyEndpoint() {
   if (VEY.endpoint) return VEY.endpoint;
@@ -220,23 +222,55 @@ async function veyEndpoint() {
 }
 async function veyEndpoint2() {
   const all = await veyEndpoints(); const errs = [];
-  const eps = [...all.filter(e => !VEY.bad.has(e)), ...all.filter(e => VEY.bad.has(e))];
-  // sequential: the first answering endpoint wins (avoids needless failed requests)
-  for (const e of eps) {
-    try { VEY.endpoint = await veyProbe(e); VEY.bad.delete(e); break; }
-    catch (x) { errs.push([veyShort(e), /fetch|network|abort|time/i.test(x.name + ' ' + x.message) ? 'not answering' : x.message]); }
-  }
+  // Capability-aware ordering: non-bad & non-pruned first, then pruned, then bad
+  const eps = [
+    ...all.filter(e => !VEY.bad.has(e) && !VEY.pruned.has(e)),
+    ...all.filter(e => !VEY.bad.has(e) && VEY.pruned.has(e)),
+    ...all.filter(e => VEY.bad.has(e))
+  ];
+  let bestArchive = null, bestPruned = null;
+  await Promise.all(eps.slice(0, 12).map(async e => {
+    try {
+      const res = await veyProbe(e);
+      VEY.bad.delete(e);
+      if (!res.pruned) { if (!bestArchive || res.height > bestArchive.height) bestArchive = res; }
+      else { if (!bestPruned || res.height > bestPruned.height) bestPruned = res; }
+    } catch (x) {
+      errs.push([veyShort(e), /fetch|network|abort|time/i.test(x.name + ' ' + x.message) ? 'not answering' : x.message]);
+    }
+  }));
+  const chosen = bestArchive || bestPruned;
+  VEY.endpoint = chosen ? chosen.e : null;
   VEY.tried = errs;
   if (!VEY.endpoint) throw new Error('No Veylon node reachable (tried ' + errs.length + ')');
+  // Opportunistically refresh dynamic community public doors from /api/peers in background
+  veyLiveDoors().catch(() => {});
   return VEY.endpoint;
 }
 async function veyApi(path) {
-  const get = async () => fetch((await veyEndpoint()) + path, {signal: AbortSignal.timeout(15000), cache: 'no-store'});
-  let r;
-  try { r = await get(); if (r.status >= 500) throw new Error('HTTP ' + r.status); }
-  catch (_) { veyFail(); r = await get(); }  // one retry on another node
-  if (!r.ok) { let m = 'HTTP ' + r.status; try { m = (await r.json()).error || m; } catch (_) {} throw new Error(m); }
-  return r.json();
+  const callOnce = async () => {
+    const ep = await veyEndpoint();
+    const r = await fetch(ep + path, {signal: AbortSignal.timeout(15000), cache: 'no-store'});
+    if (r.ok) return {ok: true, data: await r.json()};
+    let m = 'HTTP ' + r.status;
+    try { m = (await r.json()).error || m; } catch (_) {}
+    return {ok: false, status: r.status, error: m, ep};
+  };
+  let res;
+  try { res = await callOnce(); }
+  catch (_) { veyFail(); res = await callOnce(); }
+  if (!res.ok) {
+    const prunedErr = /old blocks|pruned|block not found|full storage/i.test(res.error);
+    if (res.status >= 500 || prunedErr) {
+      if (prunedErr && res.ep) VEY.pruned.add(res.ep);
+      veyFail();
+      const retry = await callOnce();
+      if (retry.ok) return retry.data;
+      throw new Error(retry.error);
+    }
+    throw new Error(res.error);
+  }
+  return res.data;
 }
 async function veyPost(path, body) {
   const e = await veyEndpoint();
