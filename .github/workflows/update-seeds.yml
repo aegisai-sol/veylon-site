@@ -35,10 +35,19 @@ jobs:
           "$BIN" verify-json --pubkey "$PUBKEY" --input network.json
           "$BIN" verify-json --pubkey "$PUBKEY" --input seeds-mainnet.json
           "$BIN" verify-json --pubkey "$PUBKEY" --input seeds.pq.json
-          if grep -E '34.170.11.113|box-veylon-286|veylon-seed-gcp|DESKTOP-0NRJMPU|node-85cd636f|direct_p2p' network.json seeds-mainnet.json seeds.pq.json; then
-            echo "FAIL: sensitive IP, internal node name, or plaintext direct_p2p leaked" >&2
-            exit 1
-          fi
+          python3 - <<'EOF'
+          import ipaddress, re, sys
+          for path in ("network.json", "seeds-mainnet.json", "seeds.pq.json"):
+              data = open(path, encoding="utf-8").read()
+              if "direct_p2p" in data:
+                  sys.exit(f"FAIL: plaintext direct_p2p leaked in {path}")
+              for m in re.findall(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b", data):
+                  try:
+                      if ipaddress.ip_address(m).is_global:
+                          sys.exit(f"FAIL: public IPv4 leaked in {path}")
+                  except ValueError:
+                      pass
+          EOF
       - name: Commit if changed
         run: |
           if git diff --quiet network.json seeds-mainnet.json seeds.pq.json && [ -z "$(git ls-files --others --exclude-standard seeds.pq.json)" ]; then
