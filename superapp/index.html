@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css?v=3.0.3.7">
   <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.3.7">
-  <script>(function(){try{var d=document.documentElement,on=function(){try{return localStorage.getItem("vey.mode")==="adv"||sessionStorage.getItem("vey.dev")==="1"}catch(e){return false}};var lock=function(){var want=d.getAttribute("data-dev")==="on"?"testnet":"mainnet";var b=document.querySelector('.net-btn[data-net="'+want+'"]');if(b&&!b.classList.contains("on"))b.click()};var s=function(){d.setAttribute("data-dev",on()?"on":"off");if(on())d.setAttribute("data-network","testnet");if(document.body)lock()};s();window.addEventListener("storage",s);document.addEventListener("vey-mode",function(){setTimeout(s,0)});window.addEventListener("veylon:devmode",s);window.addEventListener("veylon:netchange",s);window.addEventListener("pageshow",s);document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("span");b.className="vey-dev-badge";b.setAttribute("aria-hidden","true");b.textContent="Dev \u00b7 Testnet";document.body.appendChild(b)});window.addEventListener("load",function(){setTimeout(lock,300)})}catch(e){}})();</script>
+  <script src="../assets/devmode-boot.js?v=3.0.3.7"></script>
   <link rel="stylesheet" href="../assets/transparency.css?v=3.0.3.7">
 </head>
 <body>
