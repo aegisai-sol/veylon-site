@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0B0618">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,6 +37,7 @@
       <nav class="main" aria-label="Primary tabs">
         <button type="button" class="nav-btn on" data-tab="wallet" aria-pressed="true" data-i18n="tabWallet">Wallet</button>
         <button type="button" class="nav-btn" data-tab="network" aria-pressed="false" data-i18n="tabNetwork">Network</button>
+        <button type="button" class="nav-btn" data-tab="veilos" aria-pressed="false" data-i18n="tabVeilOs">VeilOS</button>
         <button type="button" class="nav-btn" data-tab="tools" aria-pressed="false" data-i18n="tabTools">Tools</button>
         <button type="button" class="nav-btn" data-tab="settings" aria-pressed="false" data-i18n="tabSettings">Settings</button>
       </nav>
@@ -185,6 +186,19 @@
       </div>
     </section>
 
+
+    <!-- TAB: VEILOS -->
+    <section id="panel-veilos" class="pane" aria-label="VeilOS">
+      <div class="sec-h">
+        <h2>VeilOS — Post-Quantum L3 Decentralized Desktop</h2>
+        <div class="row">
+          <span class="pill ok">Mainnet &amp; Testnet</span>
+          <a class="btn pri sm" href="../veilos/index.html">Open Fullscreen VeilOS</a>
+        </div>
+      </div>
+      <iframe id="veilos-frame" class="veilos-embed" src="../veilos/index.html" title="VeilOS Post-Quantum L3 Desktop"></iframe>
+    </section>
+
     <!-- TAB 3: TOOLS -->
     <section id="panel-tools" class="pane" aria-label="Tools">
       <div class="sec-h">
@@ -291,6 +305,7 @@
   <nav class="mobile-bar" aria-label="Mobile navigation">
     <button type="button" class="m-btn on" data-tab="wallet" data-i18n="tabWallet">Wallet</button>
     <button type="button" class="m-btn" data-tab="network" data-i18n="tabNetwork">Network</button>
+    <button type="button" class="m-btn" data-tab="veilos" data-i18n="tabVeilOs">VeilOS</button>
     <button type="button" class="m-btn" data-tab="tools" data-i18n="tabTools">Tools</button>
     <button type="button" class="m-btn" data-tab="settings" data-i18n="tabSettings">Settings</button>
   </nav>

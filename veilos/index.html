@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data: https:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob:; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0B0618">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VeilOS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>VeilOS — Veylon Post-Quantum L3 Desktop</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./veilos.css">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand">
+        <img src="./assets/logo-192.png" alt="Veylon official logo" width="28" height="28">
+        <span class="brand-name">VeilOS</span>
+        <span class="badge-l3">L3</span>
+      </div>
+      <div class="net-switch" role="group" aria-label="Network selector">
+        <button type="button" class="net-btn on" data-net="mainnet" id="net-mainnet">Mainnet</button>
+        <button type="button" class="net-btn" data-net="testnet" id="net-testnet">Testnet</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status-pill" id="live-status-pill" title="Live Veylon node /api/status">
+        <i class="dot warn" id="live-dot" aria-hidden="true"></i>
+        <span id="live-net-label">veylon-mainnet</span>
+        <span class="sep">|</span>
+        <span id="live-height" class="mono">Height --</span>
+        <span class="sep hide-sm">|</span>
+        <span id="live-peers" class="mono hide-sm">Peers --</span>
+      </div>
+      <button type="button" class="icon-btn" id="btn-refresh-net" title="Refresh live chain status" aria-label="Refresh status">&#8635;</button>
+      <a class="icon-btn hide-embed" href="../superapp/index.html" title="Back to Veylon SuperApp">SuperApp</a>
+    </div>
+  </header>
+
+  <main class="desktop-stage" id="desktop-stage">
+    <!-- WINDOW 1: VeyFS Explorer -->
+    <section class="win active" id="win-veyfs" data-app="veyfs" aria-label="VeyFS Explorer">
+      <div class="win-bar" data-drag="win-veyfs">
+        <div class="win-title">
+          <span class="win-dot violet"></span>
+          <strong>VeyFS Explorer</strong>
+          <span class="tag">80B L1 Anchor</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-btn" data-max="win-veyfs" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="toolbar">
+          <div class="crumb mono" id="veyfs-path">/root</div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn sm" id="btn-new-folder">+ Folder</button>
+            <label class="btn pri sm file-btn">
+              + Project File
+              <input type="file" id="veyfs-file-input" hidden>
+            </label>
+          </div>
+        </div>
+
+        <div class="veyfs-banner">
+          <div>
+            <span class="label">Active CoW Root (L1 32B)</span>
+            <code class="mono hash-sm" id="veyfs-root-hash">0x9f4a...7c21 (Local Preview)</code>
+          </div>
+          <span class="pill preview">Client-Side Projection</span>
+        </div>
+
+        <div class="folder-grid" id="veyfs-list"></div>
+
+        <div class="anchor-card hidden" id="veyfs-anchor-card">
+          <div class="card-row">
+            <strong>HoloBoundaryAnchor Projection (80 bytes on L1)</strong>
+            <span class="pill ok" id="anchor-file-size">0 B</span>
+          </div>
+          <div class="meta-grid">
+            <div><span class="label">File</span><strong id="anchor-file-name">--</strong></div>
+            <div><span class="label">L1 Footprint</span><strong class="cyan-txt">80 bytes (Fixed)</strong></div>
+            <div><span class="label">RLNC Shards (256 KB)</span><strong id="anchor-shards">--</strong></div>
+            <div><span class="label">Encryption</span><strong>ML-KEM-768 + AONT</strong></div>
+          </div>
+          <div class="mono code-box" id="anchor-hex">--</div>
+          <div class="shard-bar" id="anchor-shard-map" aria-label="RLNC Holographic shard distribution"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 2: HSRS Media Player -->
+    <section class="win" id="win-media" data-app="media" aria-label="HSRS Media Player">
+      <div class="win-bar" data-drag="win-media">
+        <div class="win-title">
+          <span class="win-dot cyan"></span>
+          <strong>HSRS Media Player</strong>
+          <span class="tag">Watch-to-Carry</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-btn" data-max="win-media" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="toolbar">
+          <label class="btn pri sm file-btn">
+            Load Video / Audio
+            <input type="file" id="media-file-input" accept="video/*,audio/*" hidden>
+          </label>
+          <button type="button" class="btn sm" id="btn-media-demo">Synthesize Tone Test</button>
+          <span class="pill preview">Local Stream + Swarm Sim</span>
+        </div>
+
+        <div class="player-shell">
+          <video id="hsrs-video" controls playsinline preload="metadata"></video>
+          <div class="player-empty" id="media-empty">
+            <img src="./assets/logo-192.png" alt="" width="44" height="44">
+            <p>Drop or select any MP4, WebM, MP3, or WAV file to stream with HSRS byte-range seeking.</p>
+          </div>
+        </div>
+
+        <div class="seek-panel">
+          <div class="card-row">
+            <span class="label">HSRS Byte-Range Window</span>
+            <span class="mono small" id="media-range-label">Shard 0 / 0 · 0.0s</span>
+          </div>
+          <input type="range" id="media-seek" min="0" max="1000" value="0" aria-label="Seek timeline">
+        </div>
+
+        <div class="swarm-box">
+          <div class="card-row">
+            <strong>Watch-to-Carry Swarm Cache (LRU RAM Cap)</strong>
+            <span class="mono cyan-txt" id="swarm-cap-label">128 MB</span>
+          </div>
+          <input type="range" id="swarm-cap-slider" min="32" max="1024" step="32" value="128" aria-label="Swarm cache budget MB">
+          <div class="meta-grid three">
+            <div><span class="label">Cached Droplets</span><strong id="swarm-droplets">0</strong></div>
+            <div><span class="label">SamplingPoR</span><strong class="ok-txt">64 B / check</strong></div>
+            <div><span class="label">L1 Load</span><strong class="cyan-txt">0 bytes</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 3: PQ Document Reader -->
+    <section class="win" id="win-docs" data-app="docs" aria-label="PQ Document Reader">
+      <div class="win-bar" data-drag="win-docs">
+        <div class="win-title">
+          <span class="win-dot ok"></span>
+          <strong>PQ Document Reader</strong>
+          <span class="tag">PDF / MD / TXT</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-btn" data-max="win-docs" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="toolbar">
+          <label class="btn pri sm file-btn">
+            Open PDF / MD / TXT
+            <input type="file" id="doc-file-input" accept=".pdf,.md,.txt,.json,text/plain,application/pdf" hidden>
+          </label>
+          <button type="button" class="btn sm" data-doc-preset="arch">VeilOS Spec</button>
+          <button type="button" class="btn sm" data-doc-preset="econ">60/40 Economics</button>
+        </div>
+
+        <div class="doc-meta" id="doc-title-bar">VeilOS Holographic L2/L3 Architecture</div>
+        <div class="doc-viewer" id="doc-viewer"></div>
+        <iframe class="pdf-frame hidden" id="doc-pdf-frame" title="PDF Viewer"></iframe>
+      </div>
+    </section>
+
+    <!-- WINDOW 4: VEY Market & 60/40 Treasury -->
+    <section class="win" id="win-market" data-app="market" aria-label="VEY Market and 60/40 Treasury">
+      <div class="win-bar" data-drag="win-market">
+        <div class="win-title">
+          <span class="win-dot warn"></span>
+          <strong>VEY Market &amp; 60/40 Treasury</strong>
+          <span class="tag preview">Local Preview</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-btn" data-max="win-market" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="treasury-strip">
+          <div class="t-tile">
+            <span class="label">Swarm &amp; PoR Nodes</span>
+            <strong class="ok-txt">60%</strong>
+          </div>
+          <div class="t-tile">
+            <span class="label">Protocol Treasury</span>
+            <strong class="cyan-txt">40%</strong>
+          </div>
+          <div class="t-tile">
+            <span class="label">Burn Rate</span>
+            <strong class="violet-txt">0%</strong>
+          </div>
+          <div class="t-tile">
+            <span class="label">Last Preview Trade</span>
+            <strong class="mono" id="mkt-ticker">$0.0420</strong>
+          </div>
+        </div>
+
+        <p class="notice-sm">
+          <strong>Honest status:</strong> P2P Orderbook &amp; HTLC Escrow runs in <code>veylon-capsules</code> (ML-DSA-65 signed). Live RPC settlement is pending; orders below run in local preview mode.
+        </p>
+
+        <div class="market-grid">
+          <div class="book-col">
+            <div class="book-head"><span>Price (USDC)</span><span>Size (VEY)</span><span>Side</span></div>
+            <div class="book-rows" id="mkt-asks"></div>
+            <div class="book-mid mono" id="mkt-spread">Spread: $0.0010</div>
+            <div class="book-rows" id="mkt-bids"></div>
+          </div>
+
+          <form class="order-form" id="mkt-order-form">
+            <div class="side-toggle">
+              <button type="button" class="side-btn on buy" data-side="buy" id="side-buy">Buy VEY</button>
+              <button type="button" class="side-btn sell" data-side="sell" id="side-sell">Sell VEY</button>
+            </div>
+            <label class="field">
+              <span>Limit Price (USDC)</span>
+              <input type="number" id="ord-price" step="0.0005" min="0.0001" value="0.0420" required>
+            </label>
+            <label class="field">
+              <span>Amount (VEY)</span>
+              <input type="number" id="ord-amount" step="10" min="1" value="250" required>
+            </label>
+            <button type="submit" class="btn pri full">Place Preview Limit Order</button>
+            <div class="small muted" id="ord-status">Zero upfront capital required — pure P2P orderbook price discovery.</div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="VeilOS App Dock">
+    <button type="button" class="dock-btn on" data-open="veyfs">
+      <span class="dock-ico">&#128193;</span>
+      <span>VeyFS</span>
+    </button>
+    <button type="button" class="dock-btn" data-open="media">
+      <span class="dock-ico">&#9654;</span>
+      <span>Media</span>
+    </button>
+    <button type="button" class="dock-btn" data-open="docs">
+      <span class="dock-ico">&#128196;</span>
+      <span>Docs</span>
+    </button>
+    <button type="button" class="dock-btn" data-open="market">
+      <span class="dock-ico">&#9878;</span>
+      <span>VEY 60/40</span>
+    </button>
+  </nav>
+
+  <script src="./veilos.js" defer></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
   "use strict";
 
   const BOOTSTRAP_SEEDS = {
-    mainnet: ["https://veylon.fthelper.app"],
+    mainnet: ["https://veylon.fthelper.app", "https://veylon-gcp.fthelper.app"],
     testnet: ["https://veylon-test.fthelper.app"]
   };
 
@@ -13,6 +13,7 @@
       prunedShort: "Pruned Size",
       tabWallet: "Wallet",
       tabNetwork: "Network",
+      tabVeilOs: "VeilOS",
       tabTools: "Tools",
       tabSettings: "Settings",
       heroTitle: "One Post-Quantum SuperApp for Every Device",

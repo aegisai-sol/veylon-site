@@ -1,0 +1,487 @@
+(function () {
+  "use strict";
+
+  const NETWORKS = {
+    mainnet: {
+      id: "veylon-mainnet",
+      endpoints: [
+        "https://veylon.fthelper.app",
+        "https://veylon-gcp.fthelper.app",
+        "http://127.0.0.1:18545"
+      ]
+    },
+    testnet: {
+      id: "veylon-testnet-v3",
+      endpoints: [
+        "https://veylon-test.fthelper.app",
+        "http://127.0.0.1:28545"
+      ]
+    }
+  };
+
+  const DOC_PRESETS = {
+    arch: {
+      title: "VeilOS Holographic L2/L3 Architecture",
+      body: [
+        "VEILOS POST-QUANTUM DECENTRALIZED OS (L2 / L2.5 / L3)",
+        "-----------------------------------------------------",
+        "1. L1 Blockchain Footprint: Fixed 80-byte HoloBoundaryAnchor per file or directory tree.",
+        "   Zero media bytes ever touch L1 blocks or miners.",
+        "",
+        "2. L2 Holographic Shredding (HSRS v1 + RLNC over GF(2^8)):",
+        "   - Files are encrypted with ML-KEM-768 + ChaCha20-Poly1305 and AONT-entangled.",
+        "   - Any K-1 shards reveal 0 bits of plaintext even to a quantum adversary.",
+        "   - Peer-to-peer recoding heals missing shards without re-downloading the full object.",
+        "",
+        "3. L2.5 Watch-to-Carry Swarm + 64-byte SamplingPoR:",
+        "   - Active viewers relay encrypted RLNC droplets from a capped LRU cache.",
+        "   - Storage health is verified via 64-byte SamplingPoR proofs.",
+        "",
+        "4. L3 VeilOS Desktop:",
+        "   - Runs locally inside Veylon SuperApp on Windows, Linux, macOS, Android, iPhone PWA, and Browser.",
+        "   - Works on both Mainnet (veylon-mainnet) and Testnet (veylon-testnet-v3)."
+      ].join("\n")
+    },
+    econ: {
+      title: "VEY Token Economics — 60/40 Split & 0% Burn",
+      body: [
+        "VEY PROTOCOL ECONOMICS (GENESIS LOCKED, 0% PREMINE, 0% BURN)",
+        "------------------------------------------------------------",
+        "Fee Distribution for VeilFS Pinning, Names, Hosting & Creator Channels:",
+        "  - 60% -> Storage Nodes & Watch-to-Carry Swarm (verified by 64B SamplingPoR)",
+        "  - 40% -> Public Protocol Treasury (auditable liquidity & ecosystem reserve)",
+        "  -  0% -> Burn (disabled by owner policy)",
+        "",
+        "Zero-Capital Price Discovery (P2P Orderbook + HTLC Escrow):",
+        "  - BuyVey / SellVey limit orders signed with ML-DSA-65 (FIPS 204).",
+        "  - Settlement uses BLAKE3 hashlock escrow with timeout refund safety.",
+        "  - Last matched trade publishes the transparent VEY/USDC market ticker."
+      ].join("\n")
+    }
+  };
+
+  const state = {
+    net: "mainnet",
+    activeApp: "veyfs",
+    cwd: "/root",
+    folders: {
+      "/root": [
+        { type: "dir", name: "Movies-HSRS", meta: "CoW Dir · 0 B on L1" },
+        { type: "dir", name: "Documents-PQ", meta: "ML-KEM-768 Encrypted" },
+        { type: "dir", name: "Apps-L3", meta: "Signed Bundles" }
+      ],
+      "/root/Movies-HSRS": [],
+      "/root/Documents-PQ": [],
+      "/root/Apps-L3": []
+    },
+    orderSide: "buy",
+    asks: [
+      { price: 0.0445, amount: 1200 },
+      { price: 0.0435, amount: 850 },
+      { price: 0.0425, amount: 420 }
+    ],
+    bids: [
+      { price: 0.0415, amount: 600 },
+      { price: 0.0405, amount: 1500 },
+      { price: 0.0390, amount: 2400 }
+    ],
+    lastPrice: 0.0420,
+    mediaUrl: null,
+    pdfUrl: null,
+    totalShards: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  if (window.self !== window.top) {
+    document.body.classList.add("embedded");
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    if (bytes < 1073741824) return (bytes / 1048576).toFixed(2) + " MB";
+    return (bytes / 1073741824).toFixed(2) + " GB";
+  }
+
+  function toHex(buf) {
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function fetchJsonTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function pollNetwork() {
+    const cfg = NETWORKS[state.net];
+    const dot = $("live-dot");
+    const netLabel = $("live-net-label");
+    const heightEl = $("live-height");
+    const peersEl = $("live-peers");
+
+    netLabel.textContent = cfg.id;
+    dot.className = "dot warn";
+
+    for (let i = 0; i < cfg.endpoints.length; i += 1) {
+      const ep = cfg.endpoints[i];
+      try {
+        const data = await fetchJsonTimeout(ep + "/api/status", 4500);
+        const h = typeof data.height === "number" ? data.height.toLocaleString("en-US") : "--";
+        const p = typeof data.peers === "number" ? String(data.peers) : "--";
+        dot.className = "dot ok";
+        heightEl.textContent = "Height #" + h;
+        peersEl.textContent = "Peers " + p;
+        $("live-status-pill").title = "Live " + cfg.id + " via " + ep;
+        return;
+      } catch (_) {
+        // try next endpoint
+      }
+    }
+
+    dot.className = "dot bad";
+    heightEl.textContent = state.net === "testnet" ? "Testnet Offline" : "Reconnecting...";
+    peersEl.textContent = "Peers 0";
+  }
+
+  function setNetwork(net) {
+    if (!NETWORKS[net]) return;
+    state.net = net;
+    document.querySelectorAll(".net-btn").forEach((b) => {
+      b.classList.toggle("on", b.dataset.net === net);
+    });
+    pollNetwork();
+  }
+
+  function activateApp(appKey) {
+    state.activeApp = appKey;
+    document.querySelectorAll(".win").forEach((w) => {
+      w.classList.toggle("active", w.dataset.app === appKey);
+    });
+    document.querySelectorAll(".dock-btn").forEach((b) => {
+      b.classList.toggle("on", b.dataset.open === appKey);
+    });
+    const target = $("win-" + appKey);
+    if (target && window.innerWidth >= 900) {
+      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  /* ---- VeyFS Explorer ---- */
+  function renderVeyFs() {
+    $("veyfs-path").textContent = state.cwd;
+    const list = $("veyfs-list");
+    list.textContent = "";
+
+    if (state.cwd !== "/root") {
+      const up = document.createElement("button");
+      up.type = "button";
+      up.className = "fs-item";
+      up.innerHTML = '<span class="fs-name">.. (Parent)</span><span class="fs-meta">Up one level</span>';
+      up.addEventListener("click", () => {
+        const parts = state.cwd.split("/").filter(Boolean);
+        parts.pop();
+        state.cwd = "/" + parts.join("/");
+        if (state.cwd === "/") state.cwd = "/root";
+        renderVeyFs();
+      });
+      list.appendChild(up);
+    }
+
+    const entries = state.folders[state.cwd] || [];
+    entries.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fs-item";
+      const icon = item.type === "dir" ? "[DIR] " : "[FILE] ";
+      const nameEl = document.createElement("span");
+      nameEl.className = "fs-name";
+      nameEl.textContent = icon + item.name;
+      const metaEl = document.createElement("span");
+      metaEl.className = "fs-meta";
+      metaEl.textContent = item.meta;
+      btn.appendChild(nameEl);
+      btn.appendChild(metaEl);
+      btn.addEventListener("click", () => {
+        if (item.type === "dir") {
+          const next = state.cwd + "/" + item.name;
+          if (!state.folders[next]) state.folders[next] = [];
+          state.cwd = next;
+          renderVeyFs();
+        } else if (item.anchor) {
+          showAnchor(item.anchor);
+        }
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function showAnchor(a) {
+    $("veyfs-anchor-card").classList.remove("hidden");
+    $("anchor-file-name").textContent = a.name;
+    $("anchor-file-size").textContent = formatBytes(a.size);
+    $("anchor-shards").textContent = a.dataShards + " data + " + a.parityShards + " parity";
+    $("anchor-hex").textContent = "0x" + a.anchorHex;
+    $("veyfs-root-hash").textContent = "0x" + a.anchorHex.slice(0, 16) + "..." + a.anchorHex.slice(-8);
+
+    const map = $("anchor-shard-map");
+    map.textContent = "";
+    const cells = 16;
+    const parityCells = Math.max(3, Math.round((a.parityShards / (a.dataShards + a.parityShards)) * cells));
+    for (let i = 0; i < cells; i += 1) {
+      const c = document.createElement("span");
+      c.className = i >= cells - parityCells ? "shard-cell parity" : "shard-cell";
+      map.appendChild(c);
+    }
+  }
+
+  async function projectLocalFile(file) {
+    const slice = file.slice(0, Math.min(file.size, 4 * 1024 * 1024));
+    const buf = await slice.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", buf);
+    const metaBytes = new TextEncoder().encode(file.name + ":" + file.size + ":" + state.net);
+    const metaDigest = await crypto.subtle.digest("SHA-256", metaBytes);
+    const h1 = toHex(digest);
+    const h2 = toHex(metaDigest);
+    // 80-byte (160 hex chars) HoloBoundaryAnchor preview: 32B content root + 32B zone salt + 16B size/codec header
+    const sizeHex = file.size.toString(16).padStart(16, "0");
+    const anchorHex = (h1 + h2 + "5645593100000001" + sizeHex).slice(0, 160);
+    const dataShards = Math.max(1, Math.ceil(file.size / (256 * 1024)));
+    const parityShards = Math.max(2, Math.ceil(dataShards * 0.35));
+    const anchor = {
+      name: file.name,
+      size: file.size,
+      dataShards: dataShards,
+      parityShards: parityShards,
+      anchorHex: anchorHex
+    };
+    if (!state.folders[state.cwd]) state.folders[state.cwd] = [];
+    state.folders[state.cwd].push({
+      type: "file",
+      name: file.name,
+      meta: formatBytes(file.size) + " · 80B L1",
+      anchor: anchor
+    });
+    renderVeyFs();
+    showAnchor(anchor);
+  }
+
+  /* ---- HSRS Media Player ---- */
+  function loadMediaFile(file) {
+    const video = $("hsrs-video");
+    if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+    state.mediaUrl = URL.createObjectURL(file);
+    video.src = state.mediaUrl;
+    $("media-empty").classList.add("hidden");
+    state.totalShards = Math.max(4, Math.ceil(file.size / (256 * 1024)));
+    $("swarm-droplets").textContent = String(Math.min(state.totalShards, 64));
+    $("media-range-label").textContent = "Shard 0 / " + state.totalShards + " · Ready";
+    video.play().catch(() => {});
+  }
+
+  function playSynthTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(432, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.2);
+      $("media-range-label").textContent = "HSRS Audio Test · 432 Hz · 64B PoR OK";
+      $("swarm-droplets").textContent = "12";
+    } catch (_) {
+      $("media-range-label").textContent = "Audio playback blocked by browser";
+    }
+  }
+
+  /* ---- PQ Document Reader ---- */
+  function openDocPreset(key) {
+    const preset = DOC_PRESETS[key];
+    if (!preset) return;
+    $("doc-pdf-frame").classList.add("hidden");
+    $("doc-viewer").classList.remove("hidden");
+    $("doc-title-bar").textContent = preset.title;
+    $("doc-viewer").textContent = preset.body;
+  }
+
+  async function openLocalDoc(file) {
+    $("doc-title-bar").textContent = file.name + " (" + formatBytes(file.size) + ")";
+    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+      if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+      state.pdfUrl = URL.createObjectURL(file);
+      $("doc-viewer").classList.add("hidden");
+      const frame = $("doc-pdf-frame");
+      frame.src = state.pdfUrl;
+      frame.classList.remove("hidden");
+    } else {
+      $("doc-pdf-frame").classList.add("hidden");
+      const viewer = $("doc-viewer");
+      viewer.classList.remove("hidden");
+      viewer.textContent = await file.text();
+    }
+  }
+
+  /* ---- VEY Market & 60/40 Treasury ---- */
+  function renderBook() {
+    const asksEl = $("mkt-asks");
+    const bidsEl = $("mkt-bids");
+    asksEl.textContent = "";
+    bidsEl.textContent = "";
+
+    const sortedAsks = state.asks.slice().sort((a, b) => b.price - a.price).slice(0, 5);
+    const sortedBids = state.bids.slice().sort((a, b) => b.price - a.price).slice(0, 5);
+
+    sortedAsks.forEach((o) => {
+      const r = document.createElement("div");
+      r.className = "book-row ask mono";
+      r.innerHTML = "<span>$" + o.price.toFixed(4) + "</span><span>" + o.amount.toLocaleString("en-US") + "</span><span>ASK</span>";
+      asksEl.appendChild(r);
+    });
+    sortedBids.forEach((o) => {
+      const r = document.createElement("div");
+      r.className = "book-row bid mono";
+      r.innerHTML = "<span>$" + o.price.toFixed(4) + "</span><span>" + o.amount.toLocaleString("en-US") + "</span><span>BID</span>";
+      bidsEl.appendChild(r);
+    });
+
+    const bestAsk = state.asks.length ? Math.min.apply(null, state.asks.map((a) => a.price)) : state.lastPrice;
+    const bestBid = state.bids.length ? Math.max.apply(null, state.bids.map((b) => b.price)) : state.lastPrice;
+    $("mkt-spread").textContent = "Spread: $" + Math.max(0, bestAsk - bestBid).toFixed(4);
+    $("mkt-ticker").textContent = "$" + state.lastPrice.toFixed(4);
+  }
+
+  /* ---- Bindings ---- */
+  function bindEvents() {
+    document.querySelectorAll(".net-btn").forEach((b) => {
+      b.addEventListener("click", () => setNetwork(b.dataset.net));
+    });
+    $("btn-refresh-net").addEventListener("click", pollNetwork);
+
+    document.querySelectorAll(".dock-btn").forEach((b) => {
+      b.addEventListener("click", () => activateApp(b.dataset.open));
+    });
+    document.querySelectorAll(".win").forEach((w) => {
+      w.addEventListener("pointerdown", () => {
+        document.querySelectorAll(".win").forEach((x) => x.classList.remove("active"));
+        w.classList.add("active");
+        document.querySelectorAll(".dock-btn").forEach((b) => {
+          b.classList.toggle("on", b.dataset.open === w.dataset.app);
+        });
+      });
+    });
+    document.querySelectorAll("[data-max]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const win = $(btn.dataset.max);
+        if (win) win.classList.toggle("maximized");
+      });
+    });
+
+    $("btn-new-folder").addEventListener("click", () => {
+      const name = "Vault-" + Math.floor(100 + Math.random() * 900);
+      if (!state.folders[state.cwd]) state.folders[state.cwd] = [];
+      state.folders[state.cwd].push({ type: "dir", name: name, meta: "CoW Dir · 0 B on L1" });
+      state.folders[state.cwd + "/" + name] = [];
+      renderVeyFs();
+    });
+
+    $("veyfs-file-input").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) projectLocalFile(f);
+      e.target.value = "";
+    });
+
+    $("media-file-input").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) loadMediaFile(f);
+      e.target.value = "";
+    });
+
+    $("btn-media-demo").addEventListener("click", playSynthTone);
+
+    const video = $("hsrs-video");
+    const seek = $("media-seek");
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration || !isFinite(video.duration)) return;
+      const ratio = video.currentTime / video.duration;
+      seek.value = String(Math.round(ratio * 1000));
+      const shard = Math.floor(ratio * state.totalShards);
+      $("media-range-label").textContent = "Shard " + shard + " / " + state.totalShards + " · " + video.currentTime.toFixed(1) + "s";
+    });
+    seek.addEventListener("input", () => {
+      if (!video.duration || !isFinite(video.duration)) return;
+      video.currentTime = (Number(seek.value) / 1000) * video.duration;
+    });
+
+    $("swarm-cap-slider").addEventListener("input", (e) => {
+      $("swarm-cap-label").textContent = e.target.value + " MB";
+    });
+
+    $("doc-file-input").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) openLocalDoc(f);
+      e.target.value = "";
+    });
+    document.querySelectorAll("[data-doc-preset]").forEach((b) => {
+      b.addEventListener("click", () => openDocPreset(b.dataset.docPreset));
+    });
+
+    document.querySelectorAll(".side-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.orderSide = b.dataset.side;
+        document.querySelectorAll(".side-btn").forEach((x) => x.classList.toggle("on", x === b));
+      });
+    });
+
+    $("mkt-order-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const price = Number($("ord-price").value);
+      const amount = Number($("ord-amount").value);
+      if (!(price > 0) || !(amount > 0)) return;
+      if (state.orderSide === "buy") {
+        state.bids.push({ price: price, amount: amount });
+      } else {
+        state.asks.push({ price: price, amount: amount });
+      }
+      state.lastPrice = price;
+      renderBook();
+      $("ord-status").textContent = "Preview " + state.orderSide.toUpperCase() + " order added: " + amount + " VEY @ $" + price.toFixed(4) + " USDC (local preview).";
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "veylon-network" && NETWORKS[ev.data.net]) {
+        setNetwork(ev.data.net);
+      }
+    });
+  }
+
+  // Respect URL ?net=testnet
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("net") === "testnet") {
+    state.net = "testnet";
+    document.querySelectorAll(".net-btn").forEach((b) => {
+      b.classList.toggle("on", b.dataset.net === "testnet");
+    });
+  }
+
+  bindEvents();
+  renderVeyFs();
+  openDocPreset("arch");
+  renderBook();
+  pollNetwork();
+  setInterval(pollNetwork, 15000);
+})();

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Veylon SuperApp</title><meta name="description" content="Veylon app: wallet, names, explorer and light miner. Keys stay on your device.">
 <meta name="theme-color" content="#0B0618"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -391,8 +391,15 @@ details.card summary{cursor:pointer}
     <div class="row"><button class="btn sec" type="button" data-go="domains">.vey Domains</button><button class="btn sec" type="button" data-go="tokens">VRC-1 Tokens</button></div>
    </div>
   </div>
+  <div class="pane" id="t-veilos">
+   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 style="margin:0">VeilOS L3</h2>
+    <a class="btn sec" href="../veilos/index.html" style="padding:6px 10px;font-size:.82rem">Fullscreen</a>
+   </div>
+   <iframe src="../veilos/index.html" title="VeilOS L3 Desktop" style="width:100%;height:70vh;min-height:500px;border:1px solid var(--line);border-radius:14px;background:#070412;display:block"></iframe>
+  </div>
   <div class="tabs nav">
-   <button data-t="receive"><i>&#9678;</i>Wallet</button><button data-t="home" class="on"><i>&#8962;</i>Network</button><button data-t="tools"><i>&#9881;</i>Tools</button><button data-t="settings"><i>&#9776;</i>Settings</button>
+   <button data-t="receive"><i>&#9678;</i>Wallet</button><button data-t="home" class="on"><i>&#8962;</i>Network</button><button data-t="veilos"><i>&#10022;</i>VeilOS</button><button data-t="tools"><i>&#9881;</i>Tools</button><button data-t="settings"><i>&#9776;</i>Settings</button>
   </div>
  </div>
  <div id="v-setup" class="hidden">
