@@ -22,7 +22,7 @@ function veySetMode(m, fromUser) {
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   if (fromUser) {
     const targetNet = m === 'adv' ? 'testnet' : 'mainnet';
-    try { localStorage.setItem('veylon.network', targetNet); } catch (_) {}
+    try { localStorage.setItem('veylon.network', targetNet); localStorage.setItem('veylon.transparency.net.v1', targetNet); } catch (_) {}
     if (window.VeylonTransparency && typeof window.VeylonTransparency.setNetwork === 'function') {
       window.VeylonTransparency.setNetwork(targetNet);
     } else {
@@ -369,7 +369,7 @@ function veyDevDialog(gate) {
   d.querySelector('[data-a=stay]').onclick = leave;
   d.querySelector('[data-a=enter]').onclick = () => {
     sessionStorage.setItem(VEY_DEV_FLAG, '1');
-    try { localStorage.setItem('veylon.network', 'testnet'); localStorage.setItem('vey.mode', 'adv'); } catch (_) {}
+    try { localStorage.setItem('veylon.network', 'testnet'); localStorage.setItem('veylon.transparency.net.v1', 'testnet'); localStorage.setItem('vey.mode', 'adv'); } catch (_) {}
     if (window.VeylonTransparency && typeof window.VeylonTransparency.setNetwork === 'function') {
       window.VeylonTransparency.setNetwork('testnet');
     }

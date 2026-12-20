@@ -3,12 +3,12 @@
 
 (function () {
   const NODES = {
-    mainnet: 'https://veylon.fthelper.app',
-    testnet: 'https://veylon-test.fthelper.app'
+    mainnet: ['https://veylon.fthelper.app', 'https://veylon-gcp.fthelper.app'],
+    testnet: ['https://veylon-test.fthelper.app']
   };
 
   const state = {
-    network: localStorage.getItem('vey.transparency.net') === 'testnet' ? 'testnet' : 'mainnet',
+    network: (localStorage.getItem('veylon.transparency.net.v1') || localStorage.getItem('veylon.network') || localStorage.getItem('vey.transparency.net')) === 'testnet' ? 'testnet' : 'mainnet',
     category: 'all',
     mode: 'all',
     sort: 'trending',
@@ -24,7 +24,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  function apiBase() {
+  function apiBases() {
     const net = document.documentElement.getAttribute('data-network') || state.network;
     return net === 'testnet' ? NODES.testnet : NODES.mainnet;
   }
