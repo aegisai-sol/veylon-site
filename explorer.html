@@ -4,6 +4,7 @@
 <meta property="og:title" content="Explorer: Veylon Blockchain Mainnet"><meta property="og:description" content="Search blocks, transactions, accounts and .vey names on Veylon Blockchain Mainnet, live."><meta property="og:image" content="./assets/logo-512.png">
 <link rel="stylesheet" href="./assets/site.css"><link rel="stylesheet" href="./assets/explorer.css?v=rd1"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body class="has-bigsearch">
 <main class="wrap">
+<div id="vey-transparency-mount"></div>
 <section class="xhead">
  <h1>Explorer <span class="pill" id="np">connecting</span></h1>
  <form class="xsearch" id="sf" action="explorer.html" role="search"><input id="q" name="q" type="search" placeholder="Block, hash, account, address, vey1@name or name.vey" aria-label="Search the chain" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Search</button></form>
@@ -71,4 +72,5 @@
   } catch (_) { box.textContent = 'Archive status is not available right now.'; }
 })();
 </script>
+<script src="./assets/transparency.js" defer></script>
 </body></html>

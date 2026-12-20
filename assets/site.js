@@ -23,8 +23,8 @@ function veySetMode(m) {
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
-const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
-const VEY_MORE = [['home.html', 'Home'], ['veilos/', 'VeilOS'], ['superapp/', 'SuperApp'], ['technology.html', 'Technology'], ['compare.html', 'Compare'], ['whitepaper.html', 'Whitepaper'], ['forge.html', 'Forge'], ['operators.html', 'Run a node'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
+const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['market.html', 'Market'], ['tools.html', 'Tools'], ['holographic.html', 'Storage']];
+const VEY_MORE = [['home.html', 'Home'], ['veilos/', 'VeilOS'], ['superapp/', 'SuperApp'], ['dex.html', 'DEX'], ['technology.html', 'Technology'], ['compare.html', 'Compare'], ['whitepaper.html', 'Whitepaper'], ['forge.html', 'Forge'], ['operators.html', 'Run a node'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -335,7 +335,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-copy
 function veyFooter() {
   const f = document.createElement('footer'); const R = VEY.root;
   f.innerHTML = `<div class="wrap"><div class="row"><div><b style="color:var(--t)">Veylon Blockchain</b> &middot; post-quantum Layer 1 &middot; ${VEY.net === 'mainnet' ? 'Mainnet' : 'public beta testnet'}</div>
-    <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
+    <div><a href="${R}explorer.html">Explorer</a> &middot; <a href="${R}market.html">Market</a> &middot; <a href="${R}tools.html">Tools</a> &middot; <a href="${R}download.html">Download</a> &middot; <a href="${R}wallet/">Wallet</a> &middot; <a href="${R}compare.html">Compare</a> &middot; <a href="${R}whitepaper.html">Whitepaper</a> &middot; <a href="${R}docs.html">Docs</a> &middot; <a href="${R}agent.json">agent.json</a> &middot; <a href="#" id="vey-rpc-f">Node connection</a></div></div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn sec devbtn">Developer Mode &middot; testnet</button></div>
     <div class="fstat">${VEY.net === 'mainnet' ? `<span>Mainnet live</span><a class="aibadge" id="vey-audit" href="${R}review.html"><i>&#10003;</i>AI-audited weekly</a><a href="${R}roadmap.html">External audit: on the roadmap</a>` : '<span>Test network: coins have no value and the chain may be reset.</span>'}</div>
     <p class="small" style="margin-top:10px">No premine, no token sale, no admin keys. <a href="${R}review.html">Security</a></p></div>`;

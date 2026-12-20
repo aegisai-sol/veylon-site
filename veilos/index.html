@@ -407,6 +407,19 @@
         </div>
       </div>
       <div class="win-body">
+        <div id="vey-transparency-mount"></div>
+        <div class="card" style="margin:12px 0;padding:12px">
+          <div class="card-row">
+            <strong>Live P2P Orderbook &amp; 12-Chain OmniPay</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn small" href="../market.html" target="_blank" rel="noopener">Full Market Hub</a>
+              <a class="btn small" href="../tools.html" target="_blank" rel="noopener">Cross-Chain Tools</a>
+              <button type="button" class="btn small" id="veilos-live-mkt-refresh">Refresh</button>
+            </div>
+          </div>
+          <div id="veilos-live-mkt-list" style="margin-top:8px;font-size:13px;color:#cbd5e1">Loading live orders from active node...</div>
+        </div>
+      
         <div class="treasury-strip">
           <div class="t-tile">
             <span class="label">Swarm &amp; PoR Nodes</span>
@@ -771,5 +784,6 @@
   <script src="./veilos-media.js" defer></script>
   <script src="./veilos-hologate.js" defer></script>
   <script src="./veilos-crosschain.js" defer></script>
+  <script src="../assets/transparency.js" defer></script>
 </body>
 </html>

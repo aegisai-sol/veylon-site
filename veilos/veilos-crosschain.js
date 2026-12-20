@@ -349,3 +349,37 @@
     initOmniSwap();
   });
 })();
+
+// ── Live Market Orderbook feed inside VeilOS Market window (v3.0.3.2) ──
+(function () {
+  "use strict";
+  async function loadVeilosLiveMarket() {
+    const box = document.getElementById("veilos-live-mkt-list");
+    if (!box) return;
+    const net = (window.VeylonTransparency && window.VeylonTransparency.getSavedNet) ? window.VeylonTransparency.getSavedNet() : "mainnet";
+    const base = (window.VeylonMesh && window.VeylonMesh.getActiveBase && window.VeylonMesh.getActiveBase(net))
+      || (net === "testnet" ? "https://veylon-test.fthelper.app" : "https://veylon.fthelper.app");
+    try {
+      const r = await fetch(base + "/api/market/orders", { cache: "no-store" });
+      const d = await r.json();
+      const orders = (d && d.orders) || [];
+      if (!orders.length) {
+        box.textContent = "0 open P2P orders on " + (d.network || net) + " yet. Open Full Market Hub to post or start an atomic swap across 12 chains.";
+        return;
+      }
+      box.innerHTML = orders.slice(0, 6).map((o) =>
+        '<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+        '<strong>' + String(o.side).toUpperCase() + ' ' + Number(o.quantity) + ' ' + String(o.asset).replace(/</g, "&lt;") + '</strong>' +
+        ' @ $' + Number(o.price_usd).toFixed(4) + ' via ' + String(o.payment_currency) + ' (' + String(o.chain) + ')' +
+        '</div>'
+      ).join("");
+    } catch (e) {
+      box.textContent = "Live orderbook offline (" + (e && e.message ? e.message : "reconnecting") + ").";
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("veilos-live-mkt-refresh")?.addEventListener("click", loadVeilosLiveMarket);
+    window.addEventListener("veylon:network-change", loadVeilosLiveMarket);
+    loadVeilosLiveMarket();
+  });
+})();
