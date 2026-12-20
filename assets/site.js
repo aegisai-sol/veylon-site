@@ -16,10 +16,19 @@ async function veyCfg() {
   if (!VEY.cfg) VEY.cfg = await fetch(VEY.root + 'network.json', {cache: 'no-store'}).then(r => r.json());
   return VEY.cfg;
 }
-function veySetMode(m) {
+function veySetMode(m, fromUser) {
   VEY.mode = m; localStorage.setItem('vey.mode', m);
   document.body.classList.toggle('mode-adv', m === 'adv');
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  if (fromUser) {
+    const targetNet = m === 'adv' ? 'testnet' : 'mainnet';
+    try { localStorage.setItem('veylon.network', targetNet); } catch (_) {}
+    if (window.VeylonTransparency && typeof window.VeylonTransparency.setNetwork === 'function') {
+      window.VeylonTransparency.setNetwork(targetNet);
+    } else {
+      window.dispatchEvent(new CustomEvent('veylon-network-change', { detail: { net: targetNet } }));
+    }
+  }
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
@@ -65,7 +74,7 @@ function veyHeader(active) {
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMore(); });
   // a link to the page you are on (for example Domains inside the wallet) closes the phone menu
   nav.addEventListener('click', ev => { if (ev.target.closest('a')) { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); } });
-  h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m));
+  h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m, true));
   h.querySelector('.devbtn').onclick = () => { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); veyDevDialog(); };
   veySetMode(VEY.mode);
   veyLive();
@@ -360,6 +369,10 @@ function veyDevDialog(gate) {
   d.querySelector('[data-a=stay]').onclick = leave;
   d.querySelector('[data-a=enter]').onclick = () => {
     sessionStorage.setItem(VEY_DEV_FLAG, '1');
+    try { localStorage.setItem('veylon.network', 'testnet'); localStorage.setItem('vey.mode', 'adv'); } catch (_) {}
+    if (window.VeylonTransparency && typeof window.VeylonTransparency.setNetwork === 'function') {
+      window.VeylonTransparency.setNetwork('testnet');
+    }
     if (gate) { d.close(); d.remove(); return; }
     window.top.location.href = new URL(VEY.root + 'dev/', location.href).href;
   };

@@ -2,13 +2,15 @@
 // It draws the TESTNET banner, the developer menu and Exit, and asks for the confirmation
 // when a page is opened without it (a shared link, a bookmark).
 'use strict';
-const DEV_PAGES = [['', 'Home'], ['explorer.html', 'Explorer'], ['faucet.html', 'Faucet'], ['wallet.html', 'Test wallet'], ['capsule.html', 'Capsule test'], ['tools.html', 'L2 · DEX · Bridge'], ['api.html', 'API & docs']];
+const DEV_PAGES = [['', 'Home'], ['../launchpad.html', 'Launchpad (tVEY)'], ['../veilos/', 'VeilOS'], ['../market.html', 'OmniSwap'], ['../superapp/', 'SuperApp'], ['explorer.html', 'Explorer'], ['faucet.html', 'Faucet'], ['tools.html', 'L2 · Tools'], ['api.html', 'API & docs']];
 // One tap out: forget the confirmation and show the public site again.
 function devExit(page) {
   sessionStorage.removeItem(VEY_DEV_FLAG);
+  try { localStorage.setItem('veylon.network', 'mainnet'); localStorage.setItem('vey.mode', 'simple'); } catch (_) {}
   window.top.location.href = new URL(VEY.root + (page || 'home.html'), location.href).href;
 }
 function devShell(active) {
+  try { localStorage.setItem('veylon.network', 'testnet'); } catch (_) {}
   if (window.name === 'vey-inapp' && window.parent !== window) document.documentElement.classList.add('in-wallet');
   const banner = document.createElement('div'); banner.className = 'tn-banner'; banner.setAttribute('role', 'status');
   banner.innerHTML = '<b>TESTNET</b><span>no real value</span><span class="st-live" id="vey-live">node: checking&hellip;</span><button type="button" class="tn-exit">Exit &#10005;</button>';

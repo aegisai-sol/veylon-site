@@ -195,9 +195,12 @@
             <input type="number" id="lp-in-init-buy" value="0" min="0" max="10" step="0.1">
           </label>
         </div>
-        <label class="lp-check" id="lp-fair-burn-wrap">
-          <input type="checkbox" id="lp-in-fair-burnable" checked>
-          <span>Allow holders to burn their own tokens (<code>&#x1F525; Burnable</code>)</span>
+        <label class="lp-toggle-card" id="lp-fair-burn-wrap">
+          <span class="lp-toggle-copy">
+            <strong class="lp-toggle-title">&#x1F525; Burnable</strong>
+            <small class="lp-toggle-sub">Allow holders to burn their own tokens</small>
+          </span>
+          <input type="checkbox" class="lp-switch" id="lp-in-fair-burnable" checked>
         </label>
 
         <!-- CUSTOM TOKEN STUDIO PRO FIELDS -->
@@ -234,13 +237,19 @@
           </div>
 
           <div class="lp-checks-row">
-            <label class="lp-check">
-              <input type="checkbox" id="lp-in-mintable">
-              <span>Mintable by creator (<code>&#x26A1; Mintable</code> badge shown transparently)</span>
+            <label class="lp-toggle-card">
+              <span class="lp-toggle-copy">
+                <strong class="lp-toggle-title">&#x26A1; Mintable</strong>
+                <small class="lp-toggle-sub">Creator can mint more (badge shown transparently)</small>
+              </span>
+              <input type="checkbox" class="lp-switch" id="lp-in-mintable">
             </label>
-            <label class="lp-check">
-              <input type="checkbox" id="lp-in-custom-burnable" checked>
-              <span>Burnable by holders (<code>&#x1F525; Burnable</code>)</span>
+            <label class="lp-toggle-card">
+              <span class="lp-toggle-copy">
+                <strong class="lp-toggle-title">&#x1F525; Burnable</strong>
+                <small class="lp-toggle-sub">Allow holders to burn their own tokens</small>
+              </span>
+              <input type="checkbox" class="lp-switch" id="lp-in-custom-burnable" checked>
             </label>
           </div>
         </div>
