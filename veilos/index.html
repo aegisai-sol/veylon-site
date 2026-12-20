@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="VeilOS">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>VeilOS — Veylon Post-Quantum L3 Desktop</title>
+  <title>VeilOS</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -46,12 +46,12 @@
 
   <main class="desktop-stage" id="desktop-stage">
     <!-- WINDOW 1: VeyFS Explorer -->
-    <section class="win active" id="win-veyfs" data-app="veyfs" aria-label="VeyFS Explorer">
+    <section class="win active" id="win-veyfs" data-app="veyfs" aria-label="Files">
       <div class="win-bar" data-drag="win-veyfs">
         <div class="win-title">
           <span class="win-dot violet"></span>
-          <strong>VeyFS Explorer</strong>
-          <span class="tag">80B L1 Anchor</span>
+          <strong>Files</strong>
+          <span class="tag">Encrypted</span>
         </div>
         <div class="win-actions">
           <button type="button" class="win-btn" data-max="win-veyfs" title="Toggle expand">&#9633;</button>
@@ -63,7 +63,7 @@
           <div class="toolbar-actions">
             <button type="button" class="btn sm" id="btn-new-folder">+ Folder</button>
             <label class="btn pri sm file-btn">
-              + Project File
+              + Add File
               <input type="file" id="veyfs-file-input" hidden>
             </label>
           </div>
@@ -71,23 +71,23 @@
 
         <div class="veyfs-banner">
           <div>
-            <span class="label">Active CoW Root (L1 32B)</span>
+            <span class="label">Your Drive</span>
             <code class="mono hash-sm" id="veyfs-root-hash">0x9f4a...7c21 (Local Preview)</code>
           </div>
-          <span class="pill preview">Client-Side Projection</span>
+          <span class="pill preview">Private &middot; 80-byte on-chain anchor</span>
         </div>
 
         <div class="folder-grid" id="veyfs-list"></div>
 
         <div class="anchor-card hidden" id="veyfs-anchor-card">
           <div class="card-row">
-            <strong>HoloBoundaryAnchor Projection (80 bytes on L1)</strong>
+            <strong>File details</strong>
             <span class="pill ok" id="anchor-file-size">0 B</span>
           </div>
           <div class="meta-grid">
             <div><span class="label">File</span><strong id="anchor-file-name">--</strong></div>
             <div><span class="label">L1 Footprint</span><strong class="cyan-txt">80 bytes (Fixed)</strong></div>
-            <div><span class="label">RLNC Shards (256 KB)</span><strong id="anchor-shards">--</strong></div>
+            <div><span class="label">Encrypted pieces</span><strong id="anchor-shards">--</strong></div>
             <div><span class="label">Encryption</span><strong>ML-KEM-768 + AONT</strong></div>
           </div>
           <div class="mono code-box" id="anchor-hex">--</div>
@@ -97,12 +97,12 @@
     </section>
 
     <!-- WINDOW 2: HSRS Media Player -->
-    <section class="win" id="win-media" data-app="media" aria-label="HSRS Media Player">
+    <section class="win" id="win-media" data-app="media" aria-label="Media Player">
       <div class="win-bar" data-drag="win-media">
         <div class="win-title">
           <span class="win-dot cyan"></span>
-          <strong>HSRS Media Player</strong>
-          <span class="tag">Watch-to-Carry</span>
+          <strong>Media Player</strong>
+          <span class="tag">Streaming</span>
         </div>
         <div class="win-actions">
           <button type="button" class="win-btn" data-max="win-media" title="Toggle expand">&#9633;</button>
@@ -111,11 +111,11 @@
       <div class="win-body">
         <div class="toolbar">
           <label class="btn pri sm file-btn">
-            Load Video / Audio
+            Open Video or Music
             <input type="file" id="media-file-input" accept="video/*,audio/*" hidden>
           </label>
-          <button type="button" class="btn sm" id="btn-media-demo">Synthesize Tone Test</button>
-          <span class="pill preview">Local Stream + Swarm Sim</span>
+          <button type="button" class="btn sm" id="btn-media-demo">Play Test Sound</button>
+          <span class="pill preview">Plays on this device</span>
         </div>
 
         <div class="player-shell">
@@ -128,7 +128,7 @@
 
         <div class="seek-panel">
           <div class="card-row">
-            <span class="label">HSRS Byte-Range Window</span>
+            <span class="label">Position</span>
             <span class="mono small" id="media-range-label">Shard 0 / 0 · 0.0s</span>
           </div>
           <input type="range" id="media-seek" min="0" max="1000" value="0" aria-label="Seek timeline">
@@ -136,12 +136,12 @@
 
         <div class="swarm-box">
           <div class="card-row">
-            <strong>Watch-to-Carry Swarm Cache (LRU RAM Cap)</strong>
+            <strong>Sharing cache (helps others stream)</strong>
             <span class="mono cyan-txt" id="swarm-cap-label">128 MB</span>
           </div>
           <input type="range" id="swarm-cap-slider" min="32" max="1024" step="32" value="128" aria-label="Swarm cache budget MB">
           <div class="meta-grid three">
-            <div><span class="label">Cached Droplets</span><strong id="swarm-droplets">0</strong></div>
+            <div><span class="label">Cached pieces</span><strong id="swarm-droplets">0</strong></div>
             <div><span class="label">SamplingPoR</span><strong class="ok-txt">64 B / check</strong></div>
             <div><span class="label">L1 Load</span><strong class="cyan-txt">0 bytes</strong></div>
           </div>
@@ -150,12 +150,12 @@
     </section>
 
     <!-- WINDOW 3: PQ Document Reader -->
-    <section class="win" id="win-docs" data-app="docs" aria-label="PQ Document Reader">
+    <section class="win" id="win-docs" data-app="docs" aria-label="Reader">
       <div class="win-bar" data-drag="win-docs">
         <div class="win-title">
           <span class="win-dot ok"></span>
-          <strong>PQ Document Reader</strong>
-          <span class="tag">PDF / MD / TXT</span>
+          <strong>Reader</strong>
+          <span class="tag">PDF, MD, TXT</span>
         </div>
         <div class="win-actions">
           <button type="button" class="win-btn" data-max="win-docs" title="Toggle expand">&#9633;</button>
@@ -164,11 +164,11 @@
       <div class="win-body">
         <div class="toolbar">
           <label class="btn pri sm file-btn">
-            Open PDF / MD / TXT
+            Open Document
             <input type="file" id="doc-file-input" accept=".pdf,.md,.txt,.json,text/plain,application/pdf" hidden>
           </label>
-          <button type="button" class="btn sm" data-doc-preset="arch">VeilOS Spec</button>
-          <button type="button" class="btn sm" data-doc-preset="econ">60/40 Economics</button>
+          <button type="button" class="btn sm" data-doc-preset="arch">Welcome Guide</button>
+          <button type="button" class="btn sm" data-doc-preset="econ">How VEY Works</button>
         </div>
 
         <div class="doc-meta" id="doc-title-bar">VeilOS Holographic L2/L3 Architecture</div>
@@ -182,7 +182,7 @@
       <div class="win-bar" data-drag="win-market">
         <div class="win-title">
           <span class="win-dot warn"></span>
-          <strong>VEY Market &amp; 60/40 Treasury</strong>
+          <strong>VEY Market</strong>
           <span class="tag preview">Local Preview</span>
         </div>
         <div class="win-actions">
@@ -245,7 +245,7 @@
   <nav class="dock" aria-label="VeilOS App Dock">
     <button type="button" class="dock-btn on" data-open="veyfs">
       <span class="dock-ico">&#128193;</span>
-      <span>VeyFS</span>
+      <span>Files</span>
     </button>
     <button type="button" class="dock-btn" data-open="media">
       <span class="dock-ico">&#9654;</span>
@@ -253,11 +253,11 @@
     </button>
     <button type="button" class="dock-btn" data-open="docs">
       <span class="dock-ico">&#128196;</span>
-      <span>Docs</span>
+      <span>Reader</span>
     </button>
     <button type="button" class="dock-btn" data-open="market">
       <span class="dock-ico">&#9878;</span>
-      <span>VEY 60/40</span>
+      <span>Market</span>
     </button>
   </nav>
 

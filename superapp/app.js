@@ -114,6 +114,7 @@
       searchBtn: "Търси",
       minerCmdTitle: "Команда за 0%-такса майнер (Desktop / Сървър)",
       copyCmdBtn: "Копирай",
+      tabVeilOs: "VeilOS",
       toolsHead: "Уникални инструменти на Veylon",
       vaultTitle: "Квантов сейф (Dead-Man's Switch)",
       vaultDesc: "Създай двуключов пост-квантов план за наследяване с таймер. При неактивност за избраните дни резервният наследник може да активира сейфа.",
@@ -326,7 +327,7 @@
   }
 
   function switchTab(tab) {
-    const valid = ["wallet", "network", "tools", "settings"];
+    const valid = ["wallet", "network", "veilos", "tools", "settings"];
     const target = valid.includes(tab) ? tab : "wallet";
     document.querySelectorAll(".pane").forEach((el) => el.classList.toggle("on", el.id === "panel-" + target));
     document.querySelectorAll(".nav-btn, .m-btn").forEach((btn) => {
@@ -506,7 +507,7 @@
   }
 
   const hashTab = (window.location.hash || "").replace(/^#/, "");
-  if (["wallet", "network", "tools", "settings"].includes(hashTab)) switchTab(hashTab);
+  if (["wallet", "network", "veilos", "tools", "settings"].includes(hashTab)) switchTab(hashTab);
   document.querySelectorAll(".net-btn").forEach((b) => b.classList.toggle("on", b.dataset.net === state.net));
   applyLang(state.lang);
   buildVaultJson();

@@ -43,7 +43,7 @@
       ].join("\n")
     },
     econ: {
-      title: "VEY Token Economics — 60/40 Split & 0% Burn",
+      title: "How VEY Works.md",
       body: [
         "VEY PROTOCOL ECONOMICS (GENESIS LOCKED, 0% PREMINE, 0% BURN)",
         "------------------------------------------------------------",
@@ -66,13 +66,19 @@
     cwd: "/root",
     folders: {
       "/root": [
-        { type: "dir", name: "Movies-HSRS", meta: "CoW Dir · 0 B on L1" },
-        { type: "dir", name: "Documents-PQ", meta: "ML-KEM-768 Encrypted" },
-        { type: "dir", name: "Apps-L3", meta: "Signed Bundles" }
+        { type: "dir", name: "Documents", meta: "Folder" },
+        { type: "dir", name: "Videos", meta: "Folder" },
+        { type: "dir", name: "Photos", meta: "Folder" },
+        { type: "dir", name: "Music", meta: "Folder" },
+        { type: "dir", name: "Apps", meta: "Folder" },
+        { type: "dir", name: "Shared", meta: "Folder" }
       ],
-      "/root/Movies-HSRS": [],
-      "/root/Documents-PQ": [],
-      "/root/Apps-L3": []
+      "/root/Documents": [{ type: "file", name: "Welcome Guide.md", meta: "Sample" }, { type: "file", name: "Whitepaper.pdf", meta: "Sample" }],
+      "/root/Videos": [{ type: "file", name: "Veylon Intro.mp4", meta: "Sample" }],
+      "/root/Photos": [{ type: "file", name: "Wallpaper.png", meta: "Sample" }],
+      "/root/Music": [],
+      "/root/Apps": [],
+      "/root/Shared": []
     },
     orderSide: "buy",
     asks: [
@@ -178,7 +184,7 @@
 
   /* ---- VeyFS Explorer ---- */
   function renderVeyFs() {
-    $("veyfs-path").textContent = state.cwd;
+    $("veyfs-path").textContent = state.cwd.replace(/^\/root/, "My Drive");
     const list = $("veyfs-list");
     list.textContent = "";
 
@@ -202,7 +208,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fs-item";
-      const icon = item.type === "dir" ? "[DIR] " : "[FILE] ";
+      const icon = item.type === "dir" ? "\u{1F4C1} " : "\u{1F4C4} ";
       const nameEl = document.createElement("span");
       nameEl.className = "fs-name";
       nameEl.textContent = icon + item.name;
@@ -268,7 +274,7 @@
     state.folders[state.cwd].push({
       type: "file",
       name: file.name,
-      meta: formatBytes(file.size) + " · 80B L1",
+      meta: formatBytes(file.size) + " · encrypted",
       anchor: anchor
     });
     renderVeyFs();
@@ -392,9 +398,9 @@
     });
 
     $("btn-new-folder").addEventListener("click", () => {
-      const name = "Vault-" + Math.floor(100 + Math.random() * 900);
+      const name = "New Folder " + Math.floor(100 + Math.random() * 900);
       if (!state.folders[state.cwd]) state.folders[state.cwd] = [];
-      state.folders[state.cwd].push({ type: "dir", name: name, meta: "CoW Dir · 0 B on L1" });
+      state.folders[state.cwd].push({ type: "dir", name: name, meta: "Folder" });
       state.folders[state.cwd + "/" + name] = [];
       renderVeyFs();
     });
