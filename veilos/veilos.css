@@ -1561,3 +1561,37 @@ html[data-network="testnet"]{
 html[data-network="testnet"],html[data-network="testnet"] body{
   background:radial-gradient(880px 460px at 10% 8%,rgba(245,158,11,.18),transparent 60%),radial-gradient(760px 460px at 90% 88%,rgba(16,185,129,.16),transparent 60%),var(--bg);
 }
+
+
+/* VeilOS Sapphire-Cyan / Aurora-Teal Halo & Mobile Scroll Polish (v3.0.3.4) */
+:root {
+  --bg: #07111e;
+  --bg-2: #0b1c2c;
+  --glass: rgba(11, 25, 42, 0.84);
+  --glass-hi: rgba(15, 34, 56, 0.94);
+  --line: rgba(56, 189, 248, 0.25);
+  --line-hi: rgba(45, 212, 191, 0.52);
+}
+html, body {
+  height: auto !important;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  background:
+    radial-gradient(960px 520px at 12% 4%, rgba(56, 189, 248, 0.20), transparent 60%),
+    radial-gradient(820px 500px at 88% 86%, rgba(45, 212, 191, 0.16), transparent 60%),
+    linear-gradient(180deg, #07111e 0%, #0b1c2c 100%) !important;
+}
+html[data-network="testnet"],
+html[data-network="testnet"] body {
+  --bg: #110d07;
+  --bg-2: #0c1914;
+  --glass: rgba(24, 21, 13, 0.88);
+  --line: rgba(245, 158, 11, 0.30);
+  background:
+    radial-gradient(960px 520px at 14% 4%, rgba(217, 119, 6, 0.18), transparent 60%),
+    radial-gradient(820px 500px at 88% 86%, rgba(16, 185, 129, 0.16), transparent 60%),
+    linear-gradient(180deg, #110d07 0%, #0c1914 100%) !important;
+}
+.topbar { flex-wrap: wrap; }

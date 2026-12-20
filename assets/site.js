@@ -23,7 +23,7 @@ function veySetMode(m) {
   document.dispatchEvent(new CustomEvent('vey-mode', {detail: m}));
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
-const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['market.html', 'Market'], ['tools.html', 'Tools'], ['holographic.html', 'Storage']];
+const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['launchpad.html', 'Launchpad'], ['market.html', 'Market'], ['tools.html', 'Tools'], ['holographic.html', 'Storage']];
 const VEY_MORE = [['home.html', 'Home'], ['veilos/', 'VeilOS'], ['superapp/', 'SuperApp'], ['dex.html', 'DEX'], ['technology.html', 'Technology'], ['compare.html', 'Compare'], ['whitepaper.html', 'Whitepaper'], ['forge.html', 'Forge'], ['operators.html', 'Run a node'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;

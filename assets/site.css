@@ -237,3 +237,10 @@ html[data-network="testnet"] .vey-testnet-ribbon{display:flex}
 .vey-testnet-ribbon-dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b;flex:none}
 .vey-testnet-ribbon button{border:1px solid rgba(245,158,11,.45);background:rgba(8,16,13,.6);color:#fde68a;font:600 11px/1 Inter,system-ui,sans-serif;padding:4px 10px;border-radius:999px;cursor:pointer}
 .vey-testnet-ribbon button:hover{background:rgba(245,158,11,.24);color:#fff}
+
+
+/* Site-wide mobile scroll & horizontal overflow protection (v3.0.3.4) */
+html, body { max-width: 100%; overflow-x: clip; }
+main, section, article, .wrap, .mk-wrap, .lp-wrap { max-width: 100%; }
+img, svg, video, canvas { max-width: 100%; height: auto; }
+table { display: block; max-width: 100%; overflow-x: auto; }

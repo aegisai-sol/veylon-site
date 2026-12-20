@@ -263,3 +263,8 @@ html[data-network="testnet"] .vt-mono { color: #6ee7b7; }
   border: 1px solid rgba(255, 255, 255, 0.10);
   color: #cbd5e1;
 }
+
+.vt-note { margin-top: 8px; font-size: 11.5px; color: #94a3b8; }
+.vt-ok { color: #34d399; }
+.vt-warn { color: #fbbf24; }
+.vt-ml-auto { margin-left: auto; }
