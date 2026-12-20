@@ -85,12 +85,26 @@
   }
 
   async function apiJson(path, opts) {
-    const res = await fetch(apiBase() + path, opts);
-    const data = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response' }));
-    if (!res.ok || data.ok === false) {
-      throw new Error(data.error || 'Request failed (' + res.status + ')');
+    const bases = apiBases();
+    let lastErr = null;
+    for (let i = 0; i < bases.length; i++) {
+      try {
+        const res = await fetch(bases[i] + path, opts);
+        if ((res.status === 404 || res.status >= 500) && i + 1 < bases.length) {
+          lastErr = new Error('Node unavailable (' + res.status + ')');
+          continue;
+        }
+        const data = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response' }));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || 'Request failed (' + res.status + ')');
+        }
+        return data;
+      } catch (e) {
+        lastErr = e;
+        if (i + 1 >= bases.length) throw e;
+      }
     }
-    return data;
+    throw lastErr || new Error('All Veylon L2 nodes unreachable');
   }
 
   async function loadArena() {
