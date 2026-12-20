@@ -312,3 +312,10 @@ html:not([data-dev="on"]) .vey-testnet-ribbon,
 html:not([data-dev="on"]) [data-net="testnet"],
 html:not([data-dev="on"]) [data-vt-net="testnet"],
 html:not([data-dev="on"]) .dev-only { display: none !important; }
+
+/* v3.0.3.7 Strict network isolation: Dev Mode ON = Testnet only (no Mainnet controls) */
+html[data-dev="on"] :is(button,a,label,option)[data-net="mainnet"],
+html[data-dev="on"] [data-vt-net="mainnet"],
+html[data-dev="on"] .vt-seg,
+html[data-dev="on"] #vey-ribbon-to-mainnet,
+html[data-dev="on"] .mainnet-only { display: none !important; }

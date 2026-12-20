@@ -434,25 +434,21 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
     const dev = localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1";
     document.documentElement.setAttribute("data-dev", dev ? "on" : "off");
     const want = (q === "testnet" || q === "mainnet") ? q : (localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet");
-    const saved = (dev || VEY.net === "testnet") ? want : "mainnet";
+    const saved = dev ? "testnet" : "mainnet"; // strict isolation
     document.documentElement.setAttribute("data-network", saved);
     if (saved === "testnet" && !document.getElementById("vey-testnet-ribbon") && document.body) {
       const bar = document.createElement("div");
       bar.id = "vey-testnet-ribbon";
       bar.className = "vey-testnet-ribbon";
       bar.setAttribute("role", "status");
-      bar.innerHTML = '<span class="vey-testnet-ribbon-dot"></span><span>TESTNET MODE · Free Test tVEY · No Real Value</span><button type="button" id="vey-ribbon-to-mainnet">Switch to Mainnet</button>';
+      bar.innerHTML = '<span class="vey-testnet-ribbon-dot"></span><span>TESTNET MODE · Free Test tVEY · No Real Value</span><button type="button" id="vey-ribbon-exit-dev">Exit Developer Mode</button>';
       document.body.insertBefore(bar, document.body.firstChild);
-      const b = bar.querySelector("#vey-ribbon-to-mainnet");
-      if (b) b.addEventListener("click", () => {
-        try { localStorage.setItem("veylon.transparency.net.v1", "mainnet"); } catch (_) {}
-        document.documentElement.setAttribute("data-network", "mainnet");
-        window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: "mainnet" } }));
-      });
+      const b = bar.querySelector("#vey-ribbon-exit-dev");
+      if (b) b.addEventListener("click", function(){try{localStorage.setItem("vey.mode","simple");sessionStorage.removeItem("vey.dev");["veylon.transparency.net.v1","veylon.network","vey.superapp.net"].forEach(function(k){localStorage.setItem(k,"mainnet")})}catch(_){}document.dispatchEvent(new CustomEvent("vey-mode",{detail:"simple"}));location.reload()});
     }
     window.addEventListener("veylon:network", (ev) => {
       const devNow = document.documentElement.getAttribute("data-dev") === "on";
-      const n = ev && ev.detail && ev.detail.network === "testnet" && devNow ? "testnet" : "mainnet";
+      const n = devNow ? "testnet" : "mainnet";
       document.documentElement.setAttribute("data-network", n);
     });
   } catch (_) {}

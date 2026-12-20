@@ -34,7 +34,7 @@
   syncDevAttr();
 
   function getSavedNet() {
-    if (!isDev()) return "mainnet";
+    return isDev() ? "testnet" : "mainnet"; // strict isolation: Dev Mode = Testnet only, otherwise Mainnet only
     try {
       const m = new URLSearchParams(location.search).get("net");
       if (m === "mainnet" || m === "testnet") return m;
@@ -71,22 +71,16 @@
     bar.innerHTML =
       '<span class="vey-testnet-ribbon-dot"></span>' +
       '<span>TESTNET MODE · Free Test tVEY · No Real Value</span>' +
-      '<button type="button" id="vey-ribbon-to-mainnet">Switch to Mainnet</button>';
+      '<button type="button" id="vey-ribbon-exit-dev">Exit Developer Mode</button>';
     if (document.body) {
       document.body.insertBefore(bar, document.body.firstChild);
     }
-    const btn = bar.querySelector("#vey-ribbon-to-mainnet");
-    if (btn) {
-      btn.addEventListener("click", () => {
-        setSavedNet("mainnet");
-        applyNetworkTheme("mainnet");
-        window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: "mainnet" } }));
-      });
-    }
+    const btn = bar.querySelector("#vey-ribbon-exit-dev");
+    if (btn) btn.addEventListener("click", function(){try{localStorage.setItem("vey.mode","simple");sessionStorage.removeItem("vey.dev");["veylon.transparency.net.v1","veylon.network","vey.superapp.net"].forEach(function(k){localStorage.setItem(k,"mainnet")})}catch(_){}document.dispatchEvent(new CustomEvent("vey-mode",{detail:"simple"}));location.reload()});
   }
 
   function applyNetworkTheme(net) {
-    const clean = net === "testnet" && isDev() ? "testnet" : "mainnet";
+    const clean = isDev() ? "testnet" : "mainnet";
     document.documentElement.setAttribute("data-network", clean);
     ensureTestnetRibbon();
   }
@@ -417,7 +411,7 @@
     getNetwork: getSavedNet,
     isDev: isDev,
     setNetwork: function (net) {
-      const clean = net === "testnet" && isDev() ? "testnet" : "mainnet";
+      const clean = isDev() ? "testnet" : "mainnet";
       setSavedNet(clean);
       applyNetworkTheme(clean);
       window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: clean } }));
