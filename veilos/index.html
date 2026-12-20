@@ -307,6 +307,230 @@
         </div>
       </div>
     </section>
+
+    <!-- WINDOW 5: Cross-Chain Tools Suite (L2/L3) -->
+    <section class="win" id="win-crosschain" data-app="crosschain" aria-label="Cross-Chain Tools">
+      <div class="win-bar" data-drag="win-crosschain">
+        <div class="win-title">
+          <span class="win-dot cyan"></span>
+          <strong>Cross-Chain</strong>
+          <span class="tag">12 Ecosystems</span>
+          <span class="tag preview">Zero Custody</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="win-btn" data-max="win-crosschain" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="cc-tabs" role="tablist" aria-label="Cross-Chain Tools">
+          <button type="button" class="cc-tab on" role="tab" aria-selected="true" data-cc-tab="lens">Quantum Check</button>
+          <button type="button" class="cc-tab" role="tab" aria-selected="false" data-cc-tab="notary">Quantum Shield</button>
+          <button type="button" class="cc-tab" role="tab" aria-selected="false" data-cc-tab="vault">Recovery Vault</button>
+          <button type="button" class="cc-tab" role="tab" aria-selected="false" data-cc-tab="swap">Atomic Swap</button>
+        </div>
+
+        <!-- TAB 1: Quantum Check (OmniLens) -->
+        <div class="cc-panel" id="cc-panel-lens">
+          <p class="notice-sm"><strong>OmniLens (Zero-Key Scanner):</strong> Paste any public address across 12 ecosystems to check format, native HTLC support, and quantum public-key exposure. Never asks for private keys.</p>
+          <form class="cc-form" id="cc-lens-form">
+            <div class="cc-row">
+              <label class="field">
+                <span>Blockchain Ecosystem</span>
+                <select id="cc-lens-chain">
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="SOL">Solana (SOL)</option>
+                  <option value="POL">Polygon (POL)</option>
+                  <option value="AVAX">Avalanche (AVAX)</option>
+                  <option value="BNB">BNB Smart Chain (BNB)</option>
+                  <option value="TRX">TRON (TRX)</option>
+                  <option value="XRP">XRP Ledger (XRP)</option>
+                  <option value="XLM">Stellar (XLM)</option>
+                  <option value="ZEC">Zcash (ZEC)</option>
+                  <option value="NEAR">NEAR Protocol (NEAR)</option>
+                  <option value="LINK">Chainlink Price Feeds (LINK)</option>
+                </select>
+              </label>
+              <label class="field cc-grow">
+                <span>Public Address (Read-Only)</span>
+                <input type="text" id="cc-lens-addr" class="mono" placeholder="Paste any public address..." autocomplete="off" spellcheck="false" required>
+              </label>
+            </div>
+            <label class="cc-check">
+              <input type="checkbox" id="cc-lens-spent">
+              <span>This address has already sent at least one outbound transaction (public key revealed on-chain)</span>
+            </label>
+            <div class="cc-actions">
+              <button type="submit" class="btn pri sm">Inspect Quantum Risk</button>
+              <button type="button" class="btn sm" id="cc-lens-sample">Try Sample Address</button>
+              <button type="button" class="btn sm" id="cc-lens-to-shield" disabled>Protect with Quantum Shield &rarr;</button>
+            </div>
+          </form>
+          <div class="cc-card hidden" id="cc-lens-result">
+            <div class="card-row">
+              <strong id="cc-lens-chain-name">--</strong>
+              <span class="pill" id="cc-lens-badge">--</span>
+            </div>
+            <div class="meta-grid">
+              <div><span class="label">Atomic Swap Mode</span><strong id="cc-lens-htlc">--</strong></div>
+              <div><span class="label">Native Primitive</span><strong id="cc-lens-primitive">--</strong></div>
+            </div>
+            <p class="small" id="cc-lens-advice">--</p>
+          </div>
+        </div>
+
+        <!-- TAB 2: Quantum Shield (OmniNotary + OmniPay) -->
+        <div class="cc-panel hidden" id="cc-panel-notary">
+          <p class="notice-sm"><strong>OmniNotary ("Quantum Shield"):</strong> Generate a post-quantum <code>ML-DSA-65</code> ownership certificate + 80-byte L1 anchor for any of the 12 chains, payable with any coin or licensed on-ramp.</p>
+          <form class="cc-form" id="cc-notary-form">
+            <div class="cc-row">
+              <label class="field">
+                <span>Foreign Chain</span>
+                <select id="cc-shield-chain">
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="SOL">Solana (SOL)</option>
+                  <option value="POL">Polygon (POL)</option>
+                  <option value="AVAX">Avalanche (AVAX)</option>
+                  <option value="BNB">BNB Smart Chain (BNB)</option>
+                  <option value="TRX">TRON (TRX)</option>
+                  <option value="XRP">XRP Ledger (XRP)</option>
+                  <option value="XLM">Stellar (XLM)</option>
+                  <option value="ZEC">Zcash (ZEC)</option>
+                  <option value="NEAR">NEAR Protocol (NEAR)</option>
+                  <option value="LINK">Chainlink Feed (LINK)</option>
+                </select>
+              </label>
+              <label class="field cc-grow">
+                <span>Your Public Address</span>
+                <input type="text" id="cc-shield-addr" class="mono" placeholder="bc1..., 0x..., r..., G..., or Solana address" autocomplete="off" spellcheck="false" required>
+              </label>
+            </div>
+            <div class="cc-row">
+              <label class="field cc-grow">
+                <span>Pay with Any Coin (OmniPay)</span>
+                <select id="cc-pay-rail">
+                  <option value="SOL">SOL (Solana)</option>
+                  <option value="ETH">ETH (Ethereum)</option>
+                  <option value="BTC">BTC (Bitcoin)</option>
+                  <option value="XRP">XRP (XRP Ledger)</option>
+                  <option value="USDC">USDC (Multi-Chain)</option>
+                  <option value="VEY">VEY (Native)</option>
+                  <option value="CARD">Card / Apple Pay / Google Pay (via Licensed USDC On-Ramp)</option>
+                </select>
+              </label>
+              <div class="cc-badge-slot">
+                <span class="pill" id="cc-pay-badge">Multi-Chain Pool</span>
+              </div>
+            </div>
+            <p class="small muted" id="cc-pay-note"></p>
+            <div class="cc-actions">
+              <button type="submit" class="btn pri sm">Generate Quantum Shield Preview</button>
+            </div>
+          </form>
+          <div class="cc-card hidden" id="cc-notary-out">
+            <div class="small" id="cc-notary-status">--</div>
+            <div class="label">Canonical Wallet Challenge (sign offline in MetaMask / Phantom / Ledger / Xaman)</div>
+            <pre class="mono code-box" id="cc-notary-challenge">--</pre>
+            <div class="label">80-Byte HoloBoundaryAnchor Root Preview</div>
+            <div class="mono code-box" id="cc-notary-anchor">--</div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Recovery Vault (HoloVault) -->
+        <div class="cc-panel hidden" id="cc-panel-vault">
+          <p class="notice-sm"><strong>HoloVault (Cross-Chain Inheritance / Dead-Man&rsquo;s Switch):</strong> Protects multi-chain recovery instructions with <code>AONT</code> + <code>ML-KEM-768</code> + <code>PqEpochRatchet</code>. Fewer than K shards reveal 0 bits.</p>
+          <form class="cc-form" id="cc-vault-form">
+            <div class="cc-row">
+              <label class="field cc-grow">
+                <span>Vault Label</span>
+                <input type="text" id="cc-vault-label" value="Family Multi-Chain Recovery" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>Heartbeat Interval</span>
+                <select id="cc-vault-days">
+                  <option value="30">30 Days (+7d grace)</option>
+                  <option value="90" selected>90 Days (+7d grace)</option>
+                  <option value="180">180 Days (+7d grace)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Authorized Heirs</span>
+                <select id="cc-vault-heirs">
+                  <option value="1">1 Heir</option>
+                  <option value="2" selected>2 Heirs</option>
+                  <option value="3">3 Heirs</option>
+                  <option value="5">5 Heirs</option>
+                </select>
+              </label>
+            </div>
+            <div class="cc-actions">
+              <button type="submit" class="btn pri sm">Seal Recovery Vault Preview</button>
+              <button type="button" class="btn sm" id="cc-vault-heartbeat">Send Heartbeat (Advance Ratchet)</button>
+            </div>
+          </form>
+          <div class="cc-card hidden" id="cc-vault-out">
+            <div class="card-row">
+              <strong>HoloVault Policy Status</strong>
+              <span class="pill ok" id="cc-vault-state">Sealed</span>
+            </div>
+            <p class="small" id="cc-vault-meta">--</p>
+            <div class="small muted" id="cc-vault-beat-time"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Atomic Swap (OmniSwap + VeyOracle) -->
+        <div class="cc-panel hidden" id="cc-panel-swap">
+          <div class="cc-oracle-banner">
+            <div>
+              <span class="label">VeyOracle Automatic Pricing</span>
+              <strong id="cc-oracle-status">No trades yet &mdash; awaiting first P2P / Pool settlement</strong>
+            </div>
+            <span class="pill preview">Zero Custody &middot; Dual-Hash HTLC</span>
+          </div>
+          <p class="notice-sm"><strong>OmniSwap:</strong> Native P2P atomic swaps with zero wrapped tokens and zero bridges. Foreign chain locks on <code>SHA-256</code>; Veylon binds on <code>BLAKE3</code> with strict timelock asymmetry (<code>Maker &ge; 2&times; Taker</code>). Chainlink feeds are reference-only.</p>
+          <form class="cc-form" id="cc-swap-form">
+            <div class="cc-row">
+              <label class="field">
+                <span>Foreign Asset</span>
+                <select id="cc-swap-chain">
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="SOL">Solana (SOL)</option>
+                  <option value="POL">Polygon (POL)</option>
+                  <option value="AVAX">Avalanche (AVAX)</option>
+                  <option value="BNB">BNB Chain (BNB)</option>
+                  <option value="TRX">TRON (TRX)</option>
+                  <option value="XRP">XRP Ledger (XRP)</option>
+                  <option value="XLM">Stellar (XLM)</option>
+                  <option value="ZEC">Zcash (ZEC)</option>
+                  <option value="NEAR">NEAR (NEAR)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Amount</span>
+                <input type="number" id="cc-swap-amount" step="0.01" min="0.0001" value="0.25" required>
+              </label>
+              <label class="field">
+                <span>Maker Lock (h)</span>
+                <input type="number" id="cc-swap-maker-hrs" min="2" max="48" value="4" required>
+              </label>
+              <label class="field">
+                <span>Taker Lock (h)</span>
+                <input type="number" id="cc-swap-taker-hrs" min="1" max="24" value="2" required>
+              </label>
+            </div>
+            <div class="cc-actions">
+              <button type="submit" class="btn pri sm">Generate Dual-Hash HTLC Preview</button>
+            </div>
+          </form>
+          <div class="cc-card hidden" id="cc-swap-out">
+            <div class="small" id="cc-swap-status">--</div>
+            <pre class="mono code-box" id="cc-swap-hashes">--</pre>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="dock" aria-label="VeilOS App Dock">
@@ -330,10 +554,15 @@
       <span class="dock-ico">&#9878;</span>
       <span>Market</span>
     </button>
+    <button type="button" class="dock-btn" data-open="crosschain">
+      <span class="dock-ico">&#128279;</span>
+      <span>Cross-Chain</span>
+    </button>
   </nav>
 
   <script src="./veilos.js" defer></script>
   <script src="./veilos-media.js" defer></script>
   <script src="./veilos-hologate.js" defer></script>
+  <script src="./veilos-crosschain.js" defer></script>
 </body>
 </html>

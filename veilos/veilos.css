@@ -903,3 +903,98 @@ input[type="range"] {
   .hg-quorum { font-size: 0.7rem; white-space: normal; }
   .hg-form { gap: 6px; }
 }
+
+/* Cross-Chain Tools Suite (L3 VeilOS) */
+.cc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.cc-tab {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--txt);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cc-tab.on {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(34, 211, 238, 0.25));
+  border-color: rgba(34, 211, 238, 0.55);
+}
+.cc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.cc-grow {
+  flex: 1 1 220px;
+}
+.cc-form select,
+.cc-form input[type="text"],
+.cc-form input[type="number"] {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(9, 6, 20, 0.72);
+  color: var(--txt);
+  font-size: 0.85rem;
+}
+.cc-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cc-badge-slot {
+  display: flex;
+  align-items: center;
+  padding-bottom: 6px;
+}
+.cc-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cc-oracle-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(34, 211, 238, 0.08));
+}
+.pill.bad {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+}
