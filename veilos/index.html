@@ -43,8 +43,63 @@
       <a class="icon-btn hide-embed" href="../superapp/index.html" title="Back to Veylon SuperApp">SuperApp</a>
     </div>
   </header>
+  <section class="hologate-bar" aria-label="Veylon .vey Decentralized Domain Address Bar">
+    <form class="hg-form" id="hologate-form" novalidate>
+      <div class="hg-input-wrap">
+        <span class="hg-proto mono" aria-hidden="true">vey://</span>
+        <input
+          type="text"
+          id="hologate-input"
+          class="hg-input mono"
+          placeholder="welcome.vey, cinema.vey, docs.vey, gallery.vey, market.vey"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label="Enter a .vey domain address"
+        >
+        <button type="submit" class="btn pri sm hg-go" id="btn-hologate-go">Go</button>
+      </div>
+      <div class="hg-actions">
+        <button type="button" class="btn sm hg-copy" id="btn-hologate-copy" title="Copy direct #vey:// share link">Copy #vey:// Link</button>
+        <div class="hg-quorum" id="hologate-quorum-badge" title="HoloGate 2-of-3 multi-node ML-DSA-65 quorum verifier">
+          <i class="dot ok" id="hg-quorum-dot" aria-hidden="true"></i>
+          <span id="hg-quorum-text">2/3 Nodes Verified &middot; ML-DSA-65 &middot; Local Preview</span>
+        </div>
+      </div>
+    </form>
+    <div class="hg-chips" role="list" aria-label="Quick .vey domains">
+      <button type="button" class="hg-chip" data-vey="welcome.vey">welcome.vey</button>
+      <button type="button" class="hg-chip" data-vey="cinema.vey">cinema.vey</button>
+      <button type="button" class="hg-chip" data-vey="docs.vey">docs.vey</button>
+      <button type="button" class="hg-chip" data-vey="gallery.vey">gallery.vey</button>
+      <button type="button" class="hg-chip" data-vey="market.vey">market.vey</button>
+    </div>
+  </section>
 
   <main class="desktop-stage" id="desktop-stage">
+    <!-- WINDOW 0: HoloGate .vey Decentralized Site & Gallery Viewer -->
+    <section class="win" id="win-site" data-app="site" aria-label="HoloGate .vey Browser">
+      <div class="win-bar" data-drag="win-site">
+        <div class="win-title">
+          <span class="win-dot cyan"></span>
+          <strong id="site-win-title">welcome.vey</strong>
+          <span class="tag" id="site-kind-tag">Website</span>
+          <span class="tag preview">Local Preview</span>
+        </div>
+        <div class="win-actions">
+          <button type="button" class="btn sm" id="btn-site-fullscreen" title="Toggle full-view decentralized site">Full View</button>
+          <button type="button" class="win-btn" data-max="win-site" title="Toggle expand">&#9633;</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="site-stage" id="site-stage"></div>
+        <details class="tech" id="site-tech-details">
+          <summary>HoloGate Verification &amp; Anchor Details (Local Preview)</summary>
+          <div class="site-tech-grid mono small" id="site-tech-body"></div>
+        </details>
+      </div>
+    </section>
+
     <!-- WINDOW 1: VeyFS Explorer -->
     <section class="win active" id="win-veyfs" data-app="veyfs" aria-label="Files">
       <div class="win-bar" data-drag="win-veyfs">
@@ -110,6 +165,13 @@
         <div class="win-actions"><button type="button" class="win-btn" data-max="win-media" title="Toggle expand">&#9633;</button></div>
       </div>
       <div class="win-body">
+        <div class="hg-channel-banner hidden" id="media-channel-banner">
+          <div>
+            <strong class="mono" id="media-channel-name">cinema.vey</strong>
+            <span class="small muted"> &middot; Decentralized Video Channel &middot; HSRS Streaming (Local Preview)</span>
+          </div>
+          <button type="button" class="btn sm" id="btn-channel-play-demo">Play Channel Preview</button>
+        </div>
         <div class="toolbar">
           <label class="btn pri sm file-btn">Open Media<input type="file" id="media-file-input" accept="video/*,audio/*" multiple hidden></label>
           <button type="button" class="btn sm" id="btn-media-demo">Play Test Sound</button>
@@ -248,6 +310,10 @@
   </main>
 
   <nav class="dock" aria-label="VeilOS App Dock">
+    <button type="button" class="dock-btn" data-open="site">
+      <span class="dock-ico">&#127760;</span>
+      <span>Browse</span>
+    </button>
     <button type="button" class="dock-btn on" data-open="veyfs">
       <span class="dock-ico">&#128193;</span>
       <span>Files</span>
@@ -268,5 +334,6 @@
 
   <script src="./veilos.js" defer></script>
   <script src="./veilos-media.js" defer></script>
+  <script src="./veilos-hologate.js" defer></script>
 </body>
 </html>
