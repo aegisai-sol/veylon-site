@@ -6,6 +6,9 @@ veyEndpoints = async function () {
   const c = await veyCfg(), out = [], custom = localStorage.getItem(veyRpcKey()); if (custom) out.push(custom.replace(/\/$/, ''));
   if (location.protocol.startsWith('http') && NODE_ORIGIN) out.push(location.origin);
   out.push(...(c.mainnet.endpoints || []));
+  if (window.VeylonMesh && typeof window.VeylonMesh.getCandidates === 'function') {
+    out.push(...window.VeylonMesh.getCandidates('mainnet', c.mainnet.endpoints || []));
+  }
   try { out.push(...(await veyListedNodes())); } catch (_) {}
   return [...new Set(out)];
 };

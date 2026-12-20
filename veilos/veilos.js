@@ -142,6 +142,22 @@
     netLabel.textContent = cfg.id;
     dot.className = "dot warn";
 
+    if (window.VeylonMesh && typeof window.VeylonMesh.raceNodes === "function") {
+      try {
+        const raced = await window.VeylonMesh.raceNodes({ net: state.net, extraSeeds: cfg.endpoints, timeoutMs: 3000 });
+        if (raced && raced.ok && raced.status) {
+          const h = typeof raced.height === "number" ? raced.height.toLocaleString("en-US") : "--";
+          const p = typeof raced.peers === "number" ? String(raced.peers) : "--";
+          const host = raced.endpoint.replace(/^https?:\/\//, "");
+          dot.className = "dot ok";
+          heightEl.textContent = "Height #" + h;
+          peersEl.textContent = "Peers " + p + " \u00b7 Mesh " + raced.discoveredCount;
+          $("live-status-pill").title = "Live " + cfg.id + " via " + host + " (" + raced.healthyCount + "/" + raced.triedCount + " healthy, " + raced.latencyMs + "ms)";
+          return;
+        }
+      } catch (_) {}
+    }
+
     for (let i = 0; i < cfg.endpoints.length; i += 1) {
       const ep = cfg.endpoints[i];
       try {

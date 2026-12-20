@@ -202,6 +202,7 @@ async function veyProbe(e) {
   const r = await fetch(e + '/api/status', {signal: AbortSignal.timeout(3500), cache: 'no-store'});
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
+  if (j && j.loading === true) throw new Error('node is still loading');
   const isPruned = j.pruned === true || j.storage_mode === 'pruned' || j.storage_mode === 'light';
   if (isPruned) VEY.pruned.add(e); else VEY.pruned.delete(e);
   if (VEY.testchain) { if (!/devnet|testnet|local/.test(String(j.chain_id))) throw new Error('not a test chain'); return {e, height: j.height || 0, pruned: isPruned}; }
@@ -243,7 +244,10 @@ async function veyEndpoint2() {
   VEY.endpoint = chosen ? chosen.e : null;
   VEY.tried = errs;
   if (!VEY.endpoint) throw new Error('No Veylon node reachable (tried ' + errs.length + ')');
-  // Opportunistically refresh dynamic community public doors from /api/peers in background
+  // Opportunistically refresh dynamic community public doors from /api/mesh/peers & /api/peers in background
+  if (window.VeylonMesh && typeof window.VeylonMesh.discoverPeers === 'function') {
+    window.VeylonMesh.discoverPeers(VEY.net, VEY.endpoint).catch(() => {});
+  }
   veyLiveDoors().catch(() => {});
   return VEY.endpoint;
 }

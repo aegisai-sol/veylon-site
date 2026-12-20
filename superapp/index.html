@@ -69,6 +69,41 @@
         <span class="pill live">Keys stay on device</span>
       </div>
 
+      <article class="card" id="wallet-actions-card">
+        <div class="card-head">
+          <h3 data-i18n="walletManageTitle">Wallet Manager</h3>
+          <span class="pill ok" id="active-wallet-badge">Main Wallet</span>
+        </div>
+        <div class="row actions">
+          <button type="button" class="btn pri" id="btn-wallet-new" data-i18n="newWalletBtn">+ New Wallet</button>
+          <button type="button" class="btn sec" id="btn-wallet-restore" data-i18n="restoreWalletBtn">Restore Wallet</button>
+          <button type="button" class="btn sec" id="btn-wallet-switch" data-i18n="switchWalletBtn">Switch Wallet</button>
+        </div>
+
+        <form id="wallet-new-panel" class="form" hidden>
+          <label for="wallet-new-name">Wallet name (optional)</label>
+          <div class="inline-form">
+            <input id="wallet-new-name" type="text" placeholder="Main Wallet" autocomplete="off">
+            <button type="submit" class="btn pri">Create &amp; Open</button>
+          </div>
+          <p class="mut small">Creates a new encrypted post-quantum wallet profile and opens the local WASM device wallet.</p>
+        </form>
+
+        <form id="wallet-restore-panel" class="form" hidden>
+          <label for="wallet-restore-name">Restored wallet label (optional)</label>
+          <input id="wallet-restore-name" type="text" placeholder="Restored Wallet" autocomplete="off">
+          <p class="mut small">Restore safely using your 24-word / 64-char recovery key inside the local WASM wallet (keys never leave your device).</p>
+          <div class="row actions">
+            <button type="submit" class="btn pri">Continue to Local Restore</button>
+          </div>
+        </form>
+
+        <div id="wallet-switch-panel" class="form" hidden>
+          <p class="mut small">Select a saved wallet profile on this device:</p>
+          <div id="wallet-profile-list" class="row actions"></div>
+        </div>
+      </article>
+
       <div class="grid two">
         <article class="card hl">
           <div class="card-head">
@@ -311,6 +346,7 @@
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./veylon-mesh.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
