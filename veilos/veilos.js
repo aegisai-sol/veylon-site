@@ -209,6 +209,14 @@
     document.querySelectorAll(".dock-btn").forEach((b) => {
       b.classList.toggle("on", b.dataset.open === appKey);
     });
+    if (isDesktop) {
+      try {
+        document.querySelectorAll(".lightbox.open,.modal.open,.drawer.open,[data-modal].open").forEach((m) => m.classList.remove("open"));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        ["desktop-stage", "virtual-desktop"].forEach((id) => { const el = $(id); if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: "smooth" }); });
+        if (vd) { vd.classList.remove("vd-flash"); void vd.offsetWidth; vd.classList.add("vd-flash"); setTimeout(() => vd.classList.remove("vd-flash"), 700); }
+      } catch (_) {}
+    }
     if (!isDesktop) {
       const target = $("win-" + appKey);
       if (target && window.innerWidth >= 900) {

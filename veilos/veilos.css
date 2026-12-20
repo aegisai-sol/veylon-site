@@ -1595,3 +1595,19 @@ html[data-network="testnet"] body {
     linear-gradient(180deg, #110d07 0%, #0c1914 100%) !important;
 }
 .topbar { flex-wrap: wrap; }
+
+/* v3.0.3.7 Desktop dock feedback */
+@keyframes vdFlash{0%{box-shadow:inset 0 0 0 2px rgba(34,211,238,.55)}100%{box-shadow:inset 0 0 0 2px transparent}}
+.vdesktop.vd-flash{animation:vdFlash .7s ease-out}
+
+/* v3.0.3.7 Mobile dock: 4-column grid so every item (incl. Cross-Chain) is visible and tappable */
+@media (max-width: 640px) {
+  .dock { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; overflow: visible !important; justify-content: stretch; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; left: 6px; right: 6px; transform: none; }
+  .dock-btn { min-width: 0; width: 100%; padding: 6px 2px; font-size: 10.5px; line-height: 1.15; flex-direction: column; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+  .dock-btn .dock-ico { font-size: 1rem; }
+}
+
+/* v3.0.3.7 Always-visible exit back to the Veylon site */
+.veilos-exit-btn{display:inline-flex !important;align-items:center;flex:none;white-space:nowrap;padding:6px 11px;margin-right:8px;border-radius:999px;font:600 12.5px/1.1 var(--sans);text-decoration:none;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line-hi);visibility:visible !important}
+.veilos-exit-btn:hover{background:rgba(34,211,238,.16)}
+html[data-dev="on"] .veilos-exit-btn{color:#0369a1;background:#e0f2fe;border-color:rgba(2,132,199,.35)}

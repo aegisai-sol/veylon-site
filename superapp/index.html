@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="superapp-root">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,8 +14,10 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.3.6">
+  <link rel="stylesheet" href="./styles.css?v=3.0.3.7">
+  <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.3.7">
+  <script>(function(){try{var d=document.documentElement,on=function(){try{return localStorage.getItem("vey.mode")==="adv"||sessionStorage.getItem("vey.dev")==="1"}catch(e){return false}};var s=function(){d.setAttribute("data-dev",on()?"on":"off")};s();window.addEventListener("storage",s);document.addEventListener("vey-mode",s);window.addEventListener("veylon:devmode",s);window.addEventListener("veylon:netchange",s);window.addEventListener("pageshow",s);document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("span");b.className="vey-dev-badge";b.setAttribute("aria-hidden","true");b.textContent="Dev \u00b7 Testnet";document.body.appendChild(b)})}catch(e){}})();</script>
+  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.3.7">
 </head>
 <body>
   <nav class="sa-exit-bar" aria-label="Veylon Ecosystem Navigation">
@@ -363,6 +365,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="./veylon-mesh.js"></script>
   <script src="./app.js"></script>
-  <script src="../assets/transparency.js?v=3.0.3.6" defer></script>
+  <script src="../assets/transparency.js?v=3.0.3.7" defer></script>
 </body>
 </html>
