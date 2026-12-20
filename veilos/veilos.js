@@ -71,14 +71,16 @@
         { type: "dir", name: "Photos", meta: "Folder" },
         { type: "dir", name: "Music", meta: "Folder" },
         { type: "dir", name: "Apps", meta: "Folder" },
-        { type: "dir", name: "Shared", meta: "Folder" }
+        { type: "dir", name: "Shared", meta: "Folder" },
+        { type: "dir", name: "Public", meta: "Folder" }
       ],
       "/root/Documents": [{ type: "file", name: "Welcome Guide.md", meta: "Sample" }, { type: "file", name: "Whitepaper.pdf", meta: "Sample" }],
       "/root/Videos": [{ type: "file", name: "Veylon Intro.mp4", meta: "Sample" }],
       "/root/Photos": [{ type: "file", name: "Wallpaper.png", meta: "Sample" }],
       "/root/Music": [],
       "/root/Apps": [],
-      "/root/Shared": []
+      "/root/Shared": [],
+      "/root/Public": []
     },
     orderSide: "buy",
     asks: [

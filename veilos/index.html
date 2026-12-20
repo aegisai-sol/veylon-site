@@ -62,6 +62,7 @@
           <div class="crumb mono" id="veyfs-path">/root</div>
           <div class="toolbar-actions">
             <button type="button" class="btn sm" id="btn-new-folder">+ Folder</button>
+            <button type="button" class="btn sm" id="btn-share">Share</button>
             <label class="btn pri sm file-btn">
               + Add File
               <input type="file" id="veyfs-file-input" hidden>
@@ -77,6 +78,12 @@
           <span class="pill preview">Private &middot; 80-byte on-chain anchor</span>
         </div>
 
+        <div class="share-panel hidden" id="share-panel">
+          <div class="card-row"><strong id="share-title">Share</strong><button type="button" class="win-btn" id="share-close">&#10005;</button></div>
+          <form class="share-form" id="share-form"><input id="share-addr" type="text" placeholder="vey1@friend-name or address" autocomplete="off" required><button type="submit" class="btn pri sm">Add</button></form>
+          <ul class="share-list" id="share-list"></ul>
+          <div class="small muted">Only people you add can open it. Keys are wrapped with ML-KEM-768 (post-quantum). Local preview until on-chain sharing is live.</div>
+        </div>
         <div class="folder-grid" id="veyfs-list"></div>
 
         <div class="anchor-card hidden" id="veyfs-anchor-card">
@@ -96,56 +103,54 @@
       </div>
     </section>
 
-    <!-- WINDOW 2: HSRS Media Player -->
+    <!-- WINDOW 2: Media Player -->
     <section class="win" id="win-media" data-app="media" aria-label="Media Player">
       <div class="win-bar" data-drag="win-media">
-        <div class="win-title">
-          <span class="win-dot cyan"></span>
-          <strong>Media Player</strong>
-          <span class="tag">Streaming</span>
-        </div>
-        <div class="win-actions">
-          <button type="button" class="win-btn" data-max="win-media" title="Toggle expand">&#9633;</button>
-        </div>
+        <div class="win-title"><span class="win-dot cyan"></span><strong>Media Player</strong><span class="tag">Streaming</span></div>
+        <div class="win-actions"><button type="button" class="win-btn" data-max="win-media" title="Toggle expand">&#9633;</button></div>
       </div>
       <div class="win-body">
         <div class="toolbar">
-          <label class="btn pri sm file-btn">
-            Open Video or Music
-            <input type="file" id="media-file-input" accept="video/*,audio/*" hidden>
-          </label>
+          <label class="btn pri sm file-btn">Open Media<input type="file" id="media-file-input" accept="video/*,audio/*" multiple hidden></label>
           <button type="button" class="btn sm" id="btn-media-demo">Play Test Sound</button>
-          <span class="pill preview">Plays on this device</span>
+          <button type="button" class="btn sm" id="mp-list-toggle">Up Next</button>
         </div>
-
-        <div class="player-shell">
-          <video id="hsrs-video" controls playsinline preload="metadata"></video>
-          <div class="player-empty" id="media-empty">
-            <img src="./assets/logo-192.png" alt="" width="44" height="44">
-            <p>Drop or select any MP4, WebM, MP3, or WAV file to stream with HSRS byte-range seeking.</p>
+        <div class="mp-layout">
+          <div class="mp-main">
+            <div class="player-shell" id="mp-drop">
+              <video id="hsrs-video" playsinline preload="metadata"></video>
+              <canvas id="mp-viz" class="mp-viz hidden" width="640" height="200"></canvas>
+              <div class="player-empty" id="media-empty">
+                <img src="./assets/logo-192.png" alt="" width="44" height="44">
+                <p>Drop MP4, WebM, MP3 or WAV files here, or tap Open Media.</p>
+              </div>
+            </div>
+            <div class="mp-now mono small" id="mp-title">Nothing playing</div>
+            <div class="mp-scrub">
+              <span class="mono small" id="mp-cur">0:00</span>
+              <input type="range" id="media-seek" min="0" max="1000" value="0" aria-label="Seek">
+              <span class="mono small" id="mp-dur">0:00</span>
+            </div>
+            <div class="mp-controls">
+              <button type="button" class="mp-btn" id="mp-back" title="Back 10 seconds">-10</button>
+              <button type="button" class="mp-btn mp-play" id="mp-play" title="Play or pause">&#9654;</button>
+              <button type="button" class="mp-btn" id="mp-fwd" title="Forward 10 seconds">+10</button>
+              <button type="button" class="mp-btn" id="mp-mute" title="Mute">&#128266;</button>
+              <input type="range" id="mp-vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+              <select id="mp-speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+              <button type="button" class="mp-btn" id="mp-pip" title="Picture in Picture">PiP</button>
+              <button type="button" class="mp-btn" id="mp-full" title="Fullscreen">&#9974;</button>
+            </div>
           </div>
+          <aside class="mp-list" id="mp-list"><div class="label">Up Next</div><ol id="mp-queue"><li class="muted small">Your playlist is empty.</li></ol></aside>
         </div>
-
-        <div class="seek-panel">
-          <div class="card-row">
-            <span class="label">Position</span>
-            <span class="mono small" id="media-range-label">Shard 0 / 0 · 0.0s</span>
-          </div>
-          <input type="range" id="media-seek" min="0" max="1000" value="0" aria-label="Seek timeline">
-        </div>
-
-        <div class="swarm-box">
-          <div class="card-row">
-            <strong>Sharing cache (helps others stream)</strong>
-            <span class="mono cyan-txt" id="swarm-cap-label">128 MB</span>
-          </div>
-          <input type="range" id="swarm-cap-slider" min="32" max="1024" step="32" value="128" aria-label="Swarm cache budget MB">
-          <div class="meta-grid three">
-            <div><span class="label">Cached pieces</span><strong id="swarm-droplets">0</strong></div>
-            <div><span class="label">SamplingPoR</span><strong class="ok-txt">64 B / check</strong></div>
-            <div><span class="label">L1 Load</span><strong class="cyan-txt">0 bytes</strong></div>
-          </div>
-        </div>
+        <details class="tech">
+          <summary>Technical details</summary>
+          <div class="mono small" id="media-range-label">Shard 0 / 0</div>
+          <div class="card-row"><span class="small">Sharing cache</span><span class="mono cyan-txt" id="swarm-cap-label">128 MB</span></div>
+          <input type="range" id="swarm-cap-slider" min="32" max="1024" step="32" value="128" aria-label="Sharing cache MB">
+          <div class="small muted">Cached pieces: <b id="swarm-droplets">0</b> · 64-byte proof checks · 0 bytes on L1</div>
+        </details>
       </div>
     </section>
 
@@ -262,5 +267,6 @@
   </nav>
 
   <script src="./veilos.js" defer></script>
+  <script src="./veilos-media.js" defer></script>
 </body>
 </html>
