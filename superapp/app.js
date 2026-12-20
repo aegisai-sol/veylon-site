@@ -279,6 +279,9 @@
   }
 
   async function syncNetwork(rotate) {
+    document.documentElement.setAttribute("data-network", state.net);
+    try { localStorage.setItem("veylon.transparency.net.v1", state.net); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: state.net } }));
     const list = loadDoors();
     if (rotate && list.length > 1 && state.activeDoor) {
       const idx = list.indexOf(state.activeDoor);

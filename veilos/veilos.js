@@ -182,6 +182,9 @@
   function setNetwork(net) {
     if (!NETWORKS[net]) return;
     state.net = net;
+    document.documentElement.setAttribute("data-network", net);
+    try { localStorage.setItem("veylon.transparency.net.v1", net); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: net } }));
     document.querySelectorAll(".net-btn").forEach((b) => {
       b.classList.toggle("on", b.dataset.net === net);
     });

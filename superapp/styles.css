@@ -216,3 +216,12 @@ main.wrap { padding-top: 22px; padding-bottom: 92px; }
   background: #070412;
   display: block;
 }
+
+/* Eye-Friendly Testnet Mode Theme for SuperApp */
+html[data-network="testnet"]{
+  --bg:#07110e;--surface:#0e1d18;--surface-2:#142821;--line:rgba(245,158,11,.26);
+  --text:#f4fdf9;--mut:#9ebcb2;--violet:#d97706;--cyan:#10b981;
+}
+html[data-network="testnet"],html[data-network="testnet"] body{
+  background:radial-gradient(circle at 18% 0%,rgba(217,119,6,.22) 0%,var(--bg) 52%);
+}

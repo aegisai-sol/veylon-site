@@ -411,3 +411,30 @@ function veySafety(p) {
 
 // Phone install button, iPhone steps and app tab bar.
 document.head.append(Object.assign(document.createElement('script'), {src: VEY.root + 'assets/install.js'}));
+
+/* Eye-Friendly Testnet Theme Sync across all static pages */
+(function () {
+  try {
+    const q = new URLSearchParams(location.search).get("net");
+    const saved = (q === "testnet" || q === "mainnet") ? q : (localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet");
+    document.documentElement.setAttribute("data-network", saved);
+    if (saved === "testnet" && !document.getElementById("vey-testnet-ribbon") && document.body) {
+      const bar = document.createElement("div");
+      bar.id = "vey-testnet-ribbon";
+      bar.className = "vey-testnet-ribbon";
+      bar.setAttribute("role", "status");
+      bar.innerHTML = '<span class="vey-testnet-ribbon-dot"></span><span>TESTNET MODE · Free Test tVEY · No Real Value</span><button type="button" id="vey-ribbon-to-mainnet">Switch to Mainnet</button>';
+      document.body.insertBefore(bar, document.body.firstChild);
+      const b = bar.querySelector("#vey-ribbon-to-mainnet");
+      if (b) b.addEventListener("click", () => {
+        try { localStorage.setItem("veylon.transparency.net.v1", "mainnet"); } catch (_) {}
+        document.documentElement.setAttribute("data-network", "mainnet");
+        window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: "mainnet" } }));
+      });
+    }
+    window.addEventListener("veylon:network", (ev) => {
+      const n = ev && ev.detail && ev.detail.network === "testnet" ? "testnet" : "mainnet";
+      document.documentElement.setAttribute("data-network", n);
+    });
+  } catch (_) {}
+})();
