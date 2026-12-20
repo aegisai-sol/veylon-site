@@ -24,7 +24,7 @@ function veySetMode(m) {
 }
 // Primary pages (the same seven are the nodes of the home orb); the rest sit under "More".
 const VEY_NAV = [['explorer.html', 'Explorer'], ['wallet/', 'Wallet'], ['pool.html', 'Mine'], ['download.html', 'Download'], ['wallet/#domains', 'Domains'], ['dex.html', 'DEX'], ['holographic.html', 'Storage']];
-const VEY_MORE = [['home.html', 'Home'], ['forge.html', 'Forge'], ['technology.html', 'Technology'], ['whitepaper.html', 'Whitepaper'], ['operators.html', 'Run a node'], ['compare.html', 'Compare'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
+const VEY_MORE = [['home.html', 'Home'], ['veilos/', 'VeilOS'], ['superapp/', 'SuperApp'], ['technology.html', 'Technology'], ['compare.html', 'Compare'], ['whitepaper.html', 'Whitepaper'], ['forge.html', 'Forge'], ['operators.html', 'Run a node'], ['roadmap.html', 'Roadmap'], ['rwa.html', 'RWA'], ['docs.html', 'Docs'], ['review.html', 'Security']];
 function veyHeader(active) {
   const R = VEY.root;
   const sb = document.createElement('div'); sb.className = 'statusbar';
@@ -34,7 +34,7 @@ function veyHeader(active) {
   const h = document.createElement('header'); h.className = 'top';
   const link = ([u, t]) => `<a href="${R}${u}" class="${active === u ? 'on' : ''}">${t}</a>`;
   const inMore = active !== 'home.html' && VEY_MORE.some(m => m[0] === active);
-  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo.webp" alt="" width="28" height="28">Veylon Blockchain</a>
+  h.innerHTML = `<div class="wrap"><a class="brand" href="${R}home.html"><img src="${R}assets/logo-512.png" alt="" width="28" height="28">Veylon Blockchain</a>
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_NAV.map(link).join('')}
     <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}<button type="button" class="devbtn">Developer Mode</button></div></div>

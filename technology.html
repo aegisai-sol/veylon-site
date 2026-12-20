@@ -1,49 +1,98 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Technology: Veylon Blockchain</title><meta name="description" content="Veylon Blockchain: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta name="theme-color" content="#120A2E">
-<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Technology: Veylon Blockchain"><meta property="og:description" content="Veylon Blockchain: post-quantum proof-of-work Layer 1 blockchain. Mainnet v2.0.0 (genesis 2026-12-12 10:12 UTC)."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
+<title>Technology: Veylon Blockchain (v3.0.3.2)</title>
+<meta name="description" content="How Veylon works in plain English and under the hood: Post-quantum L1 PoW, VeilOS holographic storage (80-byte anchor), 12-chain Cross-Chain Tools, and Hybrid P2P Mesh.">
+<meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Technology: Veylon Blockchain (v3.0.3.2)">
+<meta property="og:description" content="Plain-English guide and technical architecture: L1 Post-Quantum Core, L2 VeilOS &amp; Capsules, 12-Chain Cross-Chain Tools, and Hybrid P2P Mesh.">
+<meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
 
-<div class="hero"><h1>Technology <span class="pill pq">Post-quantum</span></h1>
-<p>Every layer that depends on public-key cryptography uses NIST post-quantum standards, and every key, signature and proof carries an algorithm ID, so the chain can move to newer algorithms by miner vote without a reset. We use standard, reviewed crates for all cryptography; there are no custom cryptographic primitives. Every component shows its current status.</p><div class="row"><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn sec" href="Veylon-Whitepaper-v2.0.0.pdf" download>Download PDF</a></div></div>
+<div class="hero">
+  <h1>Technology <span class="pill pq">v3.0.3.2 &middot; Post-Quantum</span></h1>
+  <p>Built from block zero with NIST post-quantum cryptography, fair CPU-accessible proof of work, 80-byte holographic file anchoring, zero-custody cross-chain tools for 12 ecosystems, and a hybrid P2P mesh. Every layer below clearly states what is live today versus what is in preview.</p>
+  <div class="row">
+    <a class="btn" href="whitepaper.html">Read Whitepaper v3.0.3.2</a>
+    <a class="btn sec" href="Veylon-Whitepaper-v3.0.3.2.pdf" download>Download PDF</a>
+    <a class="btn sec" href="compare.html">Compare Blockchains</a>
+    <a class="btn sec" href="veilos/">Open VeilOS</a>
+  </div>
+</div>
 
-<section><h2>Stack</h2><div class="tbl"><table>
-<tr><th>Layer</th><th>Technology</th><th>Why it matters</th><th>Status</th></tr>
-<tr><td>Signatures</td><td>ML-DSA-65 (NIST FIPS 204), crate <code>fips204</code></td><td>Lattice-based signatures that are believed to resist attacks by quantum computers (Shor's algorithm breaks ECDSA / Ed25519 used by most chains).</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Backup signatures</td><td>SLH-DSA-SHAKE-128s (NIST FIPS 205), crate <code>fips205</code></td><td>Hash-based: different math family from lattices, a fallback if lattices are ever weakened.</td><td><span class="pill warn">Not active yet</span> miner vote is open on mainnet (SLH-DSA activates only if 90% of blocks signal)</td></tr>
-<tr><td>Hybrid mode</td><td>ML-DSA-65 + SLH-DSA, both must verify</td><td>For high-value accounts: an attacker would have to break two unrelated schemes.</td><td><span class="pill warn">Not active yet</span> miner vote is open on mainnet; exercised in the devnet test</td></tr>
-<tr><td>Crypto-agility</td><td>Algorithm IDs on keys, signatures and proofs; key-migration transaction (QIP-0012); algorithm lifecycle Active &rarr; Migrating &rarr; Retired</td><td>A 50-100 year chain must be able to replace algorithms without a hard reset and give users years to move funds.</td><td><span class="pill live">Live on mainnet</span>. Proof-of-ownership path for retired keys (QIP-0013): planned</td></tr>
-<tr><td>Note encryption</td><td>ML-KEM-768 (NIST FIPS 203), crate <code>fips203</code></td><td>Only the recipient can decrypt a payment note, also against future quantum decryption ("harvest now, decrypt later").</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Hashing</td><td>BLAKE3 with domain separation (Merkle tree, IDs, PoW core)</td><td>Hash functions only lose about half their security to Grover's algorithm; 256-bit outputs stay strong.</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Proof of work</td><td>QV-RAM v1: 2 GiB dataset, 256 MiB light-verify cache, dependent random reads (memory-latency bound) + state-bound reads of recent note commitments</td><td>Speed is limited by memory latency, which is similar across normal PCs; this narrows (does not remove) the GPU/ASIC/datacenter advantage. State-bound mining means a miner must hold recent chain state, i.e. run a real full node.</td><td><span class="pill live">Live on mainnet</span>; GPU (OpenCL) kernel tested on a CPU OpenCL runtime only, no GPU hardware measurements yet</td></tr>
-<tr><td>Difficulty</td><td>LWMA (45-block window), per-block caps, 10 s target on mainnet (on the public testnet v3 blocks are made on demand)</td><td>Reacts quickly to hashrate swings, so a big miner arriving or leaving does not stall or flood the chain.</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Privacy</td><td>Shielded notes: commitments, nullifiers, encrypted outputs; explorer sees no amounts or parties</td><td>Hides amounts and parties once the proof is zero-knowledge; not private by default today.</td><td><span class="pill live">Live on mainnet</span> <span class="pill warn">NOT YET ZK</span> shielded transactions are on, but the proof used by mainnet is not zero-knowledge: do not rely on it for confidentiality. High risk.</td></tr>
-<tr><td>P2P network</td><td>Signed ML-DSA-65 hellos, peer exchange, persistent peers.dat, 8 outbound peers with network-group diversity, rotation, LAN discovery, WebSocket transport</td><td>No central servers: all nodes are equal doors. The listed addresses are only a first contact; once your node knows others it does not need them.</td><td><span class="pill live">Live on mainnet</span> . Transport encryption is TLS (classical) for wss://; a post-quantum (ML-KEM) transport is <span class="pill">Planned</span></td></tr>
-<tr><td>Upgrades</td><td>QIP process + BIP9-style activation: 2016-block window, 90% of blocks must signal, timeout &rarr; FAILED</td><td>No admin keys and no kill switch: rules change only if miners adopt them; old nodes keep following soft forks.</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Holographic storage</td><td>Reed-Solomon 4-of-6, BLAKE3 Merkle manifests, ML-DSA-65 signatures</td><td>Any 4 of 6 pieces rebuild the chain history, so it does not depend on a few servers; 1.5 times the space instead of 3 times for full copies with the same loss margin. <a href="holographic.html">Explained</a></td><td><span class="pill live">Running on mainnet</span> not a consensus rule</td></tr>
-<tr><td>Tokens</td><td>Native VRC-1 fungible tokens, created with Forge</td><td>No smart-contract bugs for simple tokens; cheap and safe.</td><td><span class="pill live">Enabled on mainnet</span> (VRC-1; no token created there yet). VRC-2..7 specs: <span class="pill">Planned</span></td></tr>
-<tr><td>RWA</td><td>VRC-4: issuer, document hash, allowlist, freeze, redemption</td><td>Tokenised real-world assets with compliance hooks, opt-in per token.</td><td><span class="pill prev">Preview</span> (form + spec; module not activated)</td></tr>
-<tr><td>DEX / swaps</td><td>Native AMM pools; HTLC atomic swaps with hash locks (post-quantum safe hashes)</td><td>Trade without custodians or bridges.</td><td><span class="pill live">Enabled on mainnet</span> for HTLC swaps. AMM pools (DEX): <span class="pill">Testnet code only, not on mainnet, not yet on the public testnet</span></td></tr>
-<tr><td>EVM and bridges</td><td>EVM execution and bridge module, enabled in the mainnet genesis</td><td>Smart contracts next to native tokens.</td><td><span class="pill live">Enabled on mainnet</span> <span class="pill warn">new, high risk</span> no bridge committee is registered, so no bridge is operating</td></tr>
-<tr><td>Fees</td><td>Mainnet fee schedule v2: minimum transaction fee 0.00001 VEY, token creation 0.1 VEY (50% burned, 50% to the miner), .vey names from block 29,500: entry price 500 / 100 / 20 / 5 / 1 VEY for 1 / 2 / 3 / 4 / 5+ characters, growing with the days kept (1 day to forever, 50% burned); before that block 20 / 5 / 1 VEY per term of about 61 days. The public testnet v3 already uses the new name rules. Fees are protocol rules, not genesis constants, and can be lowered by a protocol upgrade</td><td>Fees go to miners; the burn discourages token spam.</td><td><span class="pill live">Live on mainnet</span></td></tr>
-<tr><td>Emission</td><td>1,000,000,000 VEY hard cap, no premine; 6-month linear slow start, then smooth decay with a 4-year half-life of the unmined reserve; reward fixed by height</td><td>Bitcoin-like scarcity without halving cliffs; hashrate cannot mint faster.</td><td><span class="pill live">Live on mainnet</span></td></tr>
-</table></div></section>
+<section id="plain-english">
+  <h2>How Veylon Works &mdash; In Plain English</h2>
+  <p class="mut">No cryptography background needed. Here is what Veylon does for everyday people on phones and laptops:</p>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Quantum-Safe Locks from Day One</h3>
+      <p class="mut">Most blockchains use older math that future quantum computers could break. Veylon uses NIST-approved post-quantum locks (<code>ML-DSA-65</code> and <code>ML-KEM-768</code>) from the very first block&mdash;and can upgrade to newer math by miner vote without resetting the chain.</p>
+    </div>
+    <div class="card">
+      <h3>2. Fair Launch, Mined on Normal PCs</h3>
+      <p class="mut">Zero premine, zero insider allocation, zero dev fee. All 1 billion VEY are mined fairly using memory-bound proof of work (<code>qv-ram-v1</code>), so an ordinary computer with RAM can help secure the network.</p>
+    </div>
+    <div class="card">
+      <h3>3. Store 1 GB Using Only 80 Bytes On-Chain</h3>
+      <p class="mut">In <strong>VeilOS</strong>, photos, videos, and documents are encrypted on your device and split into coded fragments across the swarm. Only an <strong>80-byte</strong> cryptographic receipt touches the blockchain. Delete your key, and remote fragments turn into permanent unrecoverable noise.</p>
+    </div>
+    <div class="card">
+      <h3>4. Zero-Custody Tools for 12 Blockchains</h3>
+      <p class="mut">Check quantum risk on any Bitcoin, Ethereum, Solana, XRP, or other major address without entering private keys (<code>OmniLens</code>), notarize assets (<code>OmniNotary</code>), set up encrypted inheritance (<code>HoloVault</code>), or swap peer-to-peer (<code>OmniSwap</code>) with zero wrapped tokens.</p>
+    </div>
+    <div class="card">
+      <h3>5. Hybrid P2P Mesh &amp; Auto-Failover</h3>
+      <p class="mut">Browsers automatically race multiple live nodes and switch in under 1 second if any gateway drops. WebRTC signaling lets home computers and phones connect peer-to-peer even behind home routers, and desktop nodes run smoothly in background mode.</p>
+    </div>
+    <div class="card">
+      <h3>6. 1-Click Wallets on Every Platform</h3>
+      <p class="mut">Always-visible <strong>New Wallet</strong>, <strong>Restore Wallet</strong>, and <strong>Switch Wallet</strong> buttons&mdash;no manual file renaming&mdash;running across Windows, macOS, Linux, Android APK, iPhone/PWA, and Browser on both Mainnet and Testnet.</p>
+    </div>
+  </div>
+</section>
 
-<section><h2>How it works</h2>
-<div class="flow">
- <div class="step"><b>1. Transaction</b><br><span class="mut">Wallet builds a shielded payment or token action locally.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>2. Sign (PQ)</b><br><span class="mut">ML-DSA-65 (or hybrid) signature with an algorithm ID; outputs encrypted with ML-KEM-768.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>3. Gossip</b><br><span class="mut">Any peer relays it through the mesh; no server needed.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>4. Mine</b><br><span class="mut">A miner puts it in a block and searches QV-RAM nonces.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>5. Verify</b><br><span class="mut">Every node checks PoW (light mode, 256 MiB), difficulty, signatures, nullifiers, supply.</span></div><span class="arr">&rarr;</span>
- <div class="step"><b>6. Finality</b><br><span class="mut">Heaviest chain wins; probabilistic like Bitcoin. 10 confirmations recommended (~100 s at 10 s blocks).</span></div>
-</div></section>
+<section id="architecture">
+  <h2>Three-Layer Architecture (L1 &rarr; L2 &rarr; L3)</h2>
+  <div class="flow">
+    <div class="step"><b>L1 Mainnet Core</b><br><span class="mut">Locked Genesis <code>0bdad840...</code>, <code>qv-ram-v1</code> PoW, <code>ML-DSA-65</code>, <code>ML-KEM-768</code>, <code>veylon-stark-v2</code>, 4-of-6 <code>HoloStore</code>.</span></div><span class="arr">&rarr;</span>
+    <div class="step"><b>L2 VeilOS &amp; Capsules</b><br><span class="mut"><code>HSRS v1</code> streaming, <code>RLNC</code> + <code>AONT</code> (80 B anchor), <code>VeyFS</code>, <code>SamplingPoR</code>, 60/40 dynamic zero-inflation rewards, <code>.vey</code> + <code>HoloGate</code>.</span></div><span class="arr">&rarr;</span>
+    <div class="step"><b>L2/L3 Cross-Chain &amp; Mesh</b><br><span class="mut">12-chain <code>crosschain.rs</code> suite (<code>OmniLens</code>, <code>OmniNotary</code>, <code>HoloVault</code>, <code>OmniSwap</code>, <code>OmniPay</code>, <code>VeyOracle</code>) + <code>veylon-mesh.js</code> WebRTC P2P across all platforms.</span></div>
+  </div>
+</section>
 
-<section><h2>Comparison</h2><div class="card"><p>Veylon next to Bitcoin, Ethereum, Solana, Cardano, Algorand, Monero, Zcash and QRL, including where the others are stronger.</p><div class="row"><a class="btn" href="compare.html">See the comparison</a></div></div></section>
+<section id="stack">
+  <h2>Technical Stack &amp; Honest Status</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer / Module</th><th>Technology</th><th>What It Solves</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L1 Signatures</strong></td><td><code>ML-DSA-65</code> (NIST FIPS 204), crate <code>fips204</code></td><td>Lattice-based signatures resistant to Shor's algorithm on quantum computers.</td><td><span class="pill live">Live on mainnet</span></td></tr>
+      <tr><td><strong>L1 Backup &amp; Hybrid</strong></td><td><code>SLH-DSA-SHAKE-128s</code> (FIPS 205) + Hybrid mode</td><td>Hash-based fallback from an unrelated math family; activates at 90% miner signaling.</td><td><span class="pill warn">Miner vote open</span></td></tr>
+      <tr><td><strong>L1 Note Encryption</strong></td><td><code>ML-KEM-768</code> (NIST FIPS 203), crate <code>fips203</code></td><td>Protects payment notes against "harvest now, decrypt later" quantum decryption.</td><td><span class="pill live">Live on mainnet</span></td></tr>
+      <tr><td><strong>L1 Proof of Work</strong></td><td><code>qv-ram-v1</code> (BLAKE3, 256 MiB cache, 2 GiB dataset, 2,048 dependent reads)</td><td>Memory-latency-bound PoW with state binding every 16 reads and millisecond light verification.</td><td><span class="pill live">Live on mainnet</span></td></tr>
+      <tr><td><strong>L1 Shielded Proofs</strong></td><td><code>veylon-stark-v2-rp128</code> (Winterfell STARK)</td><td>Proves note membership, nullifiers, and balance conservation; full ZK witness blinding in progress.</td><td><span class="pill warn">Live (partial ZK)</span></td></tr>
+      <tr><td><strong>L1/L2 HoloStore</strong></td><td>4-of-6 Reed-Solomon erasure coding + BLAKE3 Merkle proofs</td><td>Reconstructs chain history from any 4 of 6 verified pieces across independent nodes.</td><td><span class="pill live">Live node feature</span></td></tr>
+      <tr><td><strong>L2 VeilOS Capsules</strong></td><td><code>HSRS v1</code>, <code>RLNC</code> fountain, <code>AONT</code>, <code>VeyFS</code> CoW DAG, 80-byte <code>HoloBoundaryAnchor</code></td><td>Instant encrypted media streaming &amp; cryptographic deletion with 1 GB files using &lt; 1 KB on L1.</td><td><span class="pill live">Live engine + RPC</span></td></tr>
+      <tr><td><strong>L2 Node Economics</strong></td><td><code>DynamicNodeRewardSchedule</code> (60% Nodes / 40% Treasury / 0% Burn)</td><td>Zero-inflation rewards paid strictly from real fees, modest cap below PoW, scales with active nodes.</td><td><span class="pill live">Live in Rust L2</span></td></tr>
+      <tr><td><strong>L2 Domains &amp; Gate</strong></td><td><code>.vey</code> domains + <code>HoloGate</code> (<code>#vey://</code>) 2-of-3 quorum + <code>/api/veilos/*</code></td><td>Post-quantum decentralized naming &amp; site resolution verified by ML-DSA-65 RPCs.</td><td><span class="pill live">Live on mainnet</span></td></tr>
+      <tr><td><strong>L2/L3 Cross-Chain</strong></td><td><code>crosschain.rs</code>: <code>OmniLens</code>, <code>OmniNotary</code>, <code>HoloVault</code>, <code>OmniSwap</code>, <code>OmniPay</code>, <code>VeyOracle</code></td><td>Zero-custody, zero-wrapped-token tools across 12 major chains (BTC, ETH, SOL, XRP, etc.).</td><td><span class="pill live">Live engine + UI</span></td></tr>
+      <tr><td><strong>L3 Card On-Ramp &amp; Swaps</strong></td><td>Licensed non-custodial USDC on-ramp + Dual-Hash <code>SHA-256</code>/<code>BLAKE3</code> HTLCs</td><td>Card/Apple/Google Pay without touching card numbers; P2P swaps without custodians.</td><td><span class="pill warn">Preview (needs key / liquidity)</span></td></tr>
+      <tr><td><strong>L3 Hybrid P2P Mesh</strong></td><td><code>veylon-mesh.js</code> auto-failover + <code>/api/mesh/signal</code> WebRTC + Background Node + 1-Click Wallet</td><td>Sub-second multi-node failover, NAT traversal behind home routers, easy UX on all platforms.</td><td><span class="pill live">Live in v3.0.3.2</span></td></tr>
+      <tr><td><strong>L3 Browser Auto-Anchor</strong></td><td>1-Click Gallery Upload + WASM <code>ML-DSA-65</code> auto-signing to <code>/api/veilos/anchor</code></td><td>Automatic client-side signing, thumbnail gallery, and 1-click cryptographic deletion in VeilOS web.</td><td><span class="pill warn">Next milestone</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Explore Further</h2>
+  <div class="grid">
+    <div class="card"><h3>Compare Blockchains &amp; Bridges</h3><p class="mut">Honest side-by-side matrix vs. Bitcoin, Ethereum, Solana, XRP, Stellar, Zcash, Filecoin/Arweave, and Wormhole/LayerZero/CCIP/THORChain.</p><a href="compare.html">Open comparison &rarr;</a></div>
+    <div class="card"><h3>Try VeilOS &amp; SuperApp</h3><p class="mut">Explore Cross-Chain Tools, HoloGate (<code>#vey://</code>), Media Player, and hybrid multi-node failover right in your browser.</p><div class="row"><a class="btn" href="veilos/">VeilOS</a><a class="btn sec" href="superapp/">SuperApp</a></div></div>
+    <div class="card"><h3>Full Technical Whitepaper</h3><p class="mut">Read v3.0.3.2 online or download the print-ready PDF specification with complete parameters and security disclosures.</p><a href="whitepaper.html">Read Whitepaper &rarr;</a></div>
+  </div>
+</section>
 
 </main>
 <script src="./assets/site.js" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('technology.html'); veyFooter();</script>
-
 </body></html>

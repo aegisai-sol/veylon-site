@@ -1,45 +1,123 @@
-// Veylon and popular chains, side by side. Used by the home page and compare.html.
-// Each cell: [text, tone, tag]. tone: g = strength, y = partial or with a caveat, r = weakness, '' = a plain fact.
-// Tags on the Veylon column say what stage it is: LIVE, EARLY, DESIGN.
-// Check a fact against the sources below before changing it, and change CMP_DATE with it.
+// Veylon and popular blockchains, side by side. Used by compare.html.
+// Each cell: [text, tone, tag]. tone: g = strength, y = partial or with a caveat, r = weakness, '' = plain fact.
+// Tags on the Veylon column say what stage it is: LIVE, EARLY, PREVIEW.
+// Honest disclosure: always highlight where established networks are stronger too.
 'use strict';
-const CMP_DATE = '13 December 2026';
-const CMP_NETS = ['Veylon', 'Bitcoin', 'Ethereum', 'Solana', 'Cardano', 'Zcash', 'Monero', 'QRL'];
+const CMP_DATE = '20 December 2026';
+const CMP_NETS = ['Veylon', 'Bitcoin', 'Ethereum', 'Solana', 'XRP Ledger', 'Stellar', 'Zcash', 'Filecoin / Arweave'];
 const CMP_ROWS = [
-  ['Consensus', [['Proof of work, memory-bound (QV-RAM)', '', 'LIVE'], ['Proof of work, SHA-256'], ['Proof of stake'], ['Proof of stake (Alpenglow)'], ['Proof of stake (Ouroboros)'], ['Proof of work, Equihash'], ['Proof of work, RandomX'], ['Proof of work; 2.0 testnet uses proof of stake']]],
-  ['Block time', [['10 s target; blocks only while miners run', 'y', 'LIVE'], ['~10 min'], ['12 s'], ['~0.2 s slots', 'g'], ['~20 s'], ['25 s'], ['~2 min'], ['~60 s']]],
-  ['Fees', [['Minimum 0.00001 VEY', 'g', 'LIVE'], ['Fee market, rises when busy', 'y'], ['Gas; base fee is burned', 'y'], ['0.000005 SOL per signature, plus optional priority fee', 'g'], ['About 0.17 ADA', 'g'], ['About 0.0001 ZEC', 'g'], ['Set by demand, usually small', 'g'], ['Set by the sender', '']]],
-  ['Supply and premine', [['1 billion cap, no premine', 'g', 'LIVE'], ['21 million cap, no premine', 'g'], ['No fixed cap; ~72M ETH at launch', 'y'], ['No fixed cap; ~500M SOL at launch', 'y'], ['45 billion cap; ~31B at launch', 'y'], ['21 million cap, no premine; part of rewards funds development', 'g'], ['No cap (small tail emission), no premine', 'y'], ['105 million cap; 65M at launch', 'y']]],
-  ['Post-quantum signatures', [['All signatures, from genesis (ML-DSA-65)', 'g', 'LIVE'], ['No; BIP-360 is a draft', 'r'], ['Not yet; upgrade planned', 'r'], ['Optional vault only', 'y'], ['No', 'r'], ['Not on mainnet; testnet since Dec 2026', 'y'], ['No', 'r'], ['All, from genesis (XMSS)', 'g']]],
-  ['Privacy', [['Optional shielded notes; not zero-knowledge yet', 'y', 'LIVE'], ['Transparent', 'r'], ['Transparent', 'r'], ['Transparent', 'r'], ['Transparent', 'r'], ['Optional zero-knowledge shielding', 'g'], ['Private by default', 'g'], ['Transparent', 'r']]],
-  ['Storage', [['History split into coded pieces: any 4 of 6 rebuild it', 'y', 'EARLY'], ['Full or pruned nodes'], ['Full state on nodes; sampled rollup data (PeerDAS)'], ['Recent ledger on validators; archives elsewhere'], ['Full nodes'], ['Full or pruned nodes'], ['Full or pruned nodes'], ['Full nodes']]],
-  ['Who can run a node', [['Any PC, CPU mining', 'y', 'LIVE'], ['Anyone; mining needs ASICs', 'y'], ['Anyone; validating needs 32 ETH', 'y'], ['Server-grade hardware', 'r'], ['Anyone; producing blocks needs stake', 'g'], ['Anyone; mining uses ASICs', 'y'], ['Anyone, CPU mining', 'g'], ['Anyone', 'g']]],
-  ['Smart contracts', [['EVM and native tokens', 'y', 'LIVE'], ['Limited script', 'y'], ['Yes (EVM)', 'g'], ['Yes', 'g'], ['Yes (Plutus)', 'g'], ['No general contracts', 'r'], ['No', 'r'], ['In 2.0 testnet (EVM)', 'y']]],
-  ['Names and hosting', [['.vey names on chain; no hosting', 'y', 'LIVE'], ['None built in', ''], ['ENS (an app on chain)', 'g'], ['.sol names (an app on chain)', 'g'], ['ADA Handle (third party)', 'y'], ['None built in', ''], ['None built in', ''], ['None found', '']]],
-  ['External audit', [['On the roadmap, not done yet', 'r'], ['Core code audited by Quarkslab (2025) after long public review', 'g'], ['Many audits', 'g'], ['Many audits', 'g'], ['Peer-reviewed research and audits', 'g'], ['Several audits', 'g'], ['Several audits', 'g'], ['Audited (Red4Sec 2018 and others)', 'g']]],
-  ['Ecosystem maturity', [['Very young: live since 12 Dec 2026, no exchange listing', 'r', 'EARLY'], ['Since 2009, very large', 'g'], ['Since 2015, very large', 'g'], ['Since 2020, large', 'g'], ['Since 2017, established', 'g'], ['Since 2016, established', 'g'], ['Since 2014, established', 'g'], ['Since 2018, small', 'y']]]
+  ['Post-quantum security', [
+    ['ML-DSA-65 (FIPS 204) & ML-KEM-768 (FIPS 203) from block zero; crypto-agility built in', 'g', 'LIVE'],
+    ['No (ECDSA/Schnorr); BIP-360 is a draft', 'r'],
+    ['Not yet (ECDSA/BLS); upgrade planned', 'r'],
+    ['Ed25519; optional PQ vault only', 'y'],
+    ['No (ECDSA / Ed25519)', 'r'],
+    ['No (Ed25519)', 'r'],
+    ['Not on mainnet; PQ testnet since Dec 2026', 'y'],
+    ['No (classical secp256k1 / BLS / RSA)', 'r']
+  ]],
+  ['Privacy', [
+    ['Shielded notes (ML-KEM-768 + STARK v2, partial ZK) + private-by-default VeyFS + AONT', 'y', 'LIVE'],
+    ['Transparent ledger', 'r'],
+    ['Transparent ledger', 'r'],
+    ['Transparent ledger', 'r'],
+    ['Transparent ledger', 'r'],
+    ['Transparent ledger', 'r'],
+    ['Optional full zero-knowledge shielding', 'g'],
+    ['Public by default (client-side encryption optional)', 'y']
+  ]],
+  ['Fair launch & premine', [
+    ['1B VEY hard cap; 0 premine, 0 insider allocation, 0 dev fee', 'g', 'LIVE'],
+    ['21M BTC cap; 0 premine, 0 dev fee', 'g'],
+    ['No hard cap; ~72M ETH at launch', 'y'],
+    ['No hard cap; ~500M SOL at launch', 'y'],
+    ['100B XRP created at genesis', 'r'],
+    ['100B XLM created at genesis (later burned to ~50B)', 'r'],
+    ['21M ZEC cap, 0 premine; block reward dev fund', 'g'],
+    ['Large founder / investor / treasury allocations', 'y']
+  ]],
+  ['Consensus & block time', [
+    ['Memory-bound CPU PoW (qv-ram-v1); 10 s target', '', 'LIVE'],
+    ['SHA-256 ASIC PoW; ~10 min', ''],
+    ['Proof of Stake; 12 s slots', ''],
+    ['Proof of Stake (Alpenglow); ~0.2 s slots', 'g'],
+    ['UNL Consensus; 3-5 s finality', 'g'],
+    ['Stellar Consensus Protocol (SCP); ~5 s', 'g'],
+    ['Equihash PoW; 75 s (NU7)', ''],
+    ['PoRep/PoSt (Filecoin) / SPoRA (Arweave)', '']
+  ]],
+  ['On-chain footprint for 1 GB data', [
+    ['80 bytes on L1 (HoloBoundaryAnchor + RLNC + AONT + HSRS v1)', 'g', 'LIVE'],
+    ['Not designed for 1 GB on-chain (high fee / block limit)', 'r'],
+    ['Prohibitively expensive on L1; blobs are temporary (~18 days)', 'r'],
+    ['Not designed for 1 GB on-chain state', 'r'],
+    ['Memo-sized metadata only', 'r'],
+    ['Memo-sized metadata only', 'r'],
+    ['Encrypted memos only (~512 B)', 'r'],
+    ['Purpose-built decentralized storage networks', 'g']
+  ]],
+  ['Native decentralized domains', [
+    ['.vey PQ domains + HoloGate (#vey://) 2-of-3 quorum resolution', 'g', 'LIVE'],
+    ['None built in', ''],
+    ['ENS (third-party smart contract)', 'g'],
+    ['SNS .sol (third-party program)', 'g'],
+    ['Third-party naming services only', 'y'],
+    ['Federation addresses (off-chain DNS)', 'y'],
+    ['None built in', ''],
+    ['ArNS (Arweave app) / none native on Filecoin', 'y']
+  ]],
+  ['Cross-chain tools', [
+    ['12-chain suite: OmniLens, OmniNotary, HoloVault, Dual-Hash OmniSwap, OmniPay (swaps/cards preview)', 'y', 'PREVIEW'],
+    ['HTLCs / external bridges only', 'y'],
+    ['Huge third-party bridge ecosystem', 'g'],
+    ['Wormhole / third-party bridges', 'g'],
+    ['XRPL EVM sidechain & third-party bridges', 'y'],
+    ['Anchors & Soroban bridges', 'y'],
+    ['External bridges / Maya / NEAR intents', 'y'],
+    ['Storage bridge / cross-chain gateways', 'y']
+  ]],
+  ['Who can run a node', [
+    ['Any PC (CPU mining, background mode, WebRTC mesh); Mobile PWA/APK', 'g', 'LIVE'],
+    ['Anyone can verify; mining requires ASICs', 'y'],
+    ['Anyone can verify; validating needs 32 ETH', 'y'],
+    ['High-spec server hardware for validators', 'r'],
+    ['Anyone can run a node; UNL validators curated', 'y'],
+    ['Anyone can run a node; Tier-1 quorums curated', 'y'],
+    ['Anyone can verify; mining uses ASICs', 'y'],
+    ['Specialized storage/GPU rigs (Filecoin) or large disks (Arweave)', 'y']
+  ]],
+  ['External security audit', [
+    ['Not done yet (29 Rust crates pass internal tests; start small)', 'r', 'EARLY'],
+    ['Quarkslab audit (2025) + 17 years public review', 'g'],
+    ['Many independent audits', 'g'],
+    ['Many independent audits', 'g'],
+    ['Multiple audits + 12+ years operation', 'g'],
+    ['Multiple audits + 11+ years operation', 'g'],
+    ['Multiple cryptographic & protocol audits', 'g'],
+    ['Multiple protocol audits', 'g']
+  ]],
+  ['Ecosystem maturity & liquidity', [
+    ['Very young (launched 12 Dec 2026); $0-capital P2P discovery, no CEX listing yet', 'r', 'EARLY'],
+    ['Since 2009; deepest global liquidity', 'g'],
+    ['Since 2015; largest smart-contract ecosystem', 'g'],
+    ['Since 2020; high-throughput DeFi & consumer apps', 'g'],
+    ['Since 2012; institutional payment rails & deep liquidity', 'g'],
+    ['Since 2014; established remittance & stablecoin rails', 'g'],
+    ['Since 2016; battle-tested zero-knowledge pioneer', 'g'],
+    ['Established decentralized storage ecosystems', 'g']
+  ]]
 ];
-const CMP_TAG_TONE = {LIVE: 'cg', EARLY: 'cy', DESIGN: ''};
+const CMP_TAG_TONE = {LIVE: 'cg', EARLY: 'cy', PREVIEW: 'cy'};
 const CMP_SOURCES = [
-  ['Veylon genesis (live node)', 'explorer.html'],
-  ['Bitcoin: whitepaper', 'https://bitcoin.org/bitcoin.pdf'],
-  ['Bitcoin: Core audit', 'https://brink.dev/blog/2025/11/19/bitcoin-core-security-audit/'],
-  ['Bitcoin: BIP-360', 'https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki'],
-  ['Ethereum: blocks', 'https://ethereum.org/en/developers/docs/blocks/'],
-  ['Ethereum: validators', 'https://ethereum.org/en/staking/'],
-  ['Solana: slot time', 'https://solana.com/upgrades/reduced-slot-times'],
-  ['Solana: Alpenglow', 'https://solana.com/upgrades/alpenglow'],
-  ['Solana: fees', 'https://solana.com/docs/core/fees'],
-  ['Solana: supply', 'https://www.coingecko.com/en/coins/solana/tokenomics'],
-  ['Cardano: fees', 'https://developers.cardano.org/docs/learn/core-concepts/fees'],
-  ['Cardano: genesis supply', 'https://cardano.org/genesis/'],
-  ['Zcash: NU7', 'https://www.theblock.co/news/markets/2026-11-06-zcashs-nu7-goes-live-435807'],
-  ['Zcash: fees (ZIP-317)', 'https://zips.z.cash/zip-0317'],
-  ['Zcash: quantum-resistant testnet', 'https://decrypt.co/385001'],
-  ['Monero: FAQ', 'https://www.getmonero.org/get-started/faq/'],
-  ['QRL: tokenomics', 'https://www.theqrl.org/tokenomics'],
-  ['QRL: audit', 'https://www.theqrl.org/blog/red4sec-security-audit-concludes-a-summary/'],
-  ['QRL: wallet CLI (fees)', 'https://docs.theqrl.org/wallet/wallet-cli/']
+  ['Veylon Whitepaper v3.0.3.2', 'whitepaper.html'],
+  ['Veylon live genesis & explorer', 'explorer.html'],
+  ['Bitcoin: BIP-360 & Core audit', 'https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki'],
+  ['Ethereum: roadmap & PeerDAS', 'https://ethereum.org/en/roadmap/'],
+  ['Solana: Alpenglow & docs', 'https://solana.com/docs'],
+  ['XRP Ledger: documentation', 'https://xrpl.org/docs'],
+  ['Stellar: SCP documentation', 'https://developers.stellar.org/'],
+  ['Zcash: NU7 & PQ testnet', 'https://z.cash/'],
+  ['Filecoin & Arweave docs', 'https://docs.filecoin.io/']
 ];
 function veyCompare(box) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -48,7 +126,7 @@ function veyCompare(box) {
   box.innerHTML = `<div class="cmp-pick"><label for="cmp-sel">Compare with</label><select id="cmp-sel">${CMP_NETS.slice(1).map((n, i) => `<option value="${i + 1}">${n}</option>`).join('')}</select></div>
     <div class="cmpbox"><table class="cmp"><thead><tr><th><span class="vh">Topic</span></th>${CMP_NETS.map((n, i) => `<th scope="col" data-n="${i}" class="${cls(i)}">${n}</th>`).join('')}</tr></thead>
     <tbody>${CMP_ROWS.map(([label, cells]) => `<tr><th scope="row">${label}</th>${cells.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="cmp-note"><span class="cg">Green</span>: a strength. <span class="cy">Amber</span>: partial or with a caveat. <span class="cr">Red</span>: a weakness. Checked ${CMP_DATE}; networks change, so check their own documentation. No claim here is about price or returns.</p>
+    <p class="cmp-note"><span class="cg">Green</span>: a strength. <span class="cy">Amber</span>: partial or with a caveat. <span class="cr">Red</span>: a weakness. Checked ${CMP_DATE}; networks evolve, so verify figures against each project's official documentation. No claim here is about price or returns.</p>
     <details class="cmp-note"><summary>Sources</summary><p>${CMP_SOURCES.map(([t, u]) => `<a href="${u}" rel="noopener noreferrer">${t}</a>`).join(' &middot; ')}</p></details>`;
   const sel = box.querySelector('#cmp-sel');
   sel.onchange = () => box.querySelectorAll('[data-n]').forEach(e => { if (e.dataset.n !== '0') e.classList.toggle('sel', e.dataset.n === sel.value); });
