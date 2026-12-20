@@ -63,8 +63,8 @@
       "edition": "website-v2",
       "file": "veylon-website-v2.tar.gz",
       "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.3.7/veylon-website-v2.tar.gz",
-      "size": 3080191,
-      "sha256": "9d112a6a89f2b7d6c7c16c3b3bf9ae14a70e9fc0aaf4abc50548777db57d4e2a"
+      "size": 3080222,
+      "sha256": "c87a88782897127805f4fa2d7cde411a3afe6b92c25e171b92169598709e43b8"
     }
   ],
   "android": {
@@ -72,8 +72,8 @@
     "versionCode": 17,
     "file": "veylon-3.0.3.7-android.apk",
     "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.3.7/veylon-3.0.3.7-android.apk",
-    "size": 1899000,
-    "sha256": "8b413ff8ad18eb9786790cda14475b02c4e1189361ab7801139af18160c9daeb"
+    "size": 1903096,
+    "sha256": "ce9dec49e9cf9034b5633d6fd4719091038055341302f722b891c05dacd908fc"
   },
   "checksums": {
     "all": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.3.7/SHA256SUMS.txt",
