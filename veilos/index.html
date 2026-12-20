@@ -134,10 +134,10 @@
         </div>
 
         <div class="share-panel hidden" id="share-panel">
-          <div class="card-row"><strong id="share-title">Share</strong><button type="button" class="win-btn" id="share-close">&#10005;</button></div>
+          <div class="card-row"><strong id="share-title">Share</strong><span class="pill" id="share-rpc-badge">Checking node...</span><button type="button" class="win-btn" id="share-close">&#10005;</button></div>
           <form class="share-form" id="share-form"><input id="share-addr" type="text" placeholder="vey1@friend-name or address" autocomplete="off" required><button type="submit" class="btn pri sm">Add</button></form>
           <ul class="share-list" id="share-list"></ul>
-          <div class="small muted">Only people you add can open it. Keys are wrapped with ML-KEM-768 (post-quantum). Local preview until on-chain sharing is live.</div>
+          <div class="small muted" id="share-rpc-note">Live node queries use /api/veilos/shares (ML-DSA-65 verified). Unsigned browser edits stay in local preview until signed with your ML-DSA-65 wallet key.</div>
         </div>
         <div class="folder-grid" id="veyfs-list"></div>
 

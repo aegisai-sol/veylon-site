@@ -7,6 +7,7 @@
       endpoints: [
         "https://veylon.fthelper.app",
         "https://veylon-gcp.fthelper.app",
+        "http://127.0.0.1:9545",
         "http://127.0.0.1:18545"
       ]
     },
@@ -14,6 +15,7 @@
       id: "veylon-testnet-v3",
       endpoints: [
         "https://veylon-test.fthelper.app",
+        "http://127.0.0.1:19545",
         "http://127.0.0.1:28545"
       ]
     }

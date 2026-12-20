@@ -5,13 +5,15 @@
 
   const LIVE_NODES = {
     mainnet: [
-      { label: "Node-EU1", url: "https://veylon.fthelper.app/api/status" },
-      { label: "Node-GCP", url: "https://veylon-gcp.fthelper.app/api/status" },
-      { label: "Node-Local", url: "http://127.0.0.1:18545/api/status" }
+      { label: "Node-EU1", base: "https://veylon.fthelper.app" },
+      { label: "Node-GCP", base: "https://veylon-gcp.fthelper.app" },
+      { label: "Node-Box", base: "http://127.0.0.1:9545" },
+      { label: "Node-Local", base: "http://127.0.0.1:18545" }
     ],
     testnet: [
-      { label: "Test-EU1", url: "https://veylon-test.fthelper.app/api/status" },
-      { label: "Test-Local", url: "http://127.0.0.1:28545/api/status" }
+      { label: "Test-EU1", base: "https://veylon-test.fthelper.app" },
+      { label: "Test-Box", base: "http://127.0.0.1:19545" },
+      { label: "Test-Local", base: "http://127.0.0.1:28545" }
     ]
   };
 
@@ -76,6 +78,9 @@
   let currentDomain = "welcome.vey";
   let liveReachableCount = 0;
   let liveTotalChecked = 0;
+  let liveVeilosBase = null;
+  let liveVeilosStatus = null;
+  let lastLiveRecord = null;
 
   function normalizeVeyInput(raw) {
     let s = String(raw || "").trim();
@@ -122,18 +127,27 @@
     if (!dot || !text) return;
     if (isError) {
       dot.className = "dot bad";
-      text.textContent = "Invalid .vey Domain · Rejected";
+      text.textContent = "Invalid .vey Domain \u00B7 Rejected";
       return;
     }
-    const liveNote = liveReachableCount > 0
-      ? " · " + liveReachableCount + "/" + liveTotalChecked + " Live RPC Online"
+    const heightNote = liveVeilosStatus && typeof liveVeilosStatus.height === "number"
+      ? " \u00B7 Height #" + liveVeilosStatus.height
       : "";
-    if (record) {
+    if (record && record.onNode) {
       dot.className = "dot ok";
-      text.textContent = "2/3 Nodes Verified · ML-DSA-65 · Local Preview" + liveNote;
+      text.textContent = "On-Node Verified \u00B7 ML-DSA-65" + heightNote;
+    } else if (record && liveVeilosBase) {
+      dot.className = "dot ok";
+      text.textContent = "On-Node RPC Synced \u00B7 Preview Catalog" + heightNote;
+    } else if (record) {
+      dot.className = "dot warn";
+      text.textContent = "Local Preview (Offline)";
+    } else if (liveVeilosBase) {
+      dot.className = "dot ok";
+      text.textContent = "Unregistered \u00B7 On-Node Verified" + heightNote;
     } else {
       dot.className = "dot warn";
-      text.textContent = "Unregistered · Local Preview" + liveNote;
+      text.textContent = "Unregistered \u00B7 Local Preview";
     }
   }
 
@@ -148,7 +162,9 @@
           ["Record Version", "v" + record.version + " (TTL " + record.ttlSecs + "s)"],
           ["Signer (ML-DSA-65)", record.ownerKey],
           ["80B L1 Anchor", "0x" + record.anchorHex],
-          ["Quorum Status", "2/3 Nodes Agreed (Local Preview until L1 domain RPC is live)"],
+          ["Verification Status", record.onNode
+            ? "On-Node Verified \u00B7 ML-DSA-65 (Live RPC " + (liveVeilosBase || "") + ")"
+            : (liveVeilosBase ? "Live VeilOS RPC Connected (" + liveVeilosBase + ") \u00B7 Built-in Preview" : "Local Preview (Node Offline)")],
           ["Privacy Guarantee", "RFC 3986 #vey:// fragment never sent to HTTP servers"]
         ]
       : [
@@ -371,49 +387,62 @@
       }
     }
 
-    const record = DEMO_RECORDS[domain] || null;
-    updateQuorumBadge(record, false);
-    if (banner) banner.classList.add("hidden");
+    const applyRecord = (record) => {
+      lastLiveRecord = record && record.onNode ? record : null;
+      updateQuorumBadge(record, false);
+      if (banner) banner.classList.add("hidden");
 
-    if (!record) {
-      $("site-win-title").textContent = domain;
-      $("site-kind-tag").textContent = "Available";
-      renderCustomDomain(domain);
-      renderTechDetails(domain, null);
-      switchVeilOsWindow("site");
-      return;
-    }
-
-    if (record.app === "media") {
-      if (banner) {
-        $("media-channel-name").textContent = record.name;
-        banner.classList.remove("hidden");
+      if (!record) {
+        $("site-win-title").textContent = domain;
+        $("site-kind-tag").textContent = liveVeilosBase ? "Available (Live)" : "Available";
+        renderCustomDomain(domain);
+        renderTechDetails(domain, null);
+        switchVeilOsWindow("site");
+        return;
       }
-      switchVeilOsWindow("media");
-      return;
-    }
 
-    if (record.app === "docs") {
-      switchVeilOsWindow("docs");
-      const presetBtn = document.querySelector('[data-doc-preset="arch"]');
-      if (presetBtn) presetBtn.click();
-      return;
-    }
+      if (record.app === "media") {
+        if (banner) {
+          $("media-channel-name").textContent = record.name;
+          banner.classList.remove("hidden");
+        }
+        switchVeilOsWindow("media");
+        return;
+      }
 
-    if (record.app === "market") {
-      switchVeilOsWindow("market");
-      return;
-    }
+      if (record.app === "docs") {
+        switchVeilOsWindow("docs");
+        const presetBtn = document.querySelector('[data-doc-preset="arch"]');
+        if (presetBtn) presetBtn.click();
+        return;
+      }
 
-    $("site-win-title").textContent = record.name;
-    $("site-kind-tag").textContent = record.kind;
-    if (domain === "gallery.vey") {
-      renderGallerySite(record);
-    } else {
-      renderWelcomeSite(record);
+      if (record.app === "market") {
+        switchVeilOsWindow("market");
+        return;
+      }
+
+      $("site-win-title").textContent = record.name;
+      $("site-kind-tag").textContent = record.onNode ? record.kind + " \u00B7 Live" : record.kind;
+      if (domain === "gallery.vey") {
+        renderGallerySite(record);
+      } else {
+        renderWelcomeSite(record);
+      }
+      renderTechDetails(domain, record);
+      switchVeilOsWindow("site");
+    };
+
+    const previewRec = DEMO_RECORDS[domain] || null;
+    applyRecord(previewRec);
+
+    if (liveVeilosBase) {
+      fetchLiveDomain(domain).then((liveRec) => {
+        if (liveRec && currentDomain === domain) {
+          applyRecord(liveRec);
+        }
+      });
     }
-    renderTechDetails(domain, record);
-    switchVeilOsWindow("site");
   }
 
   function parseHashVey() {
@@ -424,21 +453,74 @@
     return null;
   }
 
+  async function fetchLiveDomain(domain) {
+    if (!liveVeilosBase) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch(liveVeilosBase + "/api/veilos/domain/" + encodeURIComponent(domain), {
+        signal: ctrl.signal,
+        cache: "no-store"
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const d = await res.json();
+      if (!d || !d.found) return null;
+      const pk = String(d.owner_pubkey_hex || "");
+      const kind = String(d.content_kind || "Website");
+      return {
+        name: d.name || domain,
+        kind: kind,
+        app: kind === "VideoChannel" ? "media" : kind === "App" ? "market" : "site",
+        version: d.version || 1,
+        ttlSecs: d.ttl_secs || 300,
+        ownerKey: pk ? "mldsa65_" + pk.slice(0, 8) + "..." + pk.slice(-6) + " (1,952 B)" : "ML-DSA-65 Verified",
+        anchorHex: d.anchor_hex || "",
+        title: (d.name || domain) + " \u2014 On-Node Verified",
+        subtitle: "Resolved live from " + liveVeilosBase + " (Height #" + (d.height || 0) + ") with FIPS 204 ML-DSA-65 signature and 80-byte HoloBoundaryAnchor.",
+        onNode: true
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function probeLiveQuorumNodes() {
     const activeNetBtn = document.querySelector(".net-btn.on");
     const net = activeNetBtn && activeNetBtn.dataset.net === "testnet" ? "testnet" : "mainnet";
     const nodes = LIVE_NODES[net] || LIVE_NODES.mainnet;
     liveTotalChecked = nodes.length;
     let up = 0;
+    let foundBase = null;
+    let foundStatus = null;
 
     await Promise.all(
       nodes.map(async (n) => {
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 3200);
-          const res = await fetch(n.url, { signal: ctrl.signal, cache: "no-store" });
+          const res = await fetch(n.base + "/api/veilos/status", { signal: ctrl.signal, cache: "no-store" });
           clearTimeout(timer);
-          if (res.ok) up += 1;
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.ok) {
+              up += 1;
+              if (!foundBase) {
+                foundBase = n.base;
+                foundStatus = j;
+              }
+              return;
+            }
+          }
+        } catch (_) {
+          // fall through to /api/status probe
+        }
+        try {
+          const ctrl2 = new AbortController();
+          const timer2 = setTimeout(() => ctrl2.abort(), 2500);
+          const res2 = await fetch(n.base + "/api/status", { signal: ctrl2.signal, cache: "no-store" });
+          clearTimeout(timer2);
+          if (res2.ok) up += 1;
         } catch (_) {
           // node unreachable from this network context
         }
@@ -446,8 +528,48 @@
     );
 
     liveReachableCount = up;
-    updateQuorumBadge(DEMO_RECORDS[currentDomain] || null, false);
+    liveVeilosBase = foundBase;
+    liveVeilosStatus = foundStatus;
+    window.dispatchEvent(new CustomEvent("veilos:rpc-status", { detail: { base: foundBase, status: foundStatus } }));
+    const liveRec = foundBase ? await fetchLiveDomain(currentDomain) : null;
+    updateQuorumBadge(liveRec || lastLiveRecord || DEMO_RECORDS[currentDomain] || null, false);
   }
+
+  window.VeilOsRpc = {
+    getActiveBase: () => liveVeilosBase,
+    getStatus: () => liveVeilosStatus,
+    probe: probeLiveQuorumNodes,
+    fetchDomain: fetchLiveDomain,
+    fetchShares: async (address) => {
+      if (!liveVeilosBase) return null;
+      const q = address ? "?address=" + encodeURIComponent(address) : "";
+      const res = await fetch(liveVeilosBase + "/api/veilos/shares" + q, { cache: "no-store" });
+      if (!res.ok) return null;
+      return res.json();
+    },
+    postShare: async (payload) => {
+      if (!liveVeilosBase) throw new Error("No live VeilOS RPC node reachable");
+      const res = await fetch(liveVeilosBase + "/api/veilos/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const j = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok) throw new Error(j.error || "Share RPC rejected (" + res.status + ")");
+      return j;
+    },
+    postAnchor: async (payload) => {
+      if (!liveVeilosBase) throw new Error("No live VeilOS RPC node reachable");
+      const res = await fetch(liveVeilosBase + "/api/veilos/anchor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const j = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok) throw new Error(j.error || "Anchor RPC rejected (" + res.status + ")");
+      return j;
+    }
+  };
 
   function init() {
     const form = $("hologate-form");

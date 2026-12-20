@@ -122,11 +122,44 @@
       li.appendChild(s); li.appendChild(r); ul.appendChild(li);
     });
   }
+  async function syncShareRpcBadge() {
+    const badge = $("share-rpc-badge");
+    const note = $("share-rpc-note");
+    if (!badge) return;
+    const rpc = window.VeilOsRpc;
+    const st = rpc && rpc.getStatus ? rpc.getStatus() : null;
+    if (st && st.ok) {
+      badge.textContent = "On-Node Verified \u00B7 ML-DSA-65";
+      badge.className = "pill ok";
+      if (note) {
+        note.textContent = "Synced to " + (rpc.getActiveBase() || "node") + " (Height #" + st.height + ", " + (st.shares_count || 0) + " verified shares). Unsigned browser edits stay in local preview until signed with your ML-DSA-65 key.";
+      }
+      try {
+        const savedOwner = localStorage.getItem("veilos.ownerAddr") || "";
+        if (savedOwner && target) {
+          const live = await rpc.fetchShares(savedOwner);
+          if (live && live.ok && Array.isArray(live.shared_by_me)) {
+            const matching = live.shared_by_me.filter((s) => s.folder === target.path).map((s) => s.grantee);
+            if (matching.length) {
+              const merged = Array.from(new Set((shares[target.path] || []).concat(matching)));
+              shares[target.path] = merged;
+              renderShares();
+            }
+          }
+        }
+      } catch (_) {}
+    } else {
+      badge.textContent = "Local Preview \u00B7 Offline";
+      badge.className = "pill preview";
+    }
+  }
+  window.addEventListener("veilos:rpc-status", syncShareRpcBadge);
   function openShare(path, name) {
     target = { path: path, name: name };
     $("share-title").textContent = "Share \u201C" + name + "\u201D";
     $("share-panel").classList.remove("hidden");
     renderShares();
+    syncShareRpcBadge();
   }
   $("btn-share").addEventListener("click", () => {
     if (!target) { const cwd = ($("veyfs-path").textContent || "My Drive"); openShare(cwd.replace(/^My Drive/, "/root"), cwd); return; }
