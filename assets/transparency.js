@@ -137,10 +137,17 @@
     applyNetworkTheme(activeNet);
 
     mount.innerHTML = `
-      <section class="vt-strip" aria-label="Live Protocol Transparency">
+      <section class="vt-strip" aria-label="Live Protocol Transparency" data-open="false">
+        <div class="vt-bar" data-vt="bar" role="button" tabindex="0" aria-expanded="false" aria-controls="vt-body" aria-label="Toggle Live Protocol Transparency details">
+          <span class="vt-dot load" data-vt="dot"></span>
+          <span class="vt-lbl">Protocol Transparency</span>
+          <span class="vt-sum" data-vt="summary">Connecting...</span>
+          <span class="vt-pill" data-vt="net-pill">Mainnet</span>
+          <span class="vt-chev" aria-hidden="true"></span>
+        </div>
+        <div class="vt-body" id="vt-body" data-vt="body"><div class="vt-body-in">
         <div class="vt-head">
           <div class="vt-title">
-            <span class="vt-dot" data-vt="dot"></span>
             <span>Live Protocol Transparency</span>
             <span class="vt-badge" data-vt="net-badge">Connecting...</span>
           </div>
@@ -194,10 +201,29 @@
             <div><div class="vt-label">OmniPayPool Reserves</div><div class="vt-pool-chips" data-vt="pool-chips"></div></div>
           </div>
         </div>
+        </div></div>
       </section>
     `;
 
     const q = (k) => mount.querySelector('[data-vt="' + k + '"]');
+    const strip = mount.querySelector(".vt-strip");
+    function setOpen(open, save) {
+      strip.dataset.open = open ? "true" : "false";
+      q("bar").setAttribute("aria-expanded", open ? "true" : "false");
+      if (save) { try { sessionStorage.setItem("veylon_transparency_open", open ? "true" : "false"); } catch (_) {} }
+    }
+    let initOpen = false;
+    try { initOpen = sessionStorage.getItem("veylon_transparency_open") === "true"; } catch (_) {}
+    setOpen(initOpen, false);
+    q("bar").addEventListener("click", () => setOpen(strip.dataset.open !== "true", true));
+    q("bar").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(strip.dataset.open !== "true", true); }
+    });
+    function setDot(state) {
+      const d = q("dot");
+      d.classList.remove("load", "warn", "off");
+      if (state !== "live") d.classList.add(state);
+    }
     const netBtns = mount.querySelectorAll("[data-vt-net]");
 
     function syncNetButtons() {
@@ -219,10 +245,13 @@
     async function load() {
       syncNetButtons();
       q("net-badge").textContent = activeNet === "testnet" ? "Testnet · Loading..." : "Mainnet · Loading...";
+      q("net-pill").textContent = activeNet === "testnet" ? "Testnet" : "Mainnet";
+      setDot("load");
       try {
         const { data, base } = await fetchTransparency(activeNet);
         const sym = activeNet === "testnet" ? "tVEY" : "VEY";
-        q("dot").classList.remove("warn");
+        setDot("live");
+        q("summary").textContent = "Live · #" + fmtInt(data.height) + " · " + fmtNum(data.circulating_supply_vey, 2) + " " + sym;
         q("net-badge").textContent = (data.network || activeNet) + " · Live";
         q("height").textContent = "Block #" + fmtInt(data.height);
         q("genesis").textContent = "Genesis " + shortHash(data.genesis_hash) + " · 0 premine";
@@ -261,7 +290,8 @@
           chips.appendChild(el);
         });
       } catch (_) {
-        q("dot").classList.add("warn");
+        setDot("off");
+        q("summary").textContent = "Reconnecting to node...";
         q("net-badge").textContent = (activeNet === "testnet" ? "Testnet" : "Mainnet") + " · Offline";
         q("height").textContent = "Node unreachable";
         q("oracle").textContent = "--";
