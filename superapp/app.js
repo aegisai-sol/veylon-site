@@ -211,14 +211,16 @@
     if ($("sb-doors")) $("sb-doors").textContent = String(state.doors.length);
     if ($("net-known-doors")) $("net-known-doors").textContent = String(state.doors.length);
     if ($("net-active-door")) {
-      $("net-active-door").textContent = state.activeDoor ? state.activeDoor.replace("https://", "") : "offline";
+      $("net-active-door").textContent = state.activeDoor ? (state.net === "testnet" ? "Veylon Testnet · Connected" : "Veylon Mainnet · Connected") : "offline";
     }
     if (!ul) return;
     ul.innerHTML = "";
+    let seedIdx = 0;
     for (const d of state.doors.slice(0, 10)) {
+      seedIdx += 1;
       const li = document.createElement("li");
       const name = document.createElement("span");
-      name.textContent = d.replace("https://", "");
+      name.textContent = "Seed #" + seedIdx + " (" + (state.net === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ")";
       const badge = document.createElement("span");
       badge.className = d === state.activeDoor ? "ok-txt" : "mut";
       badge.textContent = d === state.activeDoor ? "active" : "standby";
@@ -314,7 +316,7 @@
     if (status) {
       if ($("sb-dot")) $("sb-dot").className = "dot ok";
       if ($("sb-height")) $("sb-height").textContent = Number(status.height).toLocaleString("en-US");
-      if ($("sb-state")) $("sb-state").textContent = "Synced · " + state.activeDoor.replace("https://", "");
+      if ($("sb-state")) $("sb-state").textContent = "Global Mesh · Connected (" + (state.net === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ")";
       applyDiskSizes(status);
       renderDoors();
       discoverFromPeers(state.activeDoor);
@@ -376,7 +378,7 @@
     const dataShards = Math.ceil((mb * 1024) / 256);
     const parityShards = Math.max(1, Math.ceil(dataShards * 0.5));
     if ($("vey-resolved-name")) $("vey-resolved-name").textContent = clean + ".vey";
-    if ($("vey-resolved-gw")) $("vey-resolved-gw").textContent = "https://" + clean + ".vey.fthelper.app";
+    if ($("vey-resolved-gw")) $("vey-resolved-gw").textContent = clean + ".vey (HoloGate Mesh)";
     if ($("vey-resolved-desc")) {
       $("vey-resolved-desc").textContent =
         "L1 Root: ~1 KB · " + dataShards + " data + " + parityShards + " parity shards (256 KiB BLAKE3 · 1.5x redundancy)";
@@ -387,7 +389,7 @@
     const addr = ($("pool-addr") && $("pool-addr").value.trim()) || "vey1...";
     const door = state.activeDoor || BOOTSTRAP_SEEDS[state.net][0];
     if ($("miner-cmd")) {
-      $("miner-cmd").textContent = "veylon-miner --pool " + door + " --address " + addr + " --threads 4";
+      $("miner-cmd").textContent = "veylon-miner --network " + (state.net === "testnet" ? "testnet-v3" : "mainnet") + " --address vey1... --threads 4";
     }
   }
 

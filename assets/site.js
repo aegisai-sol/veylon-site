@@ -301,7 +301,7 @@ function veyNodeHelp(box, retry) {
 function veyRpcDialog() {
   const d = document.createElement('dialog');
   d.innerHTML = `<h3>Connect to a Veylon node</h3><p class="mut small">You do not need your own node: the public node is used automatically. To use your own, enter its address (on this computer: <code>http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}</code>).</p>
-    <label>Node address</label><input id="vey-rpc-in" placeholder="http://127.0.0.1:${VEY.net === 'mainnet' ? 9545 : 8545}" value="${localStorage.getItem(veyRpcKey()) || ''}">
+    <label>Node address</label><input id="vey-rpc-in" placeholder="https://your-veylon-node.example" value="${localStorage.getItem(veyRpcKey()) || ''}">
     <p id="vey-rpc-msg" class="small mut"></p><div class="row"><button class="btn" id="vey-rpc-ok">Test &amp; save</button><button class="btn sec" id="vey-rpc-clear">Use defaults</button><button class="btn sec" id="vey-rpc-no">Close</button></div>`;
   document.body.append(d); d.showModal();
   d.querySelector('#vey-rpc-no').onclick = () => d.close();

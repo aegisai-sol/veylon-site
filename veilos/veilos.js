@@ -152,7 +152,7 @@
           dot.className = "dot ok";
           heightEl.textContent = "Height #" + h;
           peersEl.textContent = "Peers " + p + " \u00b7 Mesh " + raced.discoveredCount;
-          $("live-status-pill").title = "Live " + cfg.id + " via " + host + " (" + raced.healthyCount + "/" + raced.triedCount + " healthy, " + raced.latencyMs + "ms)";
+          $("live-status-pill").title = "Global Mesh · Connected (" + (cfg.id === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ", " + raced.healthyCount + "/" + raced.triedCount + " healthy, " + raced.latencyMs + "ms)";
           return;
         }
       } catch (_) {}
@@ -167,7 +167,7 @@
         dot.className = "dot ok";
         heightEl.textContent = "Height #" + h;
         peersEl.textContent = "Peers " + p;
-        $("live-status-pill").title = "Live " + cfg.id + " via " + ep;
+        $("live-status-pill").title = "Global Mesh · Connected (" + (cfg.id === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ")";
         return;
       } catch (_) {
         // try next endpoint
