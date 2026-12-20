@@ -1,11 +1,12 @@
 /* Veylon Universal Live Protocol Transparency Strip (v3.0.3.3)
- * Strict CSP, zero inline handlers, 100% live node data (zero fabricated numbers).
- * Includes Eye-Friendly Testnet Mode theme sync + Testnet-only 1-click Free tVEY Faucet.
- * Embed via <div id="vey-transparency-mount"></div> + <script src="./assets/transparency.js" defer></script>
+ * Strict CSP (style-src 'self' — external transparency.css, zero inline <style>, zero inline handlers).
+ * 100% live node data (zero fabricated numbers), Eye-Friendly Testnet Mode theme sync,
+ * and Testnet-only 1-click Free tVEY Faucet (strictly hidden on Mainnet).
  */
 (function () {
   "use strict";
 
+  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || "";
   const STORAGE_NET_KEY = "veylon.transparency.net.v1";
   const DEFAULT_ENDPOINTS = {
     mainnet: ["https://veylon.fthelper.app", "https://veylon-gcp.fthelper.app"],
@@ -26,10 +27,18 @@
     try { localStorage.setItem(STORAGE_NET_KEY, net); } catch (_) {}
   }
 
-  function applyNetworkTheme(net) {
-    const clean = net === "testnet" ? "testnet" : "mainnet";
-    document.documentElement.setAttribute("data-network", clean);
-    ensureTestnetRibbon();
+  function ensureStylesheet() {
+    if (document.getElementById("vey-transparency-css")) return;
+    const existing = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+      .some((l) => (l.getAttribute("href") || "").includes("transparency.css"));
+    if (existing) return;
+    const link = document.createElement("link");
+    link.id = "vey-transparency-css";
+    link.rel = "stylesheet";
+    link.href = SCRIPT_SRC
+      ? SCRIPT_SRC.replace(/transparency\.js(\?.*)?$/, "transparency.css")
+      : "./assets/transparency.css";
+    document.head.appendChild(link);
   }
 
   function ensureTestnetRibbon() {
@@ -55,6 +64,12 @@
     }
   }
 
+  function applyNetworkTheme(net) {
+    const clean = net === "testnet" ? "testnet" : "mainnet";
+    document.documentElement.setAttribute("data-network", clean);
+    ensureTestnetRibbon();
+  }
+
   function fmtNum(n, dec) {
     if (typeof n !== "number" || !isFinite(n)) return "--";
     return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -74,7 +89,12 @@
     if (window.VeylonMesh && typeof window.VeylonMesh.fetchJson === "function") {
       try {
         const res = await window.VeylonMesh.fetchJson("/api/protocol/transparency", { network: net, timeoutMs: 6500 });
-        if (res && res.ok) return { data: res, base: window.VeylonMesh.getActiveBase ? window.VeylonMesh.getActiveBase(net) : DEFAULT_ENDPOINTS[net][0] };
+        if (res && res.ok) {
+          return {
+            data: res,
+            base: window.VeylonMesh.getActiveBase ? window.VeylonMesh.getActiveBase(net) : DEFAULT_ENDPOINTS[net][0]
+          };
+        }
       } catch (_) {}
     }
     const bases = DEFAULT_ENDPOINTS[net] || DEFAULT_ENDPOINTS.mainnet;
@@ -109,55 +129,8 @@
     return { status: r.status, body: j };
   }
 
-  function injectStyles() {
-    if (document.getElementById("vey-transparency-css")) return;
-    const style = document.createElement("style");
-    style.id = "vey-transparency-css";
-    style.textContent = `
-.vt-strip{margin:18px auto 22px;max-width:1180px;padding:16px 18px;border-radius:18px;background:linear-gradient(145deg,rgba(22,16,46,.86),rgba(11,14,30,.92));border:1px solid rgba(139,92,246,.28);box-shadow:0 12px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#eef2ff;font-family:Inter,system-ui,-apple-system,sans-serif;transition:border-color .22s ease,background .22s ease}
-html[data-network="testnet"] .vt-strip{background:linear-gradient(145deg,rgba(24,22,14,.88),rgba(10,22,18,.94));border-color:rgba(245,158,11,.36)}
-.vt-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.vt-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;letter-spacing:.01em}
-.vt-dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;display:inline-block}
-html[data-network="testnet"] .vt-dot{background:#10b981;box-shadow:0 0 10px #10b981}
-.vt-dot.warn{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
-.vt-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.28)}
-html[data-network="testnet"] .vt-badge{background:rgba(245,158,11,.15);color:#fde68a;border-color:rgba(245,158,11,.36)}
-.vt-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.vt-seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:2px}
-.vt-seg button{border:0;background:transparent;color:#cbd5e1;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer;transition:all .16s ease}
-.vt-seg button.active{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;box-shadow:0 2px 10px rgba(124,58,237,.35)}
-html[data-network="testnet"] .vt-seg button.active{background:linear-gradient(135deg,#d97706,#10b981);color:#fff;box-shadow:0 2px 10px rgba(217,119,6,.35)}
-.vt-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e2e8f0;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer}
-.vt-btn:hover{background:rgba(255,255,255,.11)}
-.vt-faucet-btn{display:none;border:1px solid rgba(16,185,129,.45);background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(16,185,129,.22));color:#fef3c7;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
-.vt-faucet-btn.show{display:inline-flex;align-items:center;gap:6px}
-.vt-faucet-btn:hover{filter:brightness(1.12)}
-.vt-faucet-bar{display:none;margin:0 0 12px;padding:11px 13px;border-radius:13px;background:rgba(16,185,129,.08);border:1px solid rgba(245,158,11,.3);gap:8px;flex-wrap:wrap;align-items:center}
-.vt-faucet-bar.open{display:flex}
-.vt-faucet-bar input{flex:1 1 220px;min-width:180px;padding:7px 11px;border-radius:10px;border:1px solid rgba(245,158,11,.35);background:rgba(7,17,14,.85);color:#f4fdf9;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
-.vt-faucet-msg{flex:1 0 100%;font-size:12px;color:#a7f3d0;margin-top:2px}
-.vt-faucet-msg.err{color:#fca5a5}
-.vt-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media(max-width:960px){.vt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.vt-grid{grid-template-columns:1fr}}
-.vt-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:11px 13px}
-.vt-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:4px;font-weight:600}
-.vt-val{font-size:16px;font-weight:700;color:#f8fafc;line-height:1.25}
-.vt-sub{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.35}
-.vt-tech{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:none;font-size:12px;color:#cbd5e1}
-.vt-tech.open{display:block}
-.vt-tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.vt-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#a5f3fc;word-break:break-all}
-html[data-network="testnet"] .vt-mono{color:#6ee7b7}
-.vt-pool-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.vt-chip{font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#cbd5e1}
-`;
-    document.head.appendChild(style);
-  }
-
   function renderStrip(mount) {
-    injectStyles();
+    ensureStylesheet();
     let activeNet = mount.dataset.net || getSavedNet();
     let techOpen = false;
     let faucetOpen = false;
@@ -181,7 +154,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
             <button type="button" class="vt-btn" data-vt="refresh">Refresh</button>
           </div>
         </div>
-        <div class="vt-faucet-bar" data-vt="faucet-bar">
+        <div class="vt-faucet-bar" data-vt="faucet-bar" hidden>
           <input type="text" data-vt="faucet-addr" placeholder="Enter your Testnet address (vey1...)" autocomplete="off" spellcheck="false">
           <button type="button" class="vt-btn" data-vt="faucet-claim">Claim 25 tVEY</button>
           <div class="vt-faucet-msg" data-vt="faucet-msg">Testnet-only faucet (25 tVEY per 10 min · strictly disabled on Mainnet · zero real value).</div>
@@ -213,7 +186,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
             <div class="vt-sub" data-vt="oracle-sub">Organic P2P VWAP / TWAP</div>
           </div>
         </div>
-        <div class="vt-tech" data-vt="tech">
+        <div class="vt-tech" data-vt="tech" hidden>
           <div class="vt-tech-grid">
             <div><div class="vt-label">Genesis Hash</div><div class="vt-mono" data-vt="genesis-full">--</div></div>
             <div><div class="vt-label">Public Treasury Address</div><div class="vt-mono" data-vt="treasury-addr">--</div></div>
@@ -235,7 +208,10 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
       if (fBtn) fBtn.classList.toggle("show", isTest);
       if (!isTest) {
         faucetOpen = false;
-        if (fBar) fBar.classList.remove("open");
+        if (fBar) {
+          fBar.classList.remove("open");
+          fBar.hidden = true;
+        }
       }
       applyNetworkTheme(activeNet);
     }
@@ -284,7 +260,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
           el.textContent = k + ": " + fmtNum(Number(v) || 0, 4);
           chips.appendChild(el);
         });
-      } catch (err) {
+      } catch (_) {
         q("dot").classList.add("warn");
         q("net-badge").textContent = (activeNet === "testnet" ? "Testnet" : "Mainnet") + " · Offline";
         q("height").textContent = "Node unreachable";
@@ -305,6 +281,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
       if (activeNet !== "testnet") return;
       faucetOpen = !faucetOpen;
       q("faucet-bar").classList.toggle("open", faucetOpen);
+      q("faucet-bar").hidden = !faucetOpen;
       const inp = q("faucet-addr");
       if (faucetOpen && inp && !inp.value) {
         try {
@@ -348,6 +325,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
     q("tech-toggle").addEventListener("click", () => {
       techOpen = !techOpen;
       q("tech").classList.toggle("open", techOpen);
+      q("tech").hidden = !techOpen;
       q("tech-toggle").textContent = techOpen ? "Hide Details" : "Technical Details";
     });
 
@@ -366,6 +344,7 @@ html[data-network="testnet"] .vt-mono{color:#6ee7b7}
   }
 
   function boot() {
+    ensureStylesheet();
     applyNetworkTheme(getSavedNet());
     document.querySelectorAll("#vey-transparency-mount, [data-vey-transparency]").forEach(renderStrip);
   }
