@@ -302,3 +302,13 @@ html[data-network="testnet"] .vt-pill { border-color: rgba(245, 158, 11, .45); b
   .vt-strip .vt-val { font-size: 15px; }
   .vt-strip .vt-title { font-size: 13px; }
 }
+
+
+/* v3.0.3.6 - Testnet is Developer Mode only */
+html:not([data-dev="on"]) .vt-seg,
+html:not([data-dev="on"]) .vt-faucet-btn,
+html:not([data-dev="on"]) .vt-faucet-bar,
+html:not([data-dev="on"]) .vey-testnet-ribbon,
+html:not([data-dev="on"]) [data-net="testnet"],
+html:not([data-dev="on"]) [data-vt-net="testnet"],
+html:not([data-dev="on"]) .dev-only { display: none !important; }

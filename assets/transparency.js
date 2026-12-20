@@ -13,7 +13,28 @@
     testnet: ["https://veylon-test.fthelper.app"]
   };
 
+  // Testnet is a developer-only surface: regular visitors always see Mainnet.
+  function isDev() {
+    try {
+      return localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1";
+    } catch (_) { return false; }
+  }
+  function syncDevAttr() {
+    const on = isDev();
+    document.documentElement.setAttribute("data-dev", on ? "on" : "off");
+    if (!on) {
+      try {
+        ["veylon.transparency.net.v1", "veylon.network", "vey.superapp.net"].forEach((k) => {
+          if (localStorage.getItem(k) === "testnet") localStorage.setItem(k, "mainnet");
+        });
+      } catch (_) {}
+    }
+    return on;
+  }
+  syncDevAttr();
+
   function getSavedNet() {
+    if (!isDev()) return "mainnet";
     try {
       const m = new URLSearchParams(location.search).get("net");
       if (m === "mainnet" || m === "testnet") return m;
@@ -65,7 +86,7 @@
   }
 
   function applyNetworkTheme(net) {
-    const clean = net === "testnet" ? "testnet" : "mainnet";
+    const clean = net === "testnet" && isDev() ? "testnet" : "mainnet";
     document.documentElement.setAttribute("data-network", clean);
     ensureTestnetRibbon();
   }
@@ -131,7 +152,7 @@
 
   function renderStrip(mount) {
     ensureStylesheet();
-    let activeNet = mount.dataset.net || getSavedNet();
+    let activeNet = (mount.dataset.net === "testnet" && !isDev()) ? "mainnet" : (mount.dataset.net || getSavedNet());
     let techOpen = false;
     let faucetOpen = false;
     applyNetworkTheme(activeNet);
@@ -300,7 +321,7 @@
 
     netBtns.forEach((b) => {
       b.addEventListener("click", () => {
-        activeNet = b.dataset.vtNet === "testnet" ? "testnet" : "mainnet";
+        activeNet = b.dataset.vtNet === "testnet" && isDev() ? "testnet" : "mainnet";
         setSavedNet(activeNet);
         load();
         window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: activeNet } }));
@@ -363,7 +384,7 @@
 
     window.addEventListener("veylon:network", (ev) => {
       const next = ev && ev.detail && ev.detail.network;
-      if ((next === "mainnet" || next === "testnet") && next !== activeNet) {
+      if ((next === "mainnet" || (next === "testnet" && isDev())) && next !== activeNet) {
         activeNet = next;
         setSavedNet(activeNet);
         load();
@@ -379,6 +400,13 @@
     document.querySelectorAll("#vey-transparency-mount, [data-vey-transparency]").forEach(renderStrip);
   }
 
+  // Developer Mode on -> Testnet; off -> back to Mainnet, live without reload.
+  document.addEventListener("vey-mode", (ev) => {
+    if (ev && ev.detail !== "adv") { try { sessionStorage.removeItem("vey.dev"); } catch (_) {} }
+    const on = syncDevAttr();
+    if (window.VeylonTransparency) window.VeylonTransparency.setNetwork(on ? "testnet" : "mainnet");
+  });
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
@@ -387,8 +415,9 @@
 
   window.VeylonTransparency = {
     getNetwork: getSavedNet,
+    isDev: isDev,
     setNetwork: function (net) {
-      const clean = net === "testnet" ? "testnet" : "mainnet";
+      const clean = net === "testnet" && isDev() ? "testnet" : "mainnet";
       setSavedNet(clean);
       applyNetworkTheme(clean);
       window.dispatchEvent(new CustomEvent("veylon:network", { detail: { network: clean } }));

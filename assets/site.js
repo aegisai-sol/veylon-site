@@ -18,6 +18,8 @@ async function veyCfg() {
 }
 function veySetMode(m, fromUser) {
   VEY.mode = m; localStorage.setItem('vey.mode', m);
+  if (m !== 'adv') { try { sessionStorage.removeItem('vey.dev'); } catch (_) {} }
+  document.documentElement.setAttribute('data-dev', (m === 'adv' || sessionStorage.getItem('vey.dev') === '1') ? 'on' : 'off');
   document.body.classList.toggle('mode-adv', m === 'adv');
   document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   if (fromUser) {
@@ -429,7 +431,10 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
 (function () {
   try {
     const q = new URLSearchParams(location.search).get("net");
-    const saved = (q === "testnet" || q === "mainnet") ? q : (localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet");
+    const dev = localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1";
+    document.documentElement.setAttribute("data-dev", dev ? "on" : "off");
+    const want = (q === "testnet" || q === "mainnet") ? q : (localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet");
+    const saved = (dev || VEY.net === "testnet") ? want : "mainnet";
     document.documentElement.setAttribute("data-network", saved);
     if (saved === "testnet" && !document.getElementById("vey-testnet-ribbon") && document.body) {
       const bar = document.createElement("div");
@@ -446,7 +451,8 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
       });
     }
     window.addEventListener("veylon:network", (ev) => {
-      const n = ev && ev.detail && ev.detail.network === "testnet" ? "testnet" : "mainnet";
+      const devNow = document.documentElement.getAttribute("data-dev") === "on";
+      const n = ev && ev.detail && ev.detail.network === "testnet" && devNow ? "testnet" : "mainnet";
       document.documentElement.setAttribute("data-network", n);
     });
   } catch (_) {}

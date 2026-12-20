@@ -141,7 +141,7 @@
 
   let state = {
     lang: localStorage.getItem("vey.superapp.lang") === "bg" ? "bg" : "en",
-    net: localStorage.getItem("vey.superapp.net") === "testnet" ? "testnet" : "mainnet",
+    net: localStorage.getItem("vey.superapp.net") === "testnet" && (localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1") ? "testnet" : "mainnet",
     activeDoor: null,
     doors: []
   };

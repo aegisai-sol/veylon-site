@@ -244,3 +244,13 @@ html, body { max-width: 100%; overflow-x: clip; }
 main, section, article, .wrap, .mk-wrap, .lp-wrap { max-width: 100%; }
 img, svg, video, canvas { max-width: 100%; height: auto; }
 table { display: block; max-width: 100%; overflow-x: auto; }
+
+
+/* v3.0.3.6 - Testnet is Developer Mode only */
+html:not([data-dev="on"]) .vt-seg,
+html:not([data-dev="on"]) .vt-faucet-btn,
+html:not([data-dev="on"]) .vt-faucet-bar,
+html:not([data-dev="on"]) .vey-testnet-ribbon,
+html:not([data-dev="on"]) [data-net="testnet"],
+html:not([data-dev="on"]) [data-vt-net="testnet"],
+html:not([data-dev="on"]) .dev-only { display: none !important; }

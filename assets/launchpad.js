@@ -8,7 +8,7 @@
   };
 
   const state = {
-    network: (localStorage.getItem('veylon.transparency.net.v1') || localStorage.getItem('veylon.network') || localStorage.getItem('vey.transparency.net')) === 'testnet' ? 'testnet' : 'mainnet',
+    network: (localStorage.getItem('vey.mode') === 'adv' || sessionStorage.getItem('vey.dev') === '1') && (localStorage.getItem('veylon.transparency.net.v1') || localStorage.getItem('veylon.network') || localStorage.getItem('vey.transparency.net')) === 'testnet' ? 'testnet' : 'mainnet',
     category: 'all',
     mode: 'all',
     sort: 'trending',
