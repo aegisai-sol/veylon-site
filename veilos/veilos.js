@@ -64,7 +64,7 @@
 
   const state = {
     net: "mainnet",
-    activeApp: "veyfs",
+    activeApp: "desktop",
     cwd: "/root",
     folders: {
       "/root": [
@@ -185,20 +185,32 @@
     document.querySelectorAll(".net-btn").forEach((b) => {
       b.classList.toggle("on", b.dataset.net === net);
     });
+    const vdNet = $("vd-net-badge");
+    if (vdNet) vdNet.textContent = net === "testnet" ? "Testnet" : "Mainnet";
+    const veyfsNet = $("veyfs-net-tag");
+    if (veyfsNet) veyfsNet.textContent = net === "testnet" ? "Testnet" : "Mainnet";
     pollNetwork();
+    window.dispatchEvent(new CustomEvent("veilos:network-changed", { detail: { net: net } }));
   }
 
   function activateApp(appKey) {
     state.activeApp = appKey;
+    const vd = $("virtual-desktop");
+    const isDesktop = appKey === "desktop";
+    if (vd) {
+      vd.classList.toggle("hidden", !isDesktop);
+    }
     document.querySelectorAll(".win").forEach((w) => {
-      w.classList.toggle("active", w.dataset.app === appKey);
+      w.classList.toggle("active", !isDesktop && w.dataset.app === appKey);
     });
     document.querySelectorAll(".dock-btn").forEach((b) => {
       b.classList.toggle("on", b.dataset.open === appKey);
     });
-    const target = $("win-" + appKey);
-    if (target && window.innerWidth >= 900) {
-      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!isDesktop) {
+      const target = $("win-" + appKey);
+      if (target && window.innerWidth >= 900) {
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
   }
 
@@ -504,7 +516,60 @@
     });
   }
 
+  document.querySelectorAll("[data-close-win]").forEach((btn) => {
+    btn.addEventListener("click", () => activateApp("desktop"));
+  });
+  const brandDesktopBtn = $("btn-show-desktop");
+  if (brandDesktopBtn) {
+    brandDesktopBtn.addEventListener("click", () => activateApp("desktop"));
+  }
+
+  window.VeilOS = {
+    openApp: activateApp,
+    getNetwork: () => state.net,
+    setNetwork: setNetwork,
+    formatBytes: formatBytes,
+    showAnchorReceipt: showAnchor,
+    playMediaBlob: function (blob, meta) {
+      activateApp("media");
+      const video = $("hsrs-video");
+      if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+      state.mediaUrl = URL.createObjectURL(blob);
+      video.src = state.mediaUrl;
+      const empty = $("media-empty");
+      if (empty) empty.classList.add("hidden");
+      const titleEl = $("mp-title");
+      if (titleEl) titleEl.textContent = (meta && meta.filename ? meta.filename : "Holographic Media") + " (" + formatBytes(blob.size) + ")";
+      state.totalShards = (meta && meta.shard_count) || Math.max(4, Math.ceil(blob.size / (256 * 1024)));
+      const droplets = $("swarm-droplets");
+      if (droplets) droplets.textContent = String(state.totalShards);
+      const rangeLbl = $("media-range-label");
+      if (rangeLbl) rangeLbl.textContent = "Holographic Stream · " + state.totalShards + " shards decrypted in memory";
+      video.play().catch(() => {});
+    },
+    openDocBlob: async function (blob, meta) {
+      activateApp("docs");
+      const fname = (meta && meta.filename) || "Document";
+      const mime = (meta && meta.mime_type) || blob.type || "";
+      $("doc-title-bar").textContent = fname + " (" + formatBytes(blob.size) + " · Holographic)";
+      if (mime === "application/pdf" || fname.toLowerCase().endsWith(".pdf")) {
+        if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+        state.pdfUrl = URL.createObjectURL(blob);
+        $("doc-viewer").classList.add("hidden");
+        const frame = $("doc-pdf-frame");
+        frame.src = state.pdfUrl;
+        frame.classList.remove("hidden");
+      } else {
+        $("doc-pdf-frame").classList.add("hidden");
+        const viewer = $("doc-viewer");
+        viewer.classList.remove("hidden");
+        viewer.textContent = await blob.text();
+      }
+    }
+  };
+
   bindEvents();
+  activateApp("desktop");
   renderVeyFs();
   openDocPreset("arch");
   renderBook();
