@@ -1,58 +1,63 @@
 {
- "version": "3.0.10",
+ "version": "3.0.11",
  "status": "releases are signed with ML-DSA-65 (see downloads/SHA256SUMS.txt.mldsa65.sig); programs are not OS code-signed; macOS not built yet",
- "core": "node, miner and command-line wallet 3.0.10",
+ "core": "node, miner and command-line wallet 3.0.11",
  "updates": "downloads/updates.json",
  "files": [
   {
-   "file": "veylon-3.0.10-android.apk",
-   "bytes": 1894683,
-   "sha256": "0240482fd0758a643484edcbdebaa4ebcacb412539ae8eb19d6d8a371ae156ba"
+   "file": "veylon-3.0.11-android.apk",
+   "bytes": 1960640,
+   "sha256": "202180db1cfac133d9b2d6f46b626c1648f5251cb234dd772052cd27b7f1b637"
   },
   {
-   "file": "veylon-browser-extension-v3.0.10.zip",
-   "bytes": 32795,
-   "sha256": "2547acdc17288ca91c443f8f1eacfdaf4b78ddca0906d4f90af10e95c70b1ce1"
+   "file": "veylon-browser-extension-v3.0.11.zip",
+   "bytes": 32801,
+   "sha256": "d5056048db18dae05dc30a035038572bae4fcf6a91e21b7c9a0dd584f6570990"
   },
   {
    "file": "veylon-linux-aarch64.tar.gz",
-   "bytes": 19719174,
-   "sha256": "d61ac478075b951e0c0ece4dba30319d89b45de166a1cd96fc0eb1aff97cc716"
+   "bytes": 15123553,
+   "sha256": "4b0b28e735b77c1195715de1cbb5272084060a00965df693e45f3bd9c5213356"
   },
   {
    "file": "veylon-linux-x86_64.tar.gz",
-   "bytes": 21087713,
-   "sha256": "b6ea61f85c04117728a3ba976e89d7acf0ff642e13996ad78c3929eb73b7661b"
+   "bytes": 21581525,
+   "sha256": "c291290e18bf6d95ad0e7737fac7bd0fd7d6195780dfea8cb95ed9f8d10aaeef"
   },
   {
-   "file": "veylon-miner-3.0.10-windows-x86_64.zip",
-   "bytes": 20288661,
-   "sha256": "4df2b9214c488b1842bd7f75469b0eaf0576a9f5bfd091230689ba9ede0668c1"
+   "file": "veylon-miner-3.0.11-windows-x86_64.zip",
+   "bytes": 20894865,
+   "sha256": "b57c3e3c6634b2969d4401b3da0272813cd45612b0a401b22f5c880e357befe1"
   },
   {
-   "file": "veylon-node-3.0.10-windows-x86_64.zip",
-   "bytes": 17003220,
-   "sha256": "205e7aad6ff28feafd9a858a33fa7fb3997f37854a441bc3bf5c5f2cb68307fa"
+   "file": "veylon-node-3.0.11-windows-x86_64.zip",
+   "bytes": 17609922,
+   "sha256": "f4fb98f0ca3cd3374dc3ba0e33714e8e093f8e9bafb7e24538d759211836cf99"
   },
   {
-   "file": "veylon-node-miner-3.0.10-windows-x86_64.zip",
-   "bytes": 25990450,
-   "sha256": "05d7a818fe9020188d3f6992de2231876e2f14905ea245b12b191d8cd69f5631"
+   "file": "veylon-node-miner-3.0.11-windows-x86_64.zip",
+   "bytes": 26654904,
+   "sha256": "3385a0a23f92b0fc0a07517f4656926f2cfdcdfc7aaa2712d9844dfd8c75df0f"
   },
   {
-   "file": "veylon-wallet-3.0.10-windows-x86_64.zip",
-   "bytes": 11576426,
-   "sha256": "37f8aaa5e340ea3c45f35f91bf80b9268f7ecc74f41c70f03d2030f8fae2f610"
+   "file": "veylon-wallet-3.0.11-windows-x86_64.zip",
+   "bytes": 12081134,
+   "sha256": "5d93ab33c4495bdecceb5648be3097ea221b6ca7fadaa540fea93eece0b918ec"
+  },
+  {
+   "file": "veylon-website-v2.tar.gz",
+   "bytes": 3139833,
+   "sha256": "a5848b93f0c6fad83e0560e3eccc58c531d546b68c3827be071a4a1833401ac1"
   },
   {
    "file": "veylon-windows-x86_64.tar.gz",
-   "bytes": 25105070,
-   "sha256": "ca047a461f39dbbf860a9f7b25cc09fe06429a2cdd261a665ecd37a17660c9ce"
+   "bytes": 25753518,
+   "sha256": "39b56a394a3268e2101848195ffb9879855a9ededaba1b487f5a268759fc1bdc"
   },
   {
    "file": "veylon-windows-x86_64.zip",
-   "bytes": 25988821,
-   "sha256": "244230339ce0d579e5f41beb2d64b6fc8f7ca93ff2d02e5bcde654561c4b1027"
+   "bytes": 26653195,
+   "sha256": "2f999ed8f06a076f31321ee590bd4e1f4f3fd5516f18c9c695a28a78a2bd10d0"
   }
  ]
 }

@@ -4,6 +4,8 @@ import init, {WebWallet, set_network, domain_quote_for, domain_rules, token_crea
 import {b64, unb64, saveState, loadState, dropState} from './store.js';
 import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName, review} from './handles.js';
 import {initSession, sessionOpened, lockNow, openTab} from './session.js';
+import {initDex, dexEnter, dexAfterSync} from './dex.js';
+import {initL2, l2Enter, l2AfterSync} from './l2.js';
 const $ = id => document.getElementById(id);
 const DEV = document.body.dataset.dev === '1'; // the Developer Mode test wallet (dev/wallet.html): testnet only, its own keys
 const KEY = DEV ? 'vey.wallet.devtest' : VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test wallet never mixes with the real one
@@ -276,6 +278,8 @@ function render() {
   balanceUi();
   const ad = W.address(); $('r-addr').textContent = ad; $('r-short').textContent = ad.slice(0, 20) + '…' + ad.slice(-12); $('r-acc').textContent = W.account_id();
   coinUi();
+  dexAfterSync();
+  l2AfterSync();
 }
 // ---------- small coins ----------
 // The payment proof takes at most 4 coins. A mining wallet holds thousands of small rewards, so it can
@@ -763,6 +767,8 @@ window.__veyDomain = {check: domCheck, register: domRegister, state: () => DOM};
 function showTab(name) {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === name));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + name));
+  if (name === 'dex' && W) setTimeout(() => dexEnter(), 0);
+  if (name === 'l2' && W) setTimeout(() => l2Enter(), 0);
 }
 function tabs() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
@@ -789,6 +795,8 @@ async function main() {
   set_network(DEV ? 'testnet' : VEY.testchain ? 'devnet' : 'mainnet');
   if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
   initNames({wallet: () => W, chain: chainId, key: KEY, test: DEV || !!VEY.testchain, sync});
+  initDex({getWallet: () => W, api: veyApi, post: veyPost, sync, esc: veyEsc, minFee: () => MINFEE});
+  initL2({getWallet: () => W, api: veyApi, post: veyPost, esc: veyEsc});
   tabs(); balanceInit();
   initSession({isUnlocked: () => !!W, tab: showTab, lock: lockKeys});
   // a new node is picked up in place: reloading would ask for the password again

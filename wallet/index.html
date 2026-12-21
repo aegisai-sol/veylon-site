@@ -23,6 +23,16 @@
 #s-name.warn{border-color:var(--bad)}.h-file{display:inline;cursor:pointer;text-decoration:underline}.h-file input{display:none}
 .hexdet{margin-top:10px}.hexdet summary{cursor:pointer;color:var(--t2);font-size:.9rem}
 .dom-price{font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums}.dom-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.dom-tiers div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.dom-tiers b{display:block}
+
+.dx-head{display:flex;align-items:center;gap:8px}.dx-subtabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.dx-subtabs button{all:unset;cursor:pointer;padding:9px 12px;font-size:.92rem;color:var(--t2);border-bottom:2px solid transparent}
+.dx-subtabs button.on{color:var(--t);border-color:var(--c)}.dx-subtabs button:disabled{opacity:.45;cursor:not-allowed}
+.dx-card{padding:16px}.dx-amtrow{display:flex;gap:8px;align-items:center}.dx-amtrow input{flex:1}
+.dx-out{min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1.05rem;font-weight:650}
+.dx-details{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.88rem}
+.dx-details>div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.dx-details select{width:auto;display:inline-block;padding:2px 6px;font-size:.85rem}
+.dx-pool,.dx-empty{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.dx-pool-b{display:flex;gap:6px;flex-shrink:0}
 </style></head><body>
 <main class="wrap"><div class="wl">
  <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Your keys stay in this browser. The node you connect to sees only public data and signed transactions.</p><div class="prog"><i style="width:40%"></i></div></div>
@@ -93,7 +103,7 @@
    <p class="small mut" id="m-idle" style="margin:8px 0 0"></p>
    <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
   </div>
-  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
+  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="dex">DEX</button><button data-t="l2">L2</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
   <div class="pane on" id="t-receive">
    <div class="card" id="h-box" style="padding:14px;margin-bottom:14px">
     <b>Your short name</b>
@@ -144,16 +154,67 @@
     <p class="small mut" id="s-comb-msg" role="status"></p>
    </div>
   </div>
+  <div class="pane" id="t-dex">
+   <div class="dx-head"><b>Veylon DEX</b> <span class="pill" id="dx-status-pill">checking</span></div>
+   <p class="small mut" id="dx-status" style="margin:6px 0 12px"></p>
+   <div class="dx-subtabs"><button type="button" data-dx="swap" class="on">Swap</button><button type="button" data-dx="pools">Pools</button><button type="button" data-dx="positions">My liquidity</button></div>
+   <div class="dx-view" id="dx-swap">
+    <div class="card dx-card">
+     <label>Token</label><select id="dx-token"></select>
+     <label style="margin-top:12px" id="dx-in-label">You pay (VEY)</label>
+     <div class="dx-amtrow"><input id="dx-amt" inputmode="decimal" placeholder="0.0 VEY" autocomplete="off"><button type="button" class="btn sec" id="dx-arrow" title="Switch direction">&#8645;</button></div>
+     <label style="margin-top:10px" id="dx-out-label">You receive</label>
+     <div class="dx-out" id="dx-out">-</div>
+     <p class="small mut" id="dx-bal-line" style="margin:8px 0"></p>
+     <div class="dx-details">
+      <div><span>Rate</span><b id="dx-rate">-</b></div>
+      <div><span>Pool fee (0.30%)</span><b id="dx-fee">-</b></div>
+      <div><span>Price impact</span><b id="dx-impact">-</b></div>
+      <div><span>Slippage limit <select id="dx-slip"><option value="50">0.5%</option><option value="100" selected>1%</option><option value="200">2%</option></select></span><b id="dx-min">-</b></div>
+     </div>
+     <p class="small mut" id="dx-pool-info" style="margin:8px 0 0"></p>
+     <p class="small" id="dx-why" style="margin:8px 0 0;color:var(--bad)"></p>
+     <button type="button" class="btn block" id="dx-swap-go" style="margin-top:12px" disabled>Swap</button>
+     <p class="small mut" style="margin:10px 0 0">Price limit is built in: a swap needs a minimum output, and one trade can use at most 30% of the pool's input side. Signed here with your post-quantum account key (ML-DSA-65); paid from your public VEY balance.</p>
+    </div>
+   </div>
+   <div class="dx-view hidden" id="dx-pools">
+    <div id="dx-pools-list"><p class="small mut">Loading...</p></div>
+   </div>
+   <div class="dx-view hidden" id="dx-positions"><div id="dx-pos-list"></div></div>
+   <div class="card dx-card hidden" id="dx-form" style="margin-top:12px">
+     <div class="row" style="justify-content:space-between;align-items:center"><b id="dx-form-title">Liquidity</b><button type="button" class="btn sec" id="dx-f-close">Close</button></div>
+     <div id="dx-form-body" style="margin-top:8px"></div>
+    </div>
+   <p class="notice err hidden" id="dx-err"></p><p class="notice ok hidden" id="dx-ok" role="status"></p>
+  </div>
+  <div class="pane" id="t-l2">
+   <div class="dx-head"><b>Veylon L2</b> <span class="pill prev">testnet</span></div>
+   <p class="small mut" id="l2-status" style="margin:6px 0 12px">checking</p>
+   <div class="card hidden" id="l2-off"><p class="small mut">This node does not run an L2 sequencer. L2 is a test feature: it runs only on test chains and is not part of mainnet.</p></div>
+   <div class="card dx-card hidden" id="l2-body">
+    <div class="dx-details"><div><span>Your L2 balance</span><b id="l2-bal">-</b></div></div>
+    <p class="small mut" id="l2-proof" style="margin:8px 0"></p>
+    <div class="row" style="gap:8px"><button type="button" class="btn sec" id="l2-drip">Get L2 test coins</button></div>
+    <label style="margin-top:12px">Send to account id <a href="#" id="l2-self" class="small">(use mine)</a></label><input id="l2-to" autocomplete="off" placeholder="64 hex characters">
+    <label style="margin-top:10px">Amount</label><input id="l2-amt" inputmode="decimal" placeholder="0.0" autocomplete="off">
+    <p class="small mut" id="l2-fee" style="margin:8px 0 0"></p>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn" id="l2-send">Send on L2</button><button type="button" class="btn sec" id="l2-withdraw">Request withdrawal</button></div>
+    <p class="small mut" id="l2-limits" style="margin:10px 0 0"></p>
+    <p class="small mut" style="margin:6px 0 0">Honest limits: L1 keeps the L2 state root and the data, but does not check the steps yet (no validity proof). There is no bridge yet: L2 coins are test coins and a withdrawal only queues on L2.</p>
+   </div>
+   <p class="notice hidden" id="l2-msg" role="status"></p>
+  </div>
   <div class="pane" id="t-tokens">
    <p><b>Your tokens</b></p><div id="tk-list" class="small mut">Loading&hellip;</div>
    <div class="card" style="margin-top:16px" id="forge"><h3>Forge: create a token (VRC-1)</h3>
-    <p class="small mut">Creates a real native token on Veylon mainnet. Cost: the chain's token creation fee (0.1 VEY on mainnet), half burned, half to the miner, paid from your balance. The whole supply goes to this wallet.</p>
+    <p class="small mut">Creates a real native token on Veylon. Cost: the chain's token creation fee (0.1 VEY), paid from your public balance. Half (0.05 VEY) goes to the Genesis Treasury, nothing is burned; the other half goes to the miner. The whole supply goes to this wallet.</p>
     <div class="row"><div style="flex:1;min-width:120px"><label>Symbol</label><input id="f-sym" maxlength="12" placeholder="MYT"></div><div style="flex:2;min-width:160px"><label>Name</label><input id="f-name" maxlength="40" placeholder="My Token"></div></div>
     <div class="row"><div style="flex:1;min-width:120px"><label>Total supply</label><input id="f-sup" inputmode="numeric" placeholder="1000000"></div><div style="flex:1;min-width:120px"><label>Decimals</label><input id="f-dec" inputmode="numeric" value="6"></div></div>
     <p class="notice err hidden" id="f-err"></p><p class="notice ok hidden" id="f-ok"></p>
     <div class="card" style="margin-top:12px;padding:14px"><b>Before you pay</b>
      <ul class="small" style="margin:8px 0 0;padding-left:18px">
-      <li>One payment of 0.1 VEY plus the network fee: 0.05 is destroyed, 0.05 and the fee go to the miner.</li>
+      <li>One payment of 0.1 VEY plus the network fee: 0.05 VEY goes to the Genesis Treasury (nothing is destroyed), 0.05 VEY and the network fee go to the miner.</li>
       <li>The token does not expire. Its name, symbol, supply and creator are <b>public forever</b>.</li>
       <li>It cannot be edited or deleted, and no more can be minted later. Every full node keeps the record.</li>
       <li>A new token has no price or value by itself. No refunds.</li>

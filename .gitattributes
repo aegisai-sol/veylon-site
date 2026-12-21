@@ -1,0 +1,4 @@
+downloads/* -text
+*.mldsa65.sig -text
+SHA256SUMS*.txt -text
+release-manifest.json -text

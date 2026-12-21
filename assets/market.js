@@ -1,4 +1,4 @@
-/* Veylon Market test arena: OmniPay design preview & OmniSwap Dual-Hash HTLC (v3.0.10)
+/* Veylon Market test arena: OmniPay design preview & OmniSwap Dual-Hash HTLC (v3.0.11)
  * Strict CSP (0 inline handlers), 100% live node state, real WebCrypto SHA-256 + RFC BLAKE3.
  */
 (function () {

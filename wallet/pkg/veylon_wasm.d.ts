@@ -31,6 +31,23 @@ export class WebWallet {
      */
     build_l2_commit(rollup: number, l2_height: bigint, state_root_hex: string, data_hex: string, fee: string): string;
     /**
+     * DEX v1: add liquidity at the pool's current ratio; `token_max` caps the tokens taken.
+     */
+    build_pool_add(token_hex: string, vey_amount: string, token_max: string, min_shares: string, fee: string, nonce: bigint): string;
+    /**
+     * DEX v1 (Veylon Pools, testnet): open the VEY pool of `token_hex` with a first deposit of both sides (base units).
+     */
+    build_pool_create(token_hex: string, vey_amount: string, token_amount: string, fee: string, nonce: bigint): string;
+    /**
+     * DEX v1: give back pool shares for VEY and the token, with minimums.
+     */
+    build_pool_remove(token_hex: string, shares: string, min_vey: string, min_token: string, fee: string, nonce: bigint): string;
+    /**
+     * DEX v1: swap in one pool. `vey_in` true = VEY for the token; false = token for VEY.
+     * `min_out` (base units) must be > 0; `deadline` is the last L1 block height that accepts it.
+     */
+    build_pool_swap(token_hex: string, vey_in: boolean, amount_in: string, min_out: string, deadline: bigint, fee: string, nonce: bigint): string;
+    /**
      * Lock `value` + `bond` for the accounts in `members_json` (array of account ids).
      */
     build_purse_open(value: string, bond: string, members_json: string, expiry: bigint, redeem_until: bigint, fee_base: bigint, nonce: bigint): string;
@@ -98,6 +115,10 @@ export class WebWallet {
      * packed cheque as hex, ready for QR or copy and paste.
      */
     sign_cheque(purse: string, payee: string, total_base: bigint): string;
+    /**
+     * L2 (testnet): sign a transfer (`kind` "transfer") or a withdrawal request ("withdraw") for the L2 sequencer; returns JSON.
+     */
+    sign_l2_tx(rollup: number, kind: string, to_account_hex: string, amount: string, nonce: bigint): string;
     synced_height(): bigint;
     /**
      * Number of transactions of kinds unknown to this wallet build that were skipped while syncing
@@ -223,6 +244,10 @@ export interface InitOutput {
     readonly webwallet_build_handle_claim: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly webwallet_build_handle_update: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
     readonly webwallet_build_l2_commit: (a: number, b: number, c: bigint, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
+    readonly webwallet_build_pool_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
+    readonly webwallet_build_pool_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
+    readonly webwallet_build_pool_remove: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
+    readonly webwallet_build_pool_swap: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: bigint, j: number, k: number, l: bigint) => [number, number, number, number];
     readonly webwallet_build_purse_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: bigint, i: bigint, j: bigint, k: bigint) => [number, number, number, number];
     readonly webwallet_build_purse_redeem: (a: number, b: number, c: number, d: bigint) => [number, number, number, number];
     readonly webwallet_build_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
@@ -248,6 +273,7 @@ export interface InitOutput {
     readonly webwallet_reset_state: (a: number) => void;
     readonly webwallet_seed: (a: number) => [number, number];
     readonly webwallet_sign_cheque: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number, number, number];
+    readonly webwallet_sign_l2_tx: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: bigint) => [number, number, number, number];
     readonly webwallet_synced_height: (a: number) => bigint;
     readonly webwallet_unknown_tx_count: (a: number) => bigint;
     readonly webwallet_viewing_key: (a: number) => [number, number];
