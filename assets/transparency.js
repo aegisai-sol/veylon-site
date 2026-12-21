@@ -1,4 +1,4 @@
-/* Veylon Universal Live Protocol Transparency Strip (v3.0.12)
+/* Veylon Universal Live Protocol Transparency Strip (v3.0.13)
  * Strict CSP (style-src 'self' — external transparency.css, zero inline <style>, zero inline handlers).
  * 100% live node data (zero fabricated numbers), Eye-Friendly Testnet Mode theme sync,
  * and Testnet-only 1-click Free tVEY Faucet (strictly hidden on Mainnet).
@@ -294,7 +294,7 @@
 
         q("genesis-full").textContent = data.genesis_hash || "--";
         q("treasury-addr").textContent = tr.address || "--";
-        q("node-meta").textContent = (activeNet === "testnet" ? "Veylon Testnet · Global Mesh" : "Veylon Mainnet · Global Mesh") + " · v" + (data.node_version || "3.0.12") + " · " + (tr.reward_mode || "public_protocol_treasury");
+        q("node-meta").textContent = (activeNet === "testnet" ? "Veylon Testnet · Global Mesh" : "Veylon Mainnet · Global Mesh") + " · v" + (data.node_version || "3.0.13") + " · " + (tr.reward_mode || "public_protocol_treasury");
 
         const chips = q("pool-chips");
         chips.innerHTML = "";

@@ -1,4 +1,4 @@
-/* VeilOS desktop shell (v3.0.12)
+/* VeilOS desktop shell (v3.0.13)
    A real desktop in the middle of VeilOS: floating windows, taskbar, start menu, desktop icons,
    right-click menu, holographic wallpaper and three built-in apps (Notes, Network, Settings).
 

@@ -103,7 +103,7 @@
    <p class="small mut" id="m-idle" style="margin:8px 0 0"></p>
    <p class="notice err hidden" id="m-err" style="margin-top:12px"></p>
   </div>
-  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="dex">DEX</button><button data-t="l2">L2</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
+  <div class="tabs"><button data-t="receive" class="on">Receive</button><button data-t="send">Send</button><button data-t="dex">DEX</button><button data-t="launch">Launch</button><button data-t="purse">Offline</button><button data-t="l2">L2</button><button data-t="tokens">Tokens</button><button data-t="domains">.vey Domains</button><button data-t="coins">Get coins</button><button data-t="settings">Settings</button></div>
   <div class="pane on" id="t-receive">
    <div class="card" id="h-box" style="padding:14px;margin-bottom:14px">
     <b>Your short name</b>
@@ -187,6 +187,71 @@
      <div id="dx-form-body" style="margin-top:8px"></div>
     </div>
    <p class="notice err hidden" id="dx-err"></p><p class="notice ok hidden" id="dx-ok" role="status"></p>
+  </div>
+  <div class="pane" id="t-launch">
+   <div class="dx-head"><b>Launchpad</b> <span class="pill prev" id="ln-pill">testnet</span></div>
+   <p class="small mut" style="margin:6px 0 12px">Create a token and list it on the DEX in two steps. Test coins only, no value.</p>
+   <div class="card hidden" id="ln-off"><p class="small mut">The DEX is not active on this chain, so a token cannot be listed here. The Launchpad runs on the testnet first; it reaches mainnet only after the owner decides.</p></div>
+   <div id="ln-body" class="hidden">
+    <div class="card dx-card"><b>1. Where does the token live?</b>
+     <select id="ln-where" style="margin-top:8px"><option value="l1">L1 native token (VRC-1), works today</option><option value="l2" disabled>L2 token: design, not available</option></select>
+     <table class="small" style="margin-top:10px"><tr><th></th><th>L1 (VRC-1)</th><th>L2 (design)</th></tr>
+      <tr><td>Trading on the DEX</td><td>direct, pool on L1</td><td>must exit to L1 first, or an L2 pool (not designed)</td></tr>
+      <tr><td>Cost of a transfer</td><td>the network fee</td><td>near zero (shared anchor)</td></tr>
+      <tr><td>Trust</td><td>L1 rules only</td><td>operators must publish data</td></tr>
+      <tr><td>Status</td><td>live on the testnet</td><td>no L2 token code yet (QIP-0031 D8)</td></tr></table>
+     <p class="small mut" style="margin:8px 0 0">A token created on L1 stays on L1. L2 tokens cannot be created yet, so this choice is shown but locked.</p></div>
+    <div class="card dx-card" style="margin-top:12px"><b>2. Create the token</b>
+     <div class="row"><div style="flex:1;min-width:110px"><label>Symbol</label><input id="ln-sym" maxlength="12" placeholder="MYT" autocomplete="off"></div><div style="flex:2;min-width:150px"><label>Name</label><input id="ln-name" maxlength="40" placeholder="My Token" autocomplete="off"></div></div>
+     <div class="row"><div style="flex:1;min-width:110px"><label>Total supply</label><input id="ln-sup" inputmode="numeric" placeholder="1000000" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Decimals</label><input id="ln-dec" inputmode="numeric" value="6" autocomplete="off"></div></div>
+     <p class="small mut" id="ln-cost" style="margin:8px 0"></p>
+     <button type="button" class="btn" id="ln-create-go">Create token</button></div>
+    <div class="card dx-card" style="margin-top:12px"><b>3. List it on the DEX</b>
+     <label style="margin-top:8px">Token</label><select id="ln-pick"></select>
+     <div class="row"><div style="flex:1;min-width:110px"><label>VEY into the pool</label><input id="ln-vey" inputmode="decimal" placeholder="5" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Tokens into the pool</label><input id="ln-tok" inputmode="decimal" placeholder="5000" autocomplete="off"></div></div>
+     <p class="small mut" id="ln-prev" style="margin:8px 0"></p>
+     <button type="button" class="btn" id="ln-list-go" disabled>Open the pool</button>
+     <p class="small mut" style="margin:8px 0 0">Honest limits: creating and listing are two transactions, not one atomic step. Until you send tokens to somebody else nobody else can open a pool for your token. Locking your pool shares for a time (LP lock) is design, not built: your pool shares stay in your account.</p></div>
+    <p class="notice hidden" id="ln-err" role="alert"></p><p class="notice hidden" id="ln-ok" role="status"></p>
+    <div class="card dx-card" style="margin-top:12px"><b>Your launches</b><ul id="ln-done" class="small" style="margin:8px 0 0;padding-left:18px"></ul>
+     <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sec" id="ln-dex">Open the DEX</button><button type="button" class="btn sec" id="ln-offline">Collect VEY offline</button></div>
+     <p class="small mut" style="margin:8px 0 0">Offline payments use VEY purses (testnet): buyers pay you in VEY with a signed cheque while offline and you redeem it online later. Token purses are design (QIP-0031 D6), so tokens themselves cannot be paid offline yet.</p></div>
+    <div class="card dx-card" style="margin-top:12px"><b>VEY economy, live numbers</b>
+     <table class="small" id="ln-eco" style="margin-top:8px"></table>
+     <p class="small mut" style="margin:8px 0 0">Design, not built yet: host bonds, Storage Pass for files (QIP-0033), bridge bonds. See QIP-0032 and QIP-0033; nothing here is a price promise.</p></div>
+   </div>
+  </div>
+  <div class="pane" id="t-purse">
+   <div class="dx-head"><b>Offline payments</b> <span class="pill prev">testnet</span></div>
+   <p class="small mut" id="pu-status" style="margin:6px 0 12px">checking</p>
+   <div class="card hidden" id="pu-off"><p class="small mut">Offline purses are a test feature (QIP-0026): they run only on test chains and are not part of mainnet.</p></div>
+   <div id="pu-body" class="hidden">
+    <div class="card dx-card"><b>How it works, and the limit</b>
+     <p class="small mut" style="margin:6px 0 0">While online the payer locks VEY in a purse and names who may be paid. Offline the payer signs cheques. The receiver checks a cheque with no internet and redeems it online later. Two phones with no link cannot stop a payer from showing the same money to two receivers, so safety comes from a bond: with a bond of (members - 1) x value every honest receiver is still paid. Payments are public on L1. A cheque is about 3.4 KB, so it travels by copy and paste or a file, not one QR code. VEY only.</p>
+     <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sec" id="pu-refresh">Refresh purses</button></div>
+     <div id="pu-list" style="margin-top:8px"></div></div>
+    <div class="card dx-card" style="margin-top:12px"><b>Pay: open a purse (online)</b>
+     <div class="row"><div style="flex:1;min-width:110px"><label>VEY to lock</label><input id="pu-op-value" inputmode="decimal" placeholder="5" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Bond (VEY)</label><input id="pu-op-bond" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
+     <label style="margin-top:8px">Who may be paid: account ids, one per line <a href="#" id="pu-op-me" class="small">(add mine)</a></label><textarea id="pu-op-members" rows="3" spellcheck="false" autocomplete="off"></textarea>
+     <div class="row"><div style="flex:1;min-width:110px"><label>Valid for (hours)</label><input id="pu-op-hours" inputmode="decimal" value="24"></div><div style="flex:1;min-width:110px"><label>Redeem window after (hours)</label><input id="pu-op-window" inputmode="decimal" value="24"></div></div>
+     <p class="small mut" id="pu-op-note" style="margin:8px 0"></p>
+     <button type="button" class="btn" id="pu-op-go">Lock coins in a purse</button></div>
+    <div class="card dx-card" style="margin-top:12px"><b>Pay: sign a cheque (works offline)</b>
+     <label style="margin-top:8px">Purse id</label><input id="pu-sc-purse" spellcheck="false" autocomplete="off">
+     <label>Receiver account id</label><input id="pu-sc-payee" spellcheck="false" autocomplete="off">
+     <label>Amount to pay now (VEY)</label><input id="pu-sc-amt" inputmode="decimal" autocomplete="off">
+     <button type="button" class="btn" id="pu-sc-go" style="margin-top:8px">Sign cheque</button>
+     <div id="pu-sc-box" class="hidden" style="margin-top:8px"><p class="small mut" id="pu-sc-info"></p><textarea id="pu-sc-out" rows="4" readonly spellcheck="false"></textarea><button type="button" class="btn sec" id="pu-sc-copy" style="margin-top:6px">Copy cheque</button></div></div>
+    <div class="card dx-card" style="margin-top:12px"><b>Receive: check a cheque (works offline)</b>
+     <p class="small mut" style="margin:6px 0 0">The purse must have been cached while you were online (the Refresh button above).</p>
+     <textarea id="pu-rc-in" rows="3" placeholder="Paste the cheque here" spellcheck="false" style="margin-top:8px"></textarea>
+     <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" id="pu-rc-go">Check</button><button type="button" class="btn sec hidden" id="pu-rc-keep">Keep this payment</button></div>
+     <p class="small" id="pu-rc-res" style="margin:8px 0 0"></p>
+     <label style="margin-top:8px">Redeem a kept cheque (online): purse id</label><input id="pu-rd-purse" spellcheck="false" autocomplete="off">
+     <button type="button" class="btn sec" id="pu-rd-go" style="margin-top:6px">Redeem on L1</button>
+     <p class="small mut" style="margin:6px 0 0">Redeeming costs exactly the network fee, taken out of the payment. Redeem before the date shown, or the payment is lost.</p></div>
+    <p class="notice hidden" id="pu-msg" role="status"></p>
+   </div>
   </div>
   <div class="pane" id="t-l2">
    <div class="dx-head"><b>Veylon L2</b> <span class="pill prev">testnet</span></div>

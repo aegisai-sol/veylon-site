@@ -6,6 +6,8 @@ import {initNames, refreshName, recipient, rememberPaid, clearCheck, resolveName
 import {initSession, sessionOpened, lockNow, openTab} from './session.js';
 import {initDex, dexEnter, dexAfterSync} from './dex.js';
 import {initL2, l2Enter, l2AfterSync} from './l2.js';
+import {initLaunch, launchEnter, launchAfterSync} from './launch.js';
+import {initPurse, purseEnter, purseAfterSync} from './purse.js';
 const $ = id => document.getElementById(id);
 const DEV = document.body.dataset.dev === '1'; // the Developer Mode test wallet (dev/wallet.html): testnet only, its own keys
 const KEY = DEV ? 'vey.wallet.devtest' : VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test wallet never mixes with the real one
@@ -280,6 +282,8 @@ function render() {
   coinUi();
   dexAfterSync();
   l2AfterSync();
+  launchAfterSync();
+  purseAfterSync();
 }
 // ---------- small coins ----------
 // The payment proof takes at most 4 coins. A mining wallet holds thousands of small rewards, so it can
@@ -769,6 +773,8 @@ function showTab(name) {
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + name));
   if (name === 'dex' && W) setTimeout(() => dexEnter(), 0);
   if (name === 'l2' && W) setTimeout(() => l2Enter(), 0);
+  if (name === 'launch' && W) setTimeout(() => launchEnter(), 0);
+  if (name === 'purse' && W) setTimeout(() => purseEnter(), 0);
 }
 function tabs() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => openTab(b.dataset.t));
@@ -795,8 +801,10 @@ async function main() {
   set_network(DEV ? 'testnet' : VEY.testchain ? 'devnet' : 'mainnet');
   if (VEY.testchain) document.querySelector('#v-main .pill').textContent = 'Local test chain \u00b7 no value';
   initNames({wallet: () => W, chain: chainId, key: KEY, test: DEV || !!VEY.testchain, sync});
-  initDex({getWallet: () => W, api: veyApi, post: veyPost, sync, esc: veyEsc, minFee: () => MINFEE});
-  initL2({getWallet: () => W, api: veyApi, post: veyPost, esc: veyEsc});
+  if ($('dx-token')) initDex({getWallet: () => W, api: veyApi, post: veyPost, sync, esc: veyEsc, minFee: () => MINFEE});
+  if ($('l2-send')) initL2({getWallet: () => W, api: veyApi, post: veyPost, esc: veyEsc});
+  if ($('ln-create-go')) initLaunch({getWallet: () => W, api: veyApi, post: veyPost, sync, esc: veyEsc, minFee: () => MINFEE, tokenFee: () => Number(token_create_fee(chainId())), submitBuilt, openTab});
+  if ($('pu-op-go')) initPurse({getWallet: () => W, api: veyApi, post: veyPost, sync, esc: veyEsc, minFee: () => MINFEE, chain: chainId});
   tabs(); balanceInit();
   initSession({isUnlocked: () => !!W, tab: showTab, lock: lockKeys});
   // a new node is picked up in place: reloading would ask for the password again
