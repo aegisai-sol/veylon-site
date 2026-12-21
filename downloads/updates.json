@@ -1,34 +1,34 @@
 {
  "product": "veylon-apps",
- "version": "3.0.4",
+ "version": "3.0.5",
  "files": [
   {
    "platform": "windows-x86_64",
    "edition": "miner",
-   "file": "veylon-miner-3.0.4-windows-x86_64.zip",
-   "size": 20195408,
-   "sha256": "7e94535bff1608678d5d1bb4797ce1483c3c360df1fbadcbfbb8b00ce5318dc4"
+   "file": "veylon-miner-3.0.5-windows-x86_64.zip",
+   "size": 20208155,
+   "sha256": "3f10b842a5ff0d3b0d3c2ae86ffeae0f3a36ac1ba19a755e2c069731ff61c491"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node",
-   "file": "veylon-node-3.0.4-windows-x86_64.zip",
-   "size": 16933853,
-   "sha256": "283cf637bb6e90842d57b8220be7877316baf976a78e31161e6d46e022b0f093"
+   "file": "veylon-node-3.0.5-windows-x86_64.zip",
+   "size": 16946980,
+   "sha256": "2b943d53a06523983f94fef646bf35b9bb2c03f4ae0ba088c68db76d0bbee244"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-3.0.4-windows-x86_64.zip",
-   "size": 25873925,
-   "sha256": "4774fca360187fd84bc700d415fb16896e5713c26af0c275fa8c76a258cc6cfb"
+   "file": "veylon-node-miner-3.0.5-windows-x86_64.zip",
+   "size": 25886772,
+   "sha256": "e5b1162bfe836811706f4911b9c082205f6a4ac8c3270f2c8c7f3b7da1b0552b"
   },
   {
    "platform": "windows-x86_64",
    "edition": "wallet",
-   "file": "veylon-wallet-3.0.4-windows-x86_64.zip",
-   "size": 11551843,
-   "sha256": "442e4dad88b0346cd718902d877fb6c02f63794d58a3c900183677fb3383f6eb"
+   "file": "veylon-wallet-3.0.5-windows-x86_64.zip",
+   "size": 11552194,
+   "sha256": "09157dcca6c936096aaafa525346edc59b18628ac3f9ac54bf038b66c68e9c76"
   }
  ]
 }
