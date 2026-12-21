@@ -10,14 +10,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Veylon SuperApp">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Veylon SuperApp — Wallet, Network, Tools &amp; Settings</title>
+  <title>Veylon Hub — Wallet, Launch, Swap &amp; Pay, Treasury, Network, Tools</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=3.0.9">
-  <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.9">
-  <script src="../assets/devmode-boot.js?v=3.0.9"></script>
-  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.9">
+  <link rel="stylesheet" href="./styles.css?v=3.0.10">
+  <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.10">
+  <script src="../assets/devmode-boot.js?v=3.0.10"></script>
+  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.10">
 </head>
 <body>
   <nav class="sa-exit-bar" aria-label="Veylon Ecosystem Navigation">
@@ -48,14 +48,17 @@
       <a class="brand" href="#wallet" data-tab-link="wallet">
         <img src="./assets/logo-192.png" alt="Veylon official logo" width="32" height="32">
         <span>Veylon</span>
-        <span class="pill live">SuperApp</span>
+        <span class="pill cyan">Hub</span>
       </a>
       <nav class="main" aria-label="Primary tabs">
         <button type="button" class="nav-btn on" data-tab="wallet" aria-pressed="true" data-i18n="tabWallet">Wallet</button>
         <button type="button" class="nav-btn" data-tab="network" aria-pressed="false" data-i18n="tabNetwork">Network</button>
-        <button type="button" class="nav-btn" data-tab="veilos" aria-pressed="false" data-i18n="tabVeilOs">VeilOS</button>
+        <button type="button" class="nav-btn" data-tab="launch" aria-pressed="false">Launch</button>
+        <button type="button" class="nav-btn" data-tab="swap" aria-pressed="false">Swap &amp; Pay</button>
+        <button type="button" class="nav-btn" data-tab="treasury" aria-pressed="false">Treasury</button>
         <button type="button" class="nav-btn" data-tab="tools" aria-pressed="false" data-i18n="tabTools">Tools</button>
         <button type="button" class="nav-btn" data-tab="settings" aria-pressed="false" data-i18n="tabSettings">Settings</button>
+        <a class="nav-btn" href="../veilos/index.html" title="VOS is the separate virtual desktop">VOS desktop &#8599;</a>
       </nav>
     </div>
   </header>
@@ -73,7 +76,7 @@
           </div>
           <h1 data-i18n="heroTitle">One Post-Quantum SuperApp for Every Device</h1>
           <p class="lead" data-i18n="heroLead">
-            Five tabs everywhere: Wallet, Network, VeilOS, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.
+            One Hub: Wallet, Launch, Swap &amp; Pay, Treasury, Network, Tools, Settings. The VOS virtual desktop (files, media, sites on the chain) is a separate app. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.
           </p>
         </div>
       </div>
@@ -196,23 +199,68 @@
     </section>
 
 
-    <!-- TAB: VEILOS -->
-    <section id="panel-veilos" class="pane" aria-label="VeilOS">
+    <!-- TAB: LAUNCH (single source: ../launchpad.html) -->
+    <section id="panel-launch" class="pane" aria-label="Launch">
       <div class="sec-h">
-        <h2>VeilOS — Post-Quantum L3 Decentralized Desktop</h2>
+        <h2>Launch &mdash; tokens on a bonding curve</h2>
         <div class="row">
-          <span class="pill ok">Mainnet &amp; Testnet</span>
-          <a class="btn pri sm" href="../veilos/index.html">Open Fullscreen VeilOS</a>
+          <span class="pill warn">Test arena (tVEY), no real value</span>
+          <a class="btn pri sm" href="../launchpad.html">Open full page</a>
         </div>
       </div>
-      <iframe id="veilos-frame" class="veilos-embed" src="../veilos/index.html" title="VeilOS Post-Quantum L3 Desktop"></iframe>
+      <iframe id="launch-frame" class="veilos-embed" data-src="../launchpad.html" title="Veylon Launch"></iframe>
+    </section>
+
+    <!-- TAB: SWAP & PAY (single source: ../market.html) -->
+    <section id="panel-swap" class="pane" aria-label="Swap and Pay">
+      <div class="sec-h">
+        <h2>Swap &amp; Pay &mdash; peer-to-peer atomic swaps, OmniPay</h2>
+        <div class="row">
+          <span class="pill warn">Test arena. Card and other chains: not integrated</span>
+          <a class="btn pri sm" href="../market.html">Open full page</a>
+        </div>
+      </div>
+      <iframe id="swap-frame" class="veilos-embed" data-src="../market.html" title="Veylon Swap and Pay"></iframe>
+    </section>
+
+    <!-- TAB: TREASURY (live from the node: /api/treasury) -->
+    <section id="panel-treasury" class="pane" aria-label="Treasury">
+      <div class="sec-h">
+        <h2>Genesis Treasury &mdash; the vault the chain controls</h2>
+        <div class="row">
+          <span class="pill ok" id="tr-net-pill">--</span>
+          <button type="button" class="btn sec sm" id="btn-treasury-refresh">Refresh</button>
+        </div>
+      </div>
+      <p class="mut small">Nobody owns this vault. Payments for .vey names go here (100%, never burned). Numbers come straight from the node you are connected to; if it does not answer, you see "unavailable", never a made-up number.</p>
+      <div class="grid two">
+        <article class="card hl">
+          <div class="card-head"><h3>Live figures</h3><span class="pill" id="tr-state">loading</span></div>
+          <table class="tbl" id="tr-table"><tbody>
+            <tr><td>Address</td><td class="mono small" id="tr-addr">--</td></tr>
+            <tr><td>Balance (VEY units)</td><td class="num" id="tr-balance">--</td></tr>
+            <tr><td>.vey payments received</td><td class="num" id="tr-domain">--</td></tr>
+            <tr><td>Paid out / spent</td><td class="num" id="tr-spent">--</td></tr>
+            <tr><td>Burned</td><td class="num" id="tr-burned">--</td></tr>
+            <tr><td>Active since block</td><td class="num" id="tr-since">--</td></tr>
+            <tr><td>Chain height</td><td class="num" id="tr-height">--</td></tr>
+            <tr><td>Can spend now</td><td id="tr-spend">--</td></tr>
+          </tbody></table>
+          <p class="mut small" id="tr-source">Source: not read yet.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>Buy VEY without mining</h3><span class="pill warn" id="tr-card-pill">--</span></div>
+          <p class="mut small" id="tr-card-text">--</p>
+          <p class="mut small">The price and any sale rules are decided in writing by the owner and, on the main network, by a governance vote. Until then nothing can be bought here.</p>
+        </article>
+      </div>
     </section>
 
     <!-- TAB 3: TOOLS -->
     <section id="panel-tools" class="pane" aria-label="Tools">
       <div class="sec-h">
         <h2 data-i18n="toolsHead">Unique Veylon Power Tools</h2>
-        <span class="pill live">Same tools on Desktop, Android &amp; iPhone</span>
+        <span class="pill warn">Same web tools on Desktop and Android; no iPhone app yet</span>
       </div>
 
       <div class="grid two">
@@ -314,7 +362,9 @@
   <nav class="mobile-bar" aria-label="Mobile navigation">
     <button type="button" class="m-btn on" data-tab="wallet" data-i18n="tabWallet">Wallet</button>
     <button type="button" class="m-btn" data-tab="network" data-i18n="tabNetwork">Network</button>
-    <button type="button" class="m-btn" data-tab="veilos" data-i18n="tabVeilOs">VeilOS</button>
+    <button type="button" class="m-btn" data-tab="launch">Launch</button>
+    <button type="button" class="m-btn" data-tab="swap">Swap</button>
+    <button type="button" class="m-btn" data-tab="treasury">Treasury</button>
     <button type="button" class="m-btn" data-tab="tools" data-i18n="tabTools">Tools</button>
     <button type="button" class="m-btn" data-tab="settings" data-i18n="tabSettings">Settings</button>
   </nav>
@@ -322,6 +372,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="../assets/veylon-mesh.js"></script>
   <script src="./app.js"></script>
-  <script src="../assets/transparency.js?v=3.0.9" defer></script>
+  <script src="../assets/transparency.js?v=3.0.10" defer></script>
 </body>
 </html>

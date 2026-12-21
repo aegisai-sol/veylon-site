@@ -17,13 +17,13 @@
   };
 
   const PAY_RAILS = {
-    SOL:    { label: "SOL (Solana)", mode: "crypto", note: "Routes SOL settlement into the 60% Nodes / 40% Public Treasury Liquidity Pool (0% burn). Local preview until external wallet adapter executes on-chain." },
-    ETH:    { label: "ETH (Ethereum)", mode: "crypto", note: "Routes ETH settlement into the 60% Nodes / 40% Public Treasury Liquidity Pool (0% burn). Local preview until external wallet adapter executes on-chain." },
-    BTC:    { label: "BTC (Bitcoin)", mode: "crypto", note: "Routes BTC settlement into the 60% Nodes / 40% Public Treasury Liquidity Pool (0% burn). Local preview until external wallet adapter executes on-chain." },
-    XRP:    { label: "XRP (XRP Ledger)", mode: "crypto", note: "Routes XRP settlement into the 60% Nodes / 40% Public Treasury Liquidity Pool (0% burn). Local preview until external wallet adapter executes on-chain." },
-    USDC:   { label: "USDC (Multi-Chain)", mode: "crypto", note: "Routes USDC settlement into the 60% Nodes / 40% Public Treasury Liquidity Pool (0% burn). Local preview until external wallet adapter executes on-chain." },
-    VEY:    { label: "VEY (Native)", mode: "native", note: "Direct native VEY fee settlement: 60% dynamic node reward pool / 40% Public Protocol Treasury / 0% burn." },
-    CARD:   { label: "Card / Apple Pay / Google Pay (via Licensed USDC On-Ramp)", mode: "onramp", note: "Licensed On-Ramp (connect free provider key to go live). Visa / Mastercard / Apple Pay / Google Pay settles non-custodial USDC directly into the Protocol Liquidity Pool via a licensed provider (Transak / MoonPay / Ramp / Stripe Onramp). Veylon never touches or stores card details." }
+    SOL:    { label: "SOL (Solana)", mode: "crypto", note: "Design preview only: no external wallet adapter and no settlement is running. How fees are split is not decided." },
+    ETH:    { label: "ETH (Ethereum)", mode: "crypto", note: "Design preview only: no external wallet adapter and no settlement is running. How fees are split is not decided." },
+    BTC:    { label: "BTC (Bitcoin)", mode: "crypto", note: "Design preview only: no external wallet adapter and no settlement is running. How fees are split is not decided." },
+    XRP:    { label: "XRP (XRP Ledger)", mode: "crypto", note: "Design preview only: no external wallet adapter and no settlement is running. How fees are split is not decided." },
+    USDC:   { label: "USDC (Multi-Chain)", mode: "crypto", note: "Design preview only: no external wallet adapter and no settlement is running. How fees are split is not decided." },
+    VEY:    { label: "VEY (Native)", mode: "native", note: "Native VEY fee. How fees are split is an owner decision that is still open." },
+    CARD:   { label: "Card / Apple Pay / Google Pay (via Licensed USDC On-Ramp)", mode: "onramp", note: "Not integrated: no card provider is connected and no card payment is possible." }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -208,10 +208,10 @@
           payBadge.textContent = "Licensed On-Ramp (connect free provider key to go live)";
           payBadge.className = "pill preview";
         } else if (rail.mode === "native") {
-          payBadge.textContent = "Native VEY · 60% Nodes / 40% Treasury";
+          payBadge.textContent = "Native VEY · fee split not decided";
           payBadge.className = "pill ok";
         } else {
-          payBadge.textContent = "Multi-Chain Pool · 60% Nodes / 40% Treasury";
+          payBadge.textContent = "Design preview · fee split not decided";
           payBadge.className = "pill ok";
         }
       }

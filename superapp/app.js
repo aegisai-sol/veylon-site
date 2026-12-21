@@ -17,7 +17,7 @@
       tabTools: "Tools",
       tabSettings: "Settings",
       heroTitle: "One Post-Quantum SuperApp for Every Device",
-      heroLead: "Five tabs everywhere: Wallet, Network, VeilOS, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.",
+      heroLead: "One Hub: Wallet, Launch, Swap & Pay, Treasury, Network, Tools, Settings. The VOS virtual desktop (files, media, sites on the chain) is a separate app. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.",
       walletHead: "Post-Quantum Wallet",
       wasmWalletTitle: "Local WASM Wallet (Web & iPhone PWA)",
       wasmWalletDesc: "Generate or restore your 24-word ML-DSA-65 + ML-KEM-768 wallet directly in this browser or installed iPhone Home Screen app. Private keys never leave your device.",
@@ -81,7 +81,7 @@
       tabTools: "Инструменти",
       tabSettings: "Настройки",
       heroTitle: "Един пост-квантов SuperApp за всяко устройство",
-      heroLead: "Четири ясни таба навсякъде — Портфейл, Мрежа, Инструменти, Настройки. Ключовете стоят само при теб, публичните врати се откриват динамично от /api/peers и винаги виждаш точния размер на блокчейна.",
+      heroLead: "Един Хъб: Портфейл, Старт на токен, Размяна и плащане, Treasury, Мрежа, Инструменти, Настройки. Виртуалният десктоп VOS (файлове, медия, сайтове в блокчейна) е отделно приложение. Ключовете стоят само при теб, публичните врати се откриват динамично от /api/peers и винаги виждаш точния размер на блокчейна.",
       walletHead: "Пост-квантов портфейл",
       wasmWalletTitle: "Локален WASM портфейл (Web и iPhone PWA)",
       wasmWalletDesc: "Създай или възстанови 24-думен ML-DSA-65 + ML-KEM-768 портфейл директно в браузъра или на началния екран на iPhone. Частните ключове никога не напускат устройството.",
@@ -329,12 +329,52 @@
       renderDoors();
     }
     updateMinerCmd();
+    try { if (document.getElementById("panel-treasury") && !document.getElementById("panel-treasury").hidden && document.getElementById("panel-treasury").classList.contains("on")) loadTreasury(); } catch (_) {}
+  }
+
+  async function loadTreasury() {
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    const pill = $("tr-state");
+    set("tr-net-pill", state.net === "testnet" ? "Testnet (no real value)" : "Mainnet");
+    if (!state.activeDoor) {
+      if (pill) pill.textContent = "unavailable";
+      set("tr-source", "No node answers yet. Try Discover & Rotate on the Network tab.");
+      return;
+    }
+    const url = state.activeDoor + "/api/treasury";
+    try {
+      const t = await fetchJson(url, 6000);
+      const n = (v) => (typeof v === "number" ? v.toLocaleString("en-US") : "unavailable");
+      set("tr-addr", t.address || "unavailable");
+      set("tr-balance", n(t.balance));
+      set("tr-domain", n(t.domain_payments));
+      set("tr-spent", n(t.spent));
+      set("tr-burned", n(t.total_burned));
+      set("tr-since", n(t.starts_at));
+      set("tr-height", n(t.height));
+      set("tr-spend", t.can_spend ? "yes" : "no");
+      if (pill) pill.textContent = t.active ? "active" : "not active yet";
+      const c = t.card || {};
+      const hasPrice = typeof c.price_millionths_eur === "number" && c.lane;
+      set("tr-card-pill", hasPrice ? "testnet lane" : "not integrated");
+      set("tr-card-text", hasPrice
+        ? "A purchase lane is configured on this network (testnet only, coins have no value). Purchases so far: " + n(c.purchases) + "."
+        : "No price and no payment provider are set on this network, so nobody can buy VEY here yet.");
+      set("tr-source", "Source: " + url.replace("https://", "") + " · read " + new Date().toLocaleString("en-GB", { timeZone: "Europe/Sofia" }) + " (Europe/Sofia) · chain " + (t.chain_id || "?"));
+    } catch (e) {
+      if (pill) pill.textContent = "unavailable";
+      set("tr-source", "Could not read " + url.replace("https://", "") + " (" + (e && e.message ? e.message : "error") + ").");
+    }
   }
 
   function switchTab(tab) {
-    const valid = ["wallet", "network", "veilos", "tools", "settings"];
+    const valid = ["wallet", "launch", "swap", "treasury", "network", "tools", "settings"];
     const target = valid.includes(tab) ? tab : "wallet";
     document.querySelectorAll(".pane").forEach((el) => el.classList.toggle("on", el.id === "panel-" + target));
+    document.querySelectorAll("iframe[data-src]").forEach((f) => {
+      if (f.id === target + "-frame" && !f.getAttribute("src")) f.setAttribute("src", f.dataset.src);
+    });
+    if (target === "treasury") loadTreasury();
     document.querySelectorAll(".nav-btn, .m-btn").forEach((btn) => {
       const on = btn.dataset.tab === target;
       btn.classList.toggle("on", on);
@@ -421,6 +461,7 @@
     }
   });
 
+  if ($("btn-treasury-refresh")) $("btn-treasury-refresh").addEventListener("click", loadTreasury);
   if ($("btn-refresh-doors")) $("btn-refresh-doors").addEventListener("click", () => syncNetwork(true));
   if ($("vault-form")) $("vault-form").addEventListener("input", buildVaultJson);
   if ($("pool-addr")) $("pool-addr").addEventListener("input", updateMinerCmd);
@@ -512,7 +553,7 @@
   }
 
   const hashTab = (window.location.hash || "").replace(/^#/, "");
-  if (["wallet", "network", "veilos", "tools", "settings"].includes(hashTab)) switchTab(hashTab);
+  if (["wallet", "launch", "swap", "treasury", "network", "tools", "settings"].includes(hashTab)) switchTab(hashTab);
   document.querySelectorAll(".net-btn").forEach((b) => b.classList.toggle("on", b.dataset.net === state.net));
   applyLang(state.lang);
   buildVaultJson();

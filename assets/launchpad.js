@@ -446,7 +446,7 @@
       '<div><strong>Creator:</strong> ' + esc(t.creator) + '</div>' +
       '<div><strong>Total Supply / Decimals:</strong> ' + fmtNum(t.total_supply, 2) + ' / ' + t.decimals + '</div>' +
       '<div><strong>Virtual Reserves (V / T):</strong> ' + fmtNum(t.virtual_vey_reserve, 2) + ' VEY / ' + fmtNum(t.virtual_token_reserve, 0) + ' ' + esc(t.ticker) + '</div>' +
-      '<div><strong>Protocol Fees (60% Nodes / 40% Treasury):</strong> ' + fmtNum(t.node_rewards_vey, 4) + ' / ' + fmtNum(t.treasury_fees_vey, 4) + ' VEY</div>';
+      '<div><strong>Protocol Fees (proposed 60% Nodes / 40% Treasury, not decided):</strong> ' + fmtNum(t.node_rewards_vey, 4) + ' / ' + fmtNum(t.treasury_fees_vey, 4) + ' VEY</div>';
   }
 
   function updateTradeEstimate() {

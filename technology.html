@@ -6,7 +6,7 @@
 <meta property="og:title" content="Technology: Veylon Blockchain (v3.0.9)">
 <meta property="og:description" content="Plain-English guide and technical architecture: L1 Post-Quantum Core, L2 VeilOS &amp; Capsules, 12-Chain Cross-Chain Tools, and Hybrid P2P Mesh.">
 <meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css?v=3.0.9"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.10"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
 
@@ -73,7 +73,7 @@
       <tr><td><strong>L1 Shielded Proofs</strong></td><td><code>veylon-stark-v2-rp128</code> (Winterfell STARK)</td><td>Proves note membership, nullifiers, and balance conservation; full ZK witness blinding in progress.</td><td><span class="pill warn">Live (partial ZK)</span></td></tr>
       <tr><td><strong>L1/L2 HoloStore</strong></td><td>4-of-6 Reed-Solomon erasure coding + BLAKE3 Merkle proofs</td><td>Reconstructs chain history from any 4 of 6 verified pieces across independent nodes.</td><td><span class="pill live">Live node feature</span></td></tr>
       <tr><td><strong>L2 VeilOS Capsules</strong></td><td><code>HSRS v1</code>, <code>RLNC</code> fountain, <code>AONT</code>, <code>VeyFS</code> CoW DAG, 80-byte <code>HoloBoundaryAnchor</code></td><td>Encrypted storage design with an 80-byte anchor on L1. File-size capacity is not yet proven with numbers.</td><td><span class="pill warn">Built, testnet; 0 files stored on mainnet</span></td></tr>
-      <tr><td><strong>L2 Node Economics</strong></td><td><code>DynamicNodeRewardSchedule</code> (60% Nodes / 40% Treasury / 0% Burn)</td><td>Zero-inflation rewards paid strictly from real fees, modest cap below PoW, scales with active nodes.</td><td><span class="pill live">Live in Rust L2</span></td></tr>
+      <tr><td><strong>L2 Node Economics</strong></td><td><code>DynamicNodeRewardSchedule</code> (60% Nodes / 40% Treasury / 0% Burn)</td><td>Zero-inflation rewards paid strictly from real fees, modest cap below PoW, scales with active nodes.</td><td><span class="pill warn">Library only; split is a proposal, not decided</span></td></tr>
       <tr><td><strong>L2 Domains &amp; Gate</strong></td><td><code>.vey</code> domains + <code>HoloGate</code> (<code>#vey://</code>) 2-of-3 quorum + <code>/api/veilos/*</code></td><td>Post-quantum decentralized naming &amp; site resolution verified by ML-DSA-65 RPCs.</td><td><span class="pill live">Live on mainnet</span></td></tr>
       <tr><td><strong>L2/L3 Cross-Chain</strong></td><td><code>crosschain.rs</code>: <code>OmniLens</code>, <code>OmniNotary</code>, <code>HoloVault</code>, <code>OmniSwap</code>, <code>OmniPay</code>, <code>VeyOracle</code></td><td>Design for zero-custody tools across 12 chains (BTC, ETH, SOL, XRP, etc.). Only address checks and unit-tested primitives exist; nothing moves money yet.</td><td><span class="pill warn">Library only, no relayer</span></td></tr>
       <tr><td><strong>L3 Card On-Ramp &amp; Swaps</strong></td><td>Design only: no card provider. Dual-Hash <code>SHA-256</code>/<code>BLAKE3</code> HTLCs</td><td>No card payments exist. P2P swaps without custodians are planned on testnet first.</td><td><span class="pill warn">Not integrated</span></td></tr>
@@ -93,6 +93,6 @@
 </section>
 
 </main>
-<script src="./assets/site.js?v=3.0.9" data-root="./" data-net="mainnet"></script>
+<script src="./assets/site.js?v=3.0.10" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('technology.html'); veyFooter();</script>
 </body></html>

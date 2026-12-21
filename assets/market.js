@@ -260,7 +260,7 @@
       hint: "Enter your own EVM (0x...) or Solana wallet to receive USDC from a licensed non-custodial on-ramp.",
       isCard: true,
       steps: [
-        "Buy USDC directly to YOUR own wallet via a licensed non-custodial on-ramp (MoonPay, Transak, or Coinbase Onramp — Veylon never holds your card or funds).",
+        "Card purchase is not integrated: no on-ramp provider is connected. Veylon never holds your card or funds.",
         "Click Generate Lock & Start Checkout below to open the matching USDC -> VEY Dual-Hash HTLC on the live Veylon node.",
         "Complete the P2P atomic swap with your preimage once USDC arrives in your wallet."
       ]

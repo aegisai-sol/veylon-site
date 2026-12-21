@@ -14,10 +14,10 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="./veilos.css?v=3.0.9">
-  <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.9">
-  <script src="../assets/devmode-boot.js?v=3.0.9"></script>
-  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.9">
+  <link rel="stylesheet" href="./veilos.css?v=3.0.10">
+  <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.10">
+  <script src="../assets/devmode-boot.js?v=3.0.10"></script>
+  <link rel="stylesheet" href="../assets/transparency.css?v=3.0.10">
 </head>
 <body>
   <header class="topbar" role="banner">
@@ -412,7 +412,7 @@
         <div id="vey-transparency-mount"></div>
         <div class="card">
           <div class="card-row">
-            <strong>Live P2P Orderbook &amp; 12-Chain OmniPay</strong>
+            <strong>Test orderbook &amp; OmniPay (design preview, not integrated)</strong>
             <div>
               <a class="btn small" href="../launchpad.html" target="_blank" rel="noopener">Veylon Launchpad</a>
               <a class="btn small" href="../market.html" target="_blank" rel="noopener">Full Market Hub</a>
@@ -529,7 +529,7 @@
         </div>
 
         <div class="cc-panel hidden" id="cc-panel-notary">
-          <p class="notice-sm"><strong>OmniNotary ("Quantum Shield"):</strong> Generate a post-quantum <code>ML-DSA-65</code> ownership certificate + 80-byte L1 anchor for any of the 12 chains, payable with any coin or licensed on-ramp.</p>
+          <p class="notice-sm"><strong>OmniNotary ("Quantum Shield"):</strong> Generate a post-quantum <code>ML-DSA-65</code> ownership certificate + 80-byte L1 anchor for any of the 12 chains, payment rails are a design preview and are not integrated.</p>
           <form class="cc-form" id="cc-notary-form">
             <div class="cc-row">
               <label class="field">
@@ -556,7 +556,7 @@
             </div>
             <div class="cc-row">
               <label class="field cc-grow">
-                <span>Pay with Any Coin (OmniPay)</span>
+                <span>Pay rail (OmniPay, design preview, nothing is paid)</span>
                 <select id="cc-pay-rail">
                   <option value="SOL">SOL (Solana)</option>
                   <option value="ETH">ETH (Ethereum)</option>
@@ -765,11 +765,11 @@
   </nav>
 
   <script src="../assets/veylon-mesh.js"></script>
-  <script src="./veilos.js?v=3.0.9" defer></script>
+  <script src="./veilos.js?v=3.0.10" defer></script>
   <script src="./veilos-holo.js" defer></script>
   <script src="./veilos-media.js" defer></script>
   <script src="./veilos-hologate.js" defer></script>
   <script src="./veilos-crosschain.js" defer></script>
-  <script src="../assets/transparency.js?v=3.0.9" defer></script>
+  <script src="../assets/transparency.js?v=3.0.10" defer></script>
 </body>
 </html>
