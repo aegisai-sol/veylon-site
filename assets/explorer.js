@@ -93,6 +93,10 @@ function evalState() {
   if (h && (h.state !== 'synced' || h.stale_tip)) {
     const titles = {isolated: 'Node isolated from the network', syncing: 'Syncing to a heavier chain', forked: 'Node is on a forked chain', synced: 'Stale tip'};
     chips.push(['Best peer', '#' + num(h.best_peer_height)], ['Last peer contact', h.seconds_since_peer == null ? 'never' : h.seconds_since_peer + ' s ago']);
+    if (h.state === 'isolated') {
+      // The node answered, so the network is running; it just sees no other node right now.
+      return {cls: 'y', title: 'Network is running, but unstable', detail: 'This node is up and accepting transactions, but it sees no other node at the moment (last contact ' + (h.seconds_since_peer == null ? 'never' : h.seconds_since_peer + ' s ago') + '). Mining may be paused and blocks can come slowly. Transactions you send are accepted and are confirmed when a miner finds the next block. Confirmations shown by this node may be unreliable until more nodes connect. Reconnecting automatically.', chips, pill: 'unstable'};
+    }
     return {cls: h.state === 'syncing' || h.state === 'synced' ? 'y' : 'r', title: titles[h.state] || h.state, detail: (h.warning || '') + ' Confirmations shown by this node may be unreliable.', chips, pill: h.state === 'synced' ? 'stale' : h.state};
   }
   if (seedMax - s.height >= 3) return {cls: 'y', title: 'Syncing', detail: 'This node is at block #' + num(s.height) + ', the network is at #' + num(seedMax) + '.', chips, pill: 'syncing'};
