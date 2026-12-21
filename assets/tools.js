@@ -1,4 +1,4 @@
-/* Veylon Cross-Chain & Everyday Utility Suite: OmniLens, OmniNotary, .vey Checker, HoloVault (v3.0.9)
+/* Veylon Cross-Chain & Everyday Utility Suite: OmniLens, OmniNotary, .vey Checker, HoloVault (v3.0.10)
  * Strict CSP (0 inline handlers), 100% live node integration, real WebCrypto SHA-256 & AES-256-GCM.
  */
 (function () {

@@ -1,4 +1,4 @@
-/* Veylon Hybrid P2P Auto-Failover & WebRTC Mesh (v3.0.9)
+/* Veylon Hybrid P2P Auto-Failover & WebRTC Mesh (v3.0.10)
  * Zero-dependency, strict-CSP module for Browser, Explorer, VeilOS, SuperApp & PWA.
  * Works both WITH and WITHOUT veylon.fthelper.app via parallel multi-node race,
  * /api/mesh/peers discovery, localStorage peer caching, and direct WebRTC DataChannels.

@@ -1,4 +1,4 @@
-/* Veylon Universal Live Protocol Transparency Strip (v3.0.9)
+/* Veylon Universal Live Protocol Transparency Strip (v3.0.10)
  * Strict CSP (style-src 'self' — external transparency.css, zero inline <style>, zero inline handlers).
  * 100% live node data (zero fabricated numbers), Eye-Friendly Testnet Mode theme sync,
  * and Testnet-only 1-click Free tVEY Faucet (strictly hidden on Mainnet).

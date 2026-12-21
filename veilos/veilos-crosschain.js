@@ -350,7 +350,7 @@
   });
 })();
 
-// ── Live Market Orderbook feed inside VeilOS Market window (v3.0.9) ──
+// ── Live Market Orderbook feed inside VeilOS Market window (v3.0.10) ──
 (function () {
   "use strict";
   async function loadVeilosLiveMarket() {
