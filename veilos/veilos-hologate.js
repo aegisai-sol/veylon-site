@@ -5,13 +5,13 @@
 
   const LIVE_NODES = {
     mainnet: [
-      { label: "Node-EU1", base: "https://veylon.fthelper.app" },
+      { label: "Node-EU1", base: "https://veylon-gcp.fthelper.app" },
       { label: "Node-GCP", base: "https://veylon-gcp.fthelper.app" },
       { label: "Node-Box", base: "http://127.0.0.1:9545" },
       { label: "Node-Local", base: "http://127.0.0.1:18545" }
     ],
     testnet: [
-      { label: "Test-EU1", base: "https://veylon-test.fthelper.app" },
+      { label: "Test-EU1", base: "https://veylon-gcp.fthelper.app/testnet" },
       { label: "Test-Box", base: "http://127.0.0.1:19545" },
       { label: "Test-Local", base: "http://127.0.0.1:28545" }
     ]
@@ -136,18 +136,15 @@
     if (record && record.onNode) {
       dot.className = "dot ok";
       text.textContent = "On-Node Verified \u00B7 ML-DSA-65" + heightNote;
-    } else if (record && liveVeilosBase) {
-      dot.className = "dot ok";
-      text.textContent = "On-Node RPC Synced \u00B7 Preview Catalog" + heightNote;
     } else if (record) {
       dot.className = "dot warn";
-      text.textContent = "Local Preview (Offline)";
+      text.textContent = "Sample page, not on the chain" + heightNote;
     } else if (liveVeilosBase) {
-      dot.className = "dot ok";
-      text.textContent = "Unregistered \u00B7 On-Node Verified" + heightNote;
+      dot.className = "dot warn";
+      text.textContent = "Not registered on the chain" + heightNote;
     } else {
       dot.className = "dot warn";
-      text.textContent = "Unregistered \u00B7 Local Preview";
+      text.textContent = "Nodes unavailable";
     }
   }
 

@@ -239,14 +239,14 @@ html[data-network="testnet"] .vey-testnet-ribbon{display:flex}
 .vey-testnet-ribbon button:hover{background:rgba(245,158,11,.24);color:#fff}
 
 
-/* Site-wide mobile scroll & horizontal overflow protection (v3.0.3.4) */
+/* Site-wide mobile scroll & horizontal overflow protection (v3.0.9) */
 html, body { max-width: 100%; overflow-x: clip; }
 main, section, article, .wrap, .mk-wrap, .lp-wrap { max-width: 100%; }
 img, svg, video, canvas { max-width: 100%; height: auto; }
 table { display: block; max-width: 100%; overflow-x: auto; }
 
 
-/* v3.0.3.6 - Testnet is Developer Mode only */
+/* v3.0.9 - Testnet is Developer Mode only */
 html:not([data-dev="on"]) .vt-seg,
 html:not([data-dev="on"]) .vt-faucet-btn,
 html:not([data-dev="on"]) .vt-faucet-bar,
@@ -255,7 +255,7 @@ html:not([data-dev="on"]) [data-net="testnet"],
 html:not([data-dev="on"]) [data-vt-net="testnet"],
 html:not([data-dev="on"]) .dev-only { display: none !important; }
 
-/* v3.0.3.7 Strict network isolation: Dev Mode ON = Testnet only (no Mainnet controls) */
+/* v3.0.9 Strict network isolation: Dev Mode ON = Testnet only (no Mainnet controls) */
 html[data-dev="on"] :is(button,a,label,option)[data-net="mainnet"],
 html[data-dev="on"] [data-vt-net="mainnet"],
 html[data-dev="on"] .vt-seg,

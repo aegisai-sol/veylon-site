@@ -5,7 +5,6 @@
     mainnet: {
       id: "veylon-mainnet",
       endpoints: [
-        "https://veylon.fthelper.app",
         "https://veylon-gcp.fthelper.app",
         "http://127.0.0.1:9545",
         "http://127.0.0.1:18545"
@@ -14,7 +13,7 @@
     testnet: {
       id: "veylon-testnet-v3",
       endpoints: [
-        "https://veylon-test.fthelper.app",
+        "https://veylon-gcp.fthelper.app/testnet",
         "http://127.0.0.1:19545",
         "http://127.0.0.1:28545"
       ]
@@ -85,17 +84,9 @@
       "/root/Public": []
     },
     orderSide: "buy",
-    asks: [
-      { price: 0.0445, amount: 1200 },
-      { price: 0.0435, amount: 850 },
-      { price: 0.0425, amount: 420 }
-    ],
-    bids: [
-      { price: 0.0415, amount: 600 },
-      { price: 0.0405, amount: 1500 },
-      { price: 0.0390, amount: 2400 }
-    ],
-    lastPrice: 0.0420,
+    asks: [],
+    bids: [],
+    lastPrice: null,
     mediaUrl: null,
     pdfUrl: null,
     totalShards: 0
@@ -337,27 +328,6 @@
     video.play().catch(() => {});
   }
 
-  function playSynthTone() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(432, ctx.currentTime);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.2);
-      $("media-range-label").textContent = "HSRS Audio Test · 432 Hz · 64B PoR OK";
-      $("swarm-droplets").textContent = "12";
-    } catch (_) {
-      $("media-range-label").textContent = "Audio playback blocked by browser";
-    }
-  }
-
   /* ---- PQ Document Reader ---- */
   function openDocPreset(key) {
     const preset = DOC_PRESETS[key];
@@ -408,10 +378,8 @@
       bidsEl.appendChild(r);
     });
 
-    const bestAsk = state.asks.length ? Math.min.apply(null, state.asks.map((a) => a.price)) : state.lastPrice;
-    const bestBid = state.bids.length ? Math.max.apply(null, state.bids.map((b) => b.price)) : state.lastPrice;
-    $("mkt-spread").textContent = "Spread: $" + Math.max(0, bestAsk - bestBid).toFixed(4);
-    $("mkt-ticker").textContent = "$" + state.lastPrice.toFixed(4);
+    $("mkt-spread").textContent = "No orders";
+    $("mkt-ticker").textContent = "no trades yet";
   }
 
   /* ---- Bindings ---- */
@@ -460,7 +428,7 @@
       e.target.value = "";
     });
 
-    $("btn-media-demo").addEventListener("click", playSynthTone);
+    
 
     const video = $("hsrs-video");
     const seek = $("media-seek");
@@ -494,21 +462,6 @@
         state.orderSide = b.dataset.side;
         document.querySelectorAll(".side-btn").forEach((x) => x.classList.toggle("on", x === b));
       });
-    });
-
-    $("mkt-order-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const price = Number($("ord-price").value);
-      const amount = Number($("ord-amount").value);
-      if (!(price > 0) || !(amount > 0)) return;
-      if (state.orderSide === "buy") {
-        state.bids.push({ price: price, amount: amount });
-      } else {
-        state.asks.push({ price: price, amount: amount });
-      }
-      state.lastPrice = price;
-      renderBook();
-      $("ord-status").textContent = "Preview " + state.orderSide.toUpperCase() + " order added: " + amount + " VEY @ $" + price.toFixed(4) + " USDC (local preview).";
     });
 
     window.addEventListener("message", (ev) => {

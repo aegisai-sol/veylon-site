@@ -109,7 +109,7 @@ const CMP_ROWS = [
 ];
 const CMP_TAG_TONE = {LIVE: 'cg', EARLY: 'cy', PREVIEW: 'cy'};
 const CMP_SOURCES = [
-  ['Veylon Whitepaper v3.0.3.2', 'whitepaper.html'],
+  ['Veylon Whitepaper v3.0.9', 'whitepaper.html'],
   ['Veylon live genesis & explorer', 'explorer.html'],
   ['Bitcoin: BIP-360 & Core audit', 'https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki'],
   ['Ethereum: roadmap & PeerDAS', 'https://ethereum.org/en/roadmap/'],

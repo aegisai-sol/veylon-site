@@ -350,7 +350,7 @@
   });
 })();
 
-// ── Live Market Orderbook feed inside VeilOS Market window (v3.0.3.2) ──
+// ── Live Market Orderbook feed inside VeilOS Market window (v3.0.9) ──
 (function () {
   "use strict";
   async function loadVeilosLiveMarket() {
@@ -358,7 +358,7 @@
     if (!box) return;
     const net = (window.VeylonTransparency && window.VeylonTransparency.getSavedNet) ? window.VeylonTransparency.getSavedNet() : "mainnet";
     const base = (window.VeylonMesh && window.VeylonMesh.getActiveBase && window.VeylonMesh.getActiveBase(net))
-      || (net === "testnet" ? "https://veylon-test.fthelper.app" : "https://veylon.fthelper.app");
+      || (net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app");
     try {
       const r = await fetch(base + "/api/market/orders", { cache: "no-store" });
       const d = await r.json();

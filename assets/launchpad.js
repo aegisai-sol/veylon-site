@@ -3,8 +3,8 @@
 
 (function () {
   const NODES = {
-    mainnet: ['https://veylon.fthelper.app', 'https://veylon-gcp.fthelper.app'],
-    testnet: ['https://veylon-test.fthelper.app']
+    mainnet: ['https://veylon-gcp.fthelper.app'],
+    testnet: ['https://veylon-gcp.fthelper.app/testnet']
   };
 
   const state = {
@@ -686,6 +686,7 @@
       const net = document.documentElement.getAttribute('data-network') || 'mainnet';
       if (net !== state.network) {
         state.network = net;
+        applyNetworkGate();
         loadArena();
         if (state.activeTokenId) refreshDetail();
       }
@@ -693,8 +694,29 @@
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-network'] });
   }
 
+  function applyNetworkGate() {
+    const ro = state.network !== 'testnet';
+    ['lp-open-create','lp-trade-submit','lp-mint-submit','lp-burn-submit'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) { el.disabled = ro; el.title = ro ? 'Read-only on the main network. Switch to the test network to try it.' : ''; }
+    });
+    let bar = document.getElementById('lp-readonly-banner');
+    if (ro && !bar) {
+      bar = document.createElement('div');
+      bar.id = 'lp-readonly-banner';
+      bar.setAttribute('role', 'note');
+      bar.style.cssText = 'margin:12px 0;padding:12px 16px;border:1px solid #f5b94266;border-radius:10px;background:#f5b9421a;font-size:14px;line-height:1.5';
+      bar.textContent = 'Read-only preview. The main network does not settle Launchpad trades with real layer-1 transactions yet, so trading is closed here. Switch to the test network (test coins, no value) to try it.';
+      const hero = document.querySelector('.lp-hero');
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(bar, hero.nextSibling);
+    } else if (!ro && bar) {
+      bar.remove();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     wireEvents();
+    applyNetworkGate();
     loadArena();
     const tid = new URLSearchParams(location.search).get('token');
     if (tid) openDetailModal(tid);

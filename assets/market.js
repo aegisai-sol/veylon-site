@@ -1,4 +1,4 @@
-/* Veylon Live Market, OmniPay (12 Ecosystems + Card) & OmniSwap Dual-Hash HTLC (v3.0.3.2)
+/* Veylon Market test arena: OmniPay design preview & OmniSwap Dual-Hash HTLC (v3.0.9)
  * Strict CSP (0 inline handlers), 100% live node state, real WebCrypto SHA-256 + RFC BLAKE3.
  */
 (function () {
@@ -283,7 +283,7 @@
       const b = window.VeylonMesh.getActiveBase(net);
       if (b) return b;
     }
-    return net === "testnet" ? "https://veylon-test.fthelper.app" : "https://veylon.fthelper.app";
+    return net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app";
   }
 
   async function apiFetch(path, opts) {

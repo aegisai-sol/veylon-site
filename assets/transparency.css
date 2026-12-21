@@ -1,4 +1,4 @@
-/* Veylon Live Protocol Transparency & Eye-Friendly Testnet Theme (v3.0.3.3)
+/* Veylon Live Protocol Transparency & Eye-Friendly Testnet Theme (v3.0.9)
  * External stylesheet: 100% compliant with strict CSP (style-src 'self', zero inline <style>).
  */
 .vt-strip [hidden], .vt-tech[hidden], .vt-faucet-bar[hidden] { display: none !important; }
@@ -270,7 +270,7 @@ html[data-network="testnet"] .vt-mono { color: #6ee7b7; }
 .vt-ml-auto { margin-left: auto; }
 
 
-/* v3.0.3.5 - sleek collapsible single-line bar */
+/* v3.0.9 - sleek collapsible single-line bar */
 .vt-strip { margin: 8px auto 12px; padding: 0; border-radius: 14px; overflow: hidden; }
 .vt-bar { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; white-space: nowrap; min-width: 0; }
 .vt-bar:focus-visible { outline: 2px solid rgba(34, 211, 238, 0.6); outline-offset: -2px; border-radius: 14px; }
@@ -304,7 +304,7 @@ html[data-network="testnet"] .vt-pill { border-color: rgba(245, 158, 11, .45); b
 }
 
 
-/* v3.0.3.6 - Testnet is Developer Mode only */
+/* v3.0.9 - Testnet is Developer Mode only */
 html:not([data-dev="on"]) .vt-seg,
 html:not([data-dev="on"]) .vt-faucet-btn,
 html:not([data-dev="on"]) .vt-faucet-bar,
@@ -313,7 +313,7 @@ html:not([data-dev="on"]) [data-net="testnet"],
 html:not([data-dev="on"]) [data-vt-net="testnet"],
 html:not([data-dev="on"]) .dev-only { display: none !important; }
 
-/* v3.0.3.7 Strict network isolation: Dev Mode ON = Testnet only (no Mainnet controls) */
+/* v3.0.9 Strict network isolation: Dev Mode ON = Testnet only (no Mainnet controls) */
 html[data-dev="on"] :is(button,a,label,option)[data-net="mainnet"],
 html[data-dev="on"] [data-vt-net="mainnet"],
 html[data-dev="on"] .vt-seg,

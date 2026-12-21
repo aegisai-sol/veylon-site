@@ -1,4 +1,4 @@
-/* Veylon Universal Live Protocol Transparency Strip (v3.0.3.3)
+/* Veylon Universal Live Protocol Transparency Strip (v3.0.9)
  * Strict CSP (style-src 'self' — external transparency.css, zero inline <style>, zero inline handlers).
  * 100% live node data (zero fabricated numbers), Eye-Friendly Testnet Mode theme sync,
  * and Testnet-only 1-click Free tVEY Faucet (strictly hidden on Mainnet).
@@ -9,8 +9,8 @@
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || "";
   const STORAGE_NET_KEY = "veylon.transparency.net.v1";
   const DEFAULT_ENDPOINTS = {
-    mainnet: ["https://veylon.fthelper.app", "https://veylon-gcp.fthelper.app"],
-    testnet: ["https://veylon-test.fthelper.app"]
+    mainnet: ["https://veylon-gcp.fthelper.app"],
+    testnet: ["https://veylon-gcp.fthelper.app/testnet"]
   };
 
   // Testnet is a developer-only surface: regular visitors always see Mainnet.
@@ -198,9 +198,9 @@
             <div class="vt-sub">60% nodes · 40% treasury · 0% burn</div>
           </div>
           <div class="vt-card">
-            <div class="vt-label">OmniPay Liquidity Pool</div>
+            <div class="vt-label">OmniPay pool (design, not funded)</div>
             <div class="vt-val" data-vt="pool">--</div>
-            <div class="vt-sub" data-vt="pool-sub">Live on-node asset reserves</div>
+            <div class="vt-sub" data-vt="pool-sub">Read from the node; empty until a bridge exists</div>
           </div>
           <div class="vt-card">
             <div class="vt-label">VeyOracle Price</div>

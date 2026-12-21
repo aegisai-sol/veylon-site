@@ -71,8 +71,8 @@
       <div class="hg-actions">
         <button type="button" class="btn sm hg-copy" id="btn-hologate-copy" title="Copy direct #vey:// share link">Copy #vey:// Link</button>
         <div class="hg-quorum" id="hologate-quorum-badge" title="HoloGate 2-of-3 multi-node ML-DSA-65 quorum verifier">
-          <i class="dot ok" id="hg-quorum-dot" aria-hidden="true"></i>
-          <span id="hg-quorum-text">2/3 Nodes Verified &middot; ML-DSA-65 &middot; Live Mesh</span>
+          <i class="dot warn" id="hg-quorum-dot" aria-hidden="true"></i>
+          <span id="hg-quorum-text">Checking nodes&hellip;</span>
         </div>
       </div>
     </form>
@@ -322,11 +322,9 @@
             <strong class="mono" id="media-channel-name">cinema.vey</strong>
             <span class="small muted"> &middot; Decentralized Video Channel &middot; HSRS Streaming</span>
           </div>
-          <button type="button" class="btn sm" id="btn-channel-play-demo">Play Channel Preview</button>
         </div>
         <div class="toolbar">
           <label class="btn pri sm file-btn">Open Media<input type="file" id="media-file-input" accept="video/*,audio/*" multiple hidden></label>
-          <button type="button" class="btn sm" id="btn-media-demo">Play Test Sound</button>
           <button type="button" class="btn sm" id="mp-list-toggle">Up Next</button>
         </div>
         <div class="mp-layout">
@@ -439,39 +437,22 @@
             <strong class="violet-txt">0%</strong>
           </div>
           <div class="t-tile">
-            <span class="label">Last Preview Trade</span>
-            <strong class="mono" id="mkt-ticker">$0.0420</strong>
+            <span class="label">Last trade</span>
+            <strong class="mono" id="mkt-ticker">no trades yet</strong>
           </div>
         </div>
 
-        <p class="notice-sm">
-          <strong>Honest status:</strong> P2P Orderbook &amp; HTLC Escrow runs in <code>veylon-capsules</code> (ML-DSA-65 signed). Live RPC settlement is pending; orders below run in local preview mode.
-        </p>
+        <p class="notice-sm"><strong>Status: test arena.</strong> There are no real orders and no prices. Orders are not yet signed or escrowed on layer 1, so the main network does not accept them. Open the Market page to try the flow with test coins.</p>
 
         <div class="market-grid">
           <div class="book-col">
-            <div class="book-head"><span>Price (USDC)</span><span>Size (VEY)</span><span>Side</span></div>
+            <div class="book-head"><span>Price</span><span>Size (VEY)</span><span>Side</span></div>
             <div class="book-rows" id="mkt-asks"></div>
             <div class="book-mid mono" id="mkt-spread">Spread: $0.0010</div>
             <div class="book-rows" id="mkt-bids"></div>
           </div>
 
-          <form class="order-form" id="mkt-order-form">
-            <div class="side-toggle">
-              <button type="button" class="side-btn on buy" data-side="buy" id="side-buy">Buy VEY</button>
-              <button type="button" class="side-btn sell" data-side="sell" id="side-sell">Sell VEY</button>
-            </div>
-            <label class="field">
-              <span>Limit Price (USDC)</span>
-              <input type="number" id="ord-price" step="0.0005" min="0.0001" value="0.0420" required>
-            </label>
-            <label class="field">
-              <span>Amount (VEY)</span>
-              <input type="number" id="ord-amount" step="10" min="1" value="250" required>
-            </label>
-            <button type="submit" class="btn pri full">Place Preview Limit Order</button>
-            <div class="small muted" id="ord-status">Zero upfront capital required &mdash; pure P2P orderbook price discovery.</div>
-          </form>
+          <div class="order-form"><a class="btn pri full" href="../market.html">Open the Market test arena</a></div>
         </div>
       </div>
     </section>
@@ -783,7 +764,7 @@
     </button>
   </nav>
 
-  <script src="./veylon-mesh.js"></script>
+  <script src="../assets/veylon-mesh.js"></script>
   <script src="./veilos.js?v=3.0.9" defer></script>
   <script src="./veilos-holo.js" defer></script>
   <script src="./veilos-media.js" defer></script>

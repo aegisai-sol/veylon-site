@@ -205,7 +205,7 @@
         init: (opts && opts.init) || {}
       });
     }
-    const base = net === "testnet" ? "https://veylon-test.fthelper.app" : "https://veylon.fthelper.app";
+    const base = net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app";
     const r = await fetch(base + path, (opts && opts.init) || {});
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || "HTTP " + r.status);

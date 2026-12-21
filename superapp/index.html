@@ -73,7 +73,7 @@
           </div>
           <h1 data-i18n="heroTitle">One Post-Quantum SuperApp for Every Device</h1>
           <p class="lead" data-i18n="heroLead">
-            Four clear tabs everywhere — Wallet, Network, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.
+            Five tabs everywhere: Wallet, Network, VeilOS, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.
           </p>
         </div>
       </div>
@@ -86,59 +86,16 @@
         <span class="pill live">Keys stay on device</span>
       </div>
 
-      <article class="card" id="wallet-actions-card">
-        <div class="card-head">
-          <h3 data-i18n="walletManageTitle">Wallet Manager</h3>
-          <span class="pill ok" id="active-wallet-badge">Main Wallet</span>
-        </div>
-        <div class="row actions">
-          <button type="button" class="btn pri" id="btn-wallet-new" data-i18n="newWalletBtn">+ New Wallet</button>
-          <button type="button" class="btn sec" id="btn-wallet-restore" data-i18n="restoreWalletBtn">Restore Wallet</button>
-          <button type="button" class="btn sec" id="btn-wallet-switch" data-i18n="switchWalletBtn">Switch Wallet</button>
-        </div>
-
-        <form id="wallet-new-panel" class="form" hidden>
-          <label for="wallet-new-name">Wallet name (optional)</label>
-          <div class="inline-form">
-            <input id="wallet-new-name" type="text" placeholder="Main Wallet" autocomplete="off">
-            <button type="submit" class="btn pri">Create &amp; Open</button>
-          </div>
-          <p class="mut small">Creates a new encrypted post-quantum wallet profile and opens the local WASM device wallet.</p>
-        </form>
-
-        <form id="wallet-restore-panel" class="form" hidden>
-          <label for="wallet-restore-name">Restored wallet label (optional)</label>
-          <input id="wallet-restore-name" type="text" placeholder="Restored Wallet" autocomplete="off">
-          <p class="mut small">Restore safely using your 24-word / 64-char recovery key inside the local WASM wallet (keys never leave your device).</p>
-          <div class="row actions">
-            <button type="submit" class="btn pri">Continue to Local Restore</button>
-          </div>
-        </form>
-
-        <div id="wallet-switch-panel" class="form" hidden>
-          <p class="mut small">Select a saved wallet profile on this device:</p>
-          <div id="wallet-profile-list" class="row actions"></div>
-        </div>
-      </article>
-
       <div class="grid two">
-        <article class="card hl">
+        <article class="card hl" style="grid-column:1/-1">
           <div class="card-head">
-            <h3 data-i18n="wasmWalletTitle">Local WASM Wallet (Web &amp; iPhone PWA)</h3>
-            <span class="pill ok">Ready</span>
+            <h3 data-i18n="wasmWalletTitle">Wallet</h3>
+            <a class="btn sec sm" href="../app/index.html">Open full screen</a>
           </div>
           <p class="mut small" data-i18n="wasmWalletDesc">
-            Generate or restore your 24-word ML-DSA-65 + ML-KEM-768 wallet directly in this browser or installed iPhone Home Screen app. Private keys never leave your device.
+            The same wallet as the Veylon web app: ML-DSA-65 keys are created and kept on this device and never sent anywhere.
           </p>
-          <div class="metrics">
-            <div><span data-i18n="sigScheme">Signatures</span><strong>ML-DSA-65</strong></div>
-            <div><span data-i18n="encScheme">Key Exchange</span><strong>ML-KEM-768</strong></div>
-            <div><span data-i18n="walletStorage">Chain Storage</span><strong>~2.0 MB (Light)</strong></div>
-          </div>
-          <div class="row actions">
-            <a class="btn pri" href="../app/index.html" data-i18n="openWalletBtn">Open Full Device Wallet</a>
-            <button type="button" class="btn sec" data-tab-link="tools" data-i18n="openVaultBtn">Open Quantum Vault</button>
-          </div>
+          <iframe id="wallet-frame" class="veilos-embed" src="../app/index.html" title="Veylon wallet"></iframe>
         </article>
 
         <article class="card">
@@ -313,7 +270,7 @@
     <section id="panel-settings" class="pane" aria-label="Settings">
       <div class="sec-h">
         <h2 data-i18n="settingsHead">Settings, Language &amp; Install</h2>
-        <span class="pill ok">v3.0.2</span>
+        <span class="pill ok">v3.0.9</span>
       </div>
 
       <div class="grid two">
@@ -363,7 +320,7 @@
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./veylon-mesh.js"></script>
+  <script src="../assets/veylon-mesh.js"></script>
   <script src="./app.js"></script>
   <script src="../assets/transparency.js?v=3.0.9" defer></script>
 </body>

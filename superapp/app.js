@@ -2,8 +2,8 @@
   "use strict";
 
   const BOOTSTRAP_SEEDS = {
-    mainnet: ["https://veylon.fthelper.app", "https://veylon-gcp.fthelper.app"],
-    testnet: ["https://veylon-test.fthelper.app"]
+    mainnet: ["https://veylon-gcp.fthelper.app"],
+    testnet: ["https://veylon-gcp.fthelper.app/testnet"]
   };
 
   const I18N = {
@@ -17,7 +17,7 @@
       tabTools: "Tools",
       tabSettings: "Settings",
       heroTitle: "One Post-Quantum SuperApp for Every Device",
-      heroLead: "Four clear tabs everywhere — Wallet, Network, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.",
+      heroLead: "Five tabs everywhere: Wallet, Network, VeilOS, Tools, Settings. Your keys stay on your device, public doors are discovered dynamically from /api/peers, and exact blockchain disk space is always visible.",
       walletHead: "Post-Quantum Wallet",
       wasmWalletTitle: "Local WASM Wallet (Web & iPhone PWA)",
       wasmWalletDesc: "Generate or restore your 24-word ML-DSA-65 + ML-KEM-768 wallet directly in this browser or installed iPhone Home Screen app. Private keys never leave your device.",
@@ -517,109 +517,6 @@
   applyLang(state.lang);
   buildVaultJson();
   updateCapsule();
-
-  // Always-visible Wallet Manager (+ New Wallet, Restore Wallet, Switch Wallet)
-  const WALLET_PROFILES_KEY = "veylon.wallets.v1";
-  const ACTIVE_WALLET_KEY = "veylon.activeWallet.v1";
-
-  function loadWalletProfiles() {
-    try {
-      const raw = localStorage.getItem(WALLET_PROFILES_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(parsed) && parsed.length) return parsed;
-    } catch (_) {}
-    return [{ id: "main-wallet", name: "Main Wallet" }];
-  }
-
-  function saveWalletProfiles(list) {
-    try { localStorage.setItem(WALLET_PROFILES_KEY, JSON.stringify(list)); } catch (_) {}
-  }
-
-  function getActiveWalletId(list) {
-    try {
-      const cur = localStorage.getItem(ACTIVE_WALLET_KEY);
-      if (cur && list.some((w) => w.id === cur)) return cur;
-    } catch (_) {}
-    return list[0].id;
-  }
-
-  function renderWalletManager() {
-    const profiles = loadWalletProfiles();
-    const activeId = getActiveWalletId(profiles);
-    const active = profiles.find((w) => w.id === activeId) || profiles[0];
-    if ($("active-wallet-badge")) $("active-wallet-badge").textContent = active.name;
-    const listEl = $("wallet-profile-list");
-    if (listEl) {
-      listEl.textContent = "";
-      profiles.forEach((w) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = w.id === activeId ? "btn pri" : "btn sec";
-        btn.textContent = w.id === activeId ? w.name + " (active)" : w.name;
-        btn.addEventListener("click", () => {
-          try { localStorage.setItem(ACTIVE_WALLET_KEY, w.id); } catch (_) {}
-          renderWalletManager();
-          if ($("wallet-switch-panel")) $("wallet-switch-panel").hidden = true;
-          showToast("Switched active wallet to " + w.name);
-        });
-        listEl.appendChild(btn);
-      });
-    }
-  }
-
-  function toggleWalletPanel(panelId) {
-    ["wallet-new-panel", "wallet-restore-panel", "wallet-switch-panel"].forEach((id) => {
-      const el = $(id);
-      if (!el) return;
-      el.hidden = id === panelId ? !el.hidden : true;
-    });
-  }
-
-  if ($("btn-wallet-new")) {
-    $("btn-wallet-new").addEventListener("click", () => toggleWalletPanel("wallet-new-panel"));
-  }
-  if ($("btn-wallet-restore")) {
-    $("btn-wallet-restore").addEventListener("click", () => toggleWalletPanel("wallet-restore-panel"));
-  }
-  if ($("btn-wallet-switch")) {
-    $("btn-wallet-switch").addEventListener("click", () => {
-      renderWalletManager();
-      toggleWalletPanel("wallet-switch-panel");
-    });
-  }
-  if ($("wallet-new-panel")) {
-    $("wallet-new-panel").addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const profiles = loadWalletProfiles();
-      const rawName = ($("wallet-new-name") && $("wallet-new-name").value.trim()) || ("Wallet " + (profiles.length + 1));
-      const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("wallet-" + (profiles.length + 1));
-      const id = profiles.some((w) => w.id === slug) ? slug + "-" + (profiles.length + 1) : slug;
-      profiles.push({ id: id, name: rawName });
-      saveWalletProfiles(profiles);
-      try { localStorage.setItem(ACTIVE_WALLET_KEY, id); } catch (_) {}
-      renderWalletManager();
-      $("wallet-new-panel").hidden = true;
-      showToast("Created wallet profile: " + rawName);
-      window.location.href = "../app/index.html#new";
-    });
-  }
-  if ($("wallet-restore-panel")) {
-    $("wallet-restore-panel").addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const profiles = loadWalletProfiles();
-      const rawName = ($("wallet-restore-name") && $("wallet-restore-name").value.trim()) || ("Restored Wallet " + (profiles.length + 1));
-      const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("restored-" + (profiles.length + 1));
-      const id = profiles.some((w) => w.id === slug) ? slug + "-" + (profiles.length + 1) : slug;
-      profiles.push({ id: id, name: rawName });
-      saveWalletProfiles(profiles);
-      try { localStorage.setItem(ACTIVE_WALLET_KEY, id); } catch (_) {}
-      renderWalletManager();
-      $("wallet-restore-panel").hidden = true;
-      showToast("Opening local device wallet to restore: " + rawName);
-      window.location.href = "../app/index.html#restore";
-    });
-  }
-  renderWalletManager();
 
   syncNetwork(false);
 })();

@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Veylon Market — Live P2P Orderbook, OmniPay (12 Chains + Card) &amp; Atomic Swaps</title>
-  <meta name="description" content="Trade VEY and .vey domains peer-to-peer with real Dual-Hash (SHA-256 + BLAKE3) HTLC atomic swaps across 12 blockchain ecosystems and non-custodial card on-ramps.">
+  <title>Veylon Market — Test Arena: Orderbook and Atomic Swap Design</title>
+  <meta name="description" content="Test arena for peer-to-peer orders and Dual-Hash (SHA-256 + BLAKE3) HTLC atomic swaps. Read-only on the main network; works with test coins on the test network. No card payments, no listings.">
   <meta name="theme-color" content="#120A2E">
   <link rel="icon" type="image/png" href="./assets/logo-192.png">
   <link rel="apple-touch-icon" href="./assets/logo-512.png">
@@ -81,14 +81,14 @@
     <section class="mk-hero">
       <img src="./assets/logo-512.png" alt="Veylon official logo">
       <div>
-        <h1>Veylon Live Market &amp; OmniPay</h1>
-        <p>Buy or sell <strong>VEY</strong> and <strong>.vey domains</strong> directly peer-to-peer with zero intermediaries. Pay across <strong>12 blockchain ecosystems</strong> or via licensed non-custodial card on-ramps using real Dual-Hash (SHA-256 + BLAKE3) atomic escrow.</p>
+        <h1>Veylon Market (test arena)</h1>
+        <p><strong>Status: testnet / design.</strong> On the main network this page is a read-only preview: orders and swaps are not yet signed or escrowed on layer 1, so the node refuses to take them. On the test network you can try the flow with test coins that have no value. Card payments and outside-chain payments are <strong>not integrated</strong>.</p>
       </div>
     </section>
 
     <div class="mk-tabs" role="tablist" aria-label="Market sections">
-      <button type="button" class="mk-tab active" data-mk-tab="orders">1. Live P2P Orderbook</button>
-      <button type="button" class="mk-tab" data-mk-tab="omnipay">2. OmniPay Checkout (12 Chains + Card)</button>
+      <button type="button" class="mk-tab active" data-mk-tab="orders">1. P2P Orderbook (test)</button>
+      <button type="button" class="mk-tab" data-mk-tab="omnipay">2. OmniPay (design, not integrated)</button>
       <button type="button" class="mk-tab" data-mk-tab="swap">3. P2P Atomic Swap (HTLC)</button>
     </div>
 
@@ -169,8 +169,8 @@
     <!-- TAB 2: OMNIPAY CHECKOUT (ALL 12 ECOSYSTEMS + CARD) -->
     <section data-mk-panel="omnipay" hidden>
       <div class="mk-card">
-        <h2>OmniPay Checkout — Pay with Any of 12 Ecosystems or Card</h2>
-        <p class="mk-lead">Pick your chain and token, enter your wallet address for live validation, and lock a real non-custodial Dual-Hash HTLC on the Veylon node.</p>
+        <h2>OmniPay: design preview, not integrated</h2>
+        <p class="mk-lead">Shows how an outside-chain payment would lock a Dual-Hash HTLC. No relayer, bridge, liquidity or card provider exists yet, so nothing here moves real money.</p>
 
         <div class="mk-chain-grid" id="pay-chain-grid" role="group" aria-label="Select blockchain ecosystem"></div>
 
@@ -186,13 +186,7 @@
         </div>
 
         <div id="pay-card-box" class="mk-card-box" hidden>
-          <strong>Honest Card / Apple Pay / Google Pay Notice:</strong> Veylon is 100% non-custodial and never touches your card details. Buy USDC directly to your own wallet through a licensed provider below, then click <em>Generate Lock &amp; Start Checkout</em> to settle USDC &rarr; VEY atomically via HTLC.
-          <div class="mk-onramp-links">
-            <a href="https://www.moonpay.com/buy/usdc" target="_blank" rel="noopener noreferrer">MoonPay (USDC)</a>
-            <a href="https://global.transak.com/?cryptoCurrencyCode=USDC" target="_blank" rel="noopener noreferrer">Transak (USDC)</a>
-            <a href="https://www.coinbase.com/buy-usdc" target="_blank" rel="noopener noreferrer">Coinbase Onramp (USDC)</a>
-          </div>
-        </div>
+          <strong>Card / Apple Pay / Google Pay: not integrated.</strong> Veylon has no card provider and takes no card details. No price, return or listing is promised.</div>
 
         <div class="mk-row-2">
           <div class="mk-field">

@@ -10,12 +10,10 @@
     "genesis": "dev/testnet-v3-genesis.json",
     "genesis_hash": "d3dce4f93a748afa8ca4cda924dc7813713688b734aa5d711b5031ad946943dd",
     "endpoints": [
-      "https://veylon-test.fthelper.app",
-      "https://veylon-test-2.fthelper.app"
+      "https://veylon-gcp.fthelper.app/testnet"
     ],
     "seeds": [
-      "wss://veylon-test.fthelper.app/p2p/ws",
-      "wss://veylon-test-2.fthelper.app/p2p/ws"
+      "wss://veylon-gcp.fthelper.app/testnet/p2p/ws"
     ],
     "note": "Test coins have no value. No uptime promise; the test chain can be reset. Testnet v2 was retired on 2026-12-15.",
     "local_endpoints": [
@@ -29,7 +27,7 @@
     "id": "mainnet",
     "chain_id": "veylon-mainnet",
     "status": "live",
-    "label": "MAINNET v2.0.0 (genesis 2026-12-12 10:12 UTC / 12:12 EET)",
+    "label": "MAINNET (genesis 2026-12-12 10:12 UTC / 12:12 EET)",
     "warning": "real value",
     "address_prefix": "vey1",
     "rpc_port": 9545,
@@ -63,7 +61,7 @@
     "launch_time_ms": 1797070320000,
     "genesis_time_ms": 1797070320000,
     "mainnet_genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-    "version": "2.0.0",
+    "version": "3.0.9",
     "shielded_enabled": true,
     "evm_enabled": true,
     "bridges_enabled": true,
@@ -95,14 +93,14 @@
       "external human security audit of shielded / EVM / bridges / HTLC"
     ],
     "proof_system": "veylon-stark-v2-rp128",
-    "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://veylon.fthelper.app and the node syncs over plain HTTPS.",
+    "firewall_note": "If WebSocket (wss) is blocked, add --bootnode https://veylon-gcp.fthelper.app and the node syncs over plain HTTPS.",
     "seeds_updated_utc": "2026-12-20T01:46:54Z",
     "pq_seed_envelope": "seeds.pq.json",
     "seed_signing_pubkey": "scripts/seed-pubkey.txt"
   },
   "release": {
-    "tag": "v3.0.2",
-    "version": "3.0.2",
+    "tag": "v3.0.9",
+    "version": "3.0.9",
     "base": "downloads/",
     "manifest": "downloads/release-manifest.json",
     "checksums": "downloads/SHA256SUMS.txt",
@@ -115,7 +113,7 @@
   "whitepaper": {
     "html": "whitepaper.html",
     "pdf": "Veylon-Whitepaper-v3.0.3.2.pdf",
-    "version": "2.0.0",
+    "version": "3.0.3",
     "revision": "2026-12-12"
   },
   "pq_signature": {

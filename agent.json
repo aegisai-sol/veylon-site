@@ -9,16 +9,16 @@
    "coins_have_value": false,
    "public_seed_nodes_online": true,
    "note": "Test coins have no value. No uptime promise; the test chain can be reset. Testnet v2 was retired on 2026-12-15.",
-   "public_rpc": "https://veylon-test.fthelper.app",
+   "public_rpc": "https://veylon-gcp.fthelper.app/testnet",
    "public_rpc_endpoints": [
-    "https://veylon-test.fthelper.app"
+    "https://veylon-gcp.fthelper.app/testnet"
    ]
   },
   "mainnet": {
    "status": "live",
    "launch_date": "2026-12-12T10:12:00Z",
    "genesis_hash": "0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0",
-   "note": "External audit: on the roadmap (see review.html). The chain grows only while miners run. Use the latest apps (3.0.2): versions older than 2.5.0 no longer follow the chain since short names were switched on at block 10,080.",
+   "note": "External audit: on the roadmap (see review.html). The chain grows only while miners run. Use the latest apps (3.0.9): versions older than 2.5.0 no longer follow the chain since short names were switched on at block 10,080.",
    "seed_list": "seedlist-mainnet.json"
   }
  },
@@ -33,7 +33,7 @@
    "target_block_s": 5,
    "blocks": "on demand",
    "base_units_per_vey": 1000000000,
-   "default_api": "https://veylon-test.fthelper.app"
+   "default_api": "https://veylon-gcp.fthelper.app/testnet"
   },
   {
    "id": "mainnet",
@@ -199,10 +199,10 @@
   ]
  },
  "downloads": {
-  "version": "3.0.2",
+  "version": "3.0.9",
   "manifest": "downloads/updates.json",
   "checksums": "downloads/SHA256SUMS-apps.txt"
  },
  "docs": "docs.html#agents",
- "note_testnet": "CLI wallet against the public testnet: veylon-wallet --network testnet-v3 --rpc https://veylon-test.fthelper.app"
+ "note_testnet": "CLI wallet against the public testnet: veylon-wallet --network testnet-v3 --rpc https://veylon-gcp.fthelper.app/testnet"
 }
