@@ -76,6 +76,40 @@
   $("mp-full").addEventListener("click", () => { const el = $("mp-drop"); const fn = el.requestFullscreen || el.webkitRequestFullscreen || v.webkitEnterFullscreen; if (fn) fn.call(fn === v.webkitEnterFullscreen ? v : el); });
   $("mp-list-toggle").addEventListener("click", () => document.querySelector(".mp-layout").classList.toggle("nolist"));
   if (window.innerWidth < 900) document.querySelector(".mp-layout").classList.add("nolist");
+  $("mp-prev").addEventListener("click", () => { if (v.currentTime > 4 || idx <= 0) v.currentTime = 0; else play(idx - 1); });
+  $("mp-next").addEventListener("click", () => { if (idx + 1 < queue.length) play(idx + 1); });
+
+  // Play a decrypted blob (from My Files) in this player: it joins the playlist.
+  function playBlob(blob, name, audio) {
+    const url = URL.createObjectURL(blob);
+    queue.push({ name: name || "Holographic media", url: url, audio: !!audio });
+    play(queue.length - 1);
+    v.play().catch(() => { $("mp-title").textContent = (name || "Media") + " \u00B7 tap \u25B6 to start"; });
+  }
+  // My Files: list the encrypted audio and video files and play one (decrypted in memory only).
+  const pick = $("mp-pick");
+  function renderPick() {
+    pick.textContent = "";
+    const h = window.VeilosHolo;
+    const items = h ? h.userBlobs().filter((b) => { const k = b.kind || ""; return k === "video" || k === "audio" || /^(audio|video)\//.test(b.mime_type || ""); }) : [];
+    if (!items.length) { const d = document.createElement("div"); d.className = "small muted"; d.textContent = "No audio or video files yet. Upload one from the desktop (+ Upload File)."; pick.appendChild(d); return; }
+    items.forEach((m) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "doc-pick-item";
+      b.textContent = ((m.kind === "audio" || /^audio\//.test(m.mime_type || "")) ? "\uD83C\uDFB5 " : "\uD83C\uDFAC ") + m.filename + " \u00B7 " + (window.VeilOS ? window.VeilOS.formatBytes(m.size_bytes || 0) : "");
+      b.addEventListener("click", async () => {
+        try {
+          $("mp-title").textContent = "Decrypting " + m.filename + " \u2026";
+          const entry = await h.fetchBlob(m);
+          pick.classList.add("hidden");
+          playBlob(entry.blob, m.filename, m.kind === "audio" || /^audio\//.test(m.mime_type || ""));
+        } catch (err) { $("mp-title").textContent = "Could not open: " + (err && err.message || err); }
+      });
+      pick.appendChild(b);
+    });
+  }
+  $("mp-files-btn").addEventListener("click", () => { pick.classList.toggle("hidden"); if (!pick.classList.contains("hidden")) renderPick(); });
+  window.addEventListener("veilos:holo-synced", () => { if (!pick.classList.contains("hidden")) renderPick(); });
+  window.VeilosPlayer = { playBlob: playBlob };
   renderQueue();
 })();
 

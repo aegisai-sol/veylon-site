@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data: https:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob:; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data: https:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob: https: http://127.0.0.1:* http://localhost:*; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0B0618">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./veilos.css?v=3.0.10">
+  <link rel="stylesheet" href="./veilos-shell.css?v=3.0.11.2">
   <link rel="stylesheet" href="../assets/dev-light.css?v=3.0.10">
   <script src="../assets/devmode-boot.js?v=3.0.10"></script>
   <link rel="stylesheet" href="../assets/transparency.css?v=3.0.10">
@@ -178,7 +179,7 @@
         <button type="button" class="vd-icon" data-vd-open="market">
           <span class="vd-ico-badge warn">&#9878;</span>
           <span class="vd-ico-label">Market</span>
-          <span class="vd-ico-sub">VEY P2P &amp; 60/40</span>
+          <span class="vd-ico-sub">VEY P2P &amp; Treasury</span>
         </button>
       </div>
 
@@ -325,8 +326,10 @@
         </div>
         <div class="toolbar">
           <label class="btn pri sm file-btn">Open Media<input type="file" id="media-file-input" accept="video/*,audio/*" multiple hidden></label>
+          <button type="button" class="btn sm" id="mp-files-btn">My Files</button>
           <button type="button" class="btn sm" id="mp-list-toggle">Up Next</button>
         </div>
+        <div class="doc-pick hidden" id="mp-pick" aria-label="Your audio and video files"></div>
         <div class="mp-layout">
           <div class="mp-main">
             <div class="player-shell" id="mp-drop">
@@ -344,9 +347,11 @@
               <span class="mono small" id="mp-dur">0:00</span>
             </div>
             <div class="mp-controls">
+              <button type="button" class="mp-btn" id="mp-prev" title="Previous">&#9198;</button>
               <button type="button" class="mp-btn" id="mp-back" title="Back 10 seconds">-10</button>
               <button type="button" class="mp-btn mp-play" id="mp-play" title="Play or pause">&#9654;</button>
               <button type="button" class="mp-btn" id="mp-fwd" title="Forward 10 seconds">+10</button>
+              <button type="button" class="mp-btn" id="mp-next" title="Next">&#9197;</button>
               <button type="button" class="mp-btn" id="mp-mute" title="Mute">&#128266;</button>
               <input type="range" id="mp-vol" min="0" max="1" step="0.05" value="1" aria-label="Volume">
               <select id="mp-speed" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
@@ -372,7 +377,7 @@
         <div class="win-title">
           <span class="win-dot ok"></span>
           <strong>Reader</strong>
-          <span class="tag">PDF, MD, TXT</span>
+          <span class="tag">Any file &middot; view, edit, delete</span>
         </div>
         <div class="win-actions">
           <button type="button" class="win-btn" data-max="win-docs" title="Toggle expand">&#9633;</button>
@@ -382,12 +387,22 @@
       <div class="win-body">
         <div class="toolbar">
           <label class="btn pri sm file-btn">
-            Open Document
-            <input type="file" id="doc-file-input" accept=".pdf,.md,.txt,.json,text/plain,application/pdf" hidden>
+            Open file
+            <input type="file" id="doc-file-input" hidden>
           </label>
+          <button type="button" class="btn sm" id="doc-files-btn">My Files</button>
           <button type="button" class="btn sm" data-doc-preset="arch">Welcome Guide</button>
           <button type="button" class="btn sm" data-doc-preset="econ">How VEY Works</button>
         </div>
+        <div class="toolbar doc-actions" id="doc-actions">
+          <button type="button" class="btn sm hidden" id="doc-edit">Edit</button>
+          <button type="button" class="btn pri sm hidden" id="doc-save">Save to network</button>
+          <button type="button" class="btn sm hidden" id="doc-cancel">Cancel</button>
+          <button type="button" class="btn sm hidden" id="doc-download">Download</button>
+          <button type="button" class="btn sm hidden" id="doc-delete">Delete</button>
+          <span class="small muted" id="doc-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="doc-pick hidden" id="doc-pick" aria-label="Your files"></div>
 
         <div class="doc-meta" id="doc-title-bar">VeilOS Holographic L2/L3 Architecture</div>
         <div class="doc-viewer" id="doc-viewer"></div>
@@ -395,8 +410,8 @@
       </div>
     </section>
 
-    <!-- WINDOW 4: VEY Market & 60/40 Treasury -->
-    <section class="win" id="win-market" data-app="market" aria-label="VEY Market and 60/40 Treasury">
+    <!-- WINDOW 4: VEY Market -->
+    <section class="win" id="win-market" data-app="market" aria-label="VEY Market and Genesis Treasury">
       <div class="win-bar" data-drag="win-market">
         <div class="win-title">
           <span class="win-dot warn"></span>
@@ -425,16 +440,16 @@
       
         <div class="treasury-strip">
           <div class="t-tile">
-            <span class="label">Swarm &amp; PoR Nodes</span>
-            <strong class="ok-txt">60%</strong>
+            <span class="label">Storage nodes share</span>
+            <strong class="ok-txt">design only</strong>
           </div>
           <div class="t-tile">
-            <span class="label">Protocol Treasury</span>
-            <strong class="cyan-txt">40%</strong>
+            <span class="label">Genesis Treasury</span>
+            <strong class="cyan-txt">domains 100%</strong>
           </div>
           <div class="t-tile">
-            <span class="label">Burn Rate</span>
-            <strong class="violet-txt">0%</strong>
+            <span class="label">L1 VEY burn</span>
+            <strong class="violet-txt">never</strong>
           </div>
           <div class="t-tile">
             <span class="label">Last trade</span>
@@ -765,11 +780,13 @@
   </nav>
 
   <script src="../assets/veylon-mesh.js"></script>
-  <script src="./veilos.js?v=3.0.10" defer></script>
+  <script src="./veilos.js?v=3.0.11.2" defer></script>
   <script src="./veilos-holo.js" defer></script>
-  <script src="./veilos-media.js" defer></script>
+  <script src="./veilos-media.js?v=3.0.11.2" defer></script>
+  <script src="./veilos-reader.js?v=3.0.11.2" defer></script>
   <script src="./veilos-hologate.js" defer></script>
   <script src="./veilos-crosschain.js" defer></script>
-  <script src="../assets/transparency.js?v=3.0.10" defer></script>
+  <script src="./veilos-shell.js?v=3.0.11.2" defer></script>
+  <script src="../assets/transparency.js?v=3.0.11" defer></script>
 </body>
 </html>

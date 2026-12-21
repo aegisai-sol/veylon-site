@@ -46,12 +46,13 @@
     econ: {
       title: "How VEY Works.md",
       body: [
-        "VEY PROTOCOL ECONOMICS (GENESIS LOCKED, 0% PREMINE, 0% BURN)",
+        "VEY PROTOCOL ECONOMICS (GENESIS LOCKED, 0% PREMINE)",
         "------------------------------------------------------------",
-        "Fee Distribution for VeilFS Pinning, Names, Hosting & Creator Channels:",
-        "  - 60% -> Storage Nodes & Watch-to-Carry Swarm (verified by 64B SamplingPoR)",
-        "  - 40% -> Public Protocol Treasury (auditable liquidity & ecosystem reserve)",
-        "  -  0% -> Burn (disabled by owner policy)",
+        "What is live and what is design (testnet first, nothing is audited):",
+        "  - Domain payments (L1): 100% go to the Genesis Treasury. L1 VEY is never burned.",
+        "  - Pool trading fee (DEX, testnet code, not live): 0.30% per swap, 1/6 of the fee growth is minted as pool shares to the Genesis Treasury.",
+        "  - Storage-node reward split for VeilFS pinning: design only, no percentage is decided or live.",
+        "  - Burn happens only in VRC-1 tokens where the creator chose it.",
         "",
         "Zero-Capital Price Discovery (P2P Orderbook + HTLC Escrow):",
         "  - BuyVey / SellVey limit orders signed with ML-DSA-65 (FIPS 204).",
@@ -143,7 +144,7 @@
           dot.className = "dot ok";
           heightEl.textContent = "Height #" + h;
           peersEl.textContent = "Peers " + p + " \u00b7 Mesh " + raced.discoveredCount;
-          $("live-status-pill").title = "Global Mesh · Connected (" + (cfg.id === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ", " + raced.healthyCount + "/" + raced.triedCount + " healthy, " + raced.latencyMs + "ms)";
+          $("live-status-pill").title = "Global Mesh · Connected (" + (state.net === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ", " + raced.healthyCount + "/" + raced.triedCount + " healthy, " + raced.latencyMs + "ms)";
           return;
         }
       } catch (_) {}
@@ -158,7 +159,7 @@
         dot.className = "dot ok";
         heightEl.textContent = "Height #" + h;
         peersEl.textContent = "Peers " + p;
-        $("live-status-pill").title = "Global Mesh · Connected (" + (cfg.id === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ")";
+        $("live-status-pill").title = "Global Mesh · Connected (" + (state.net === "testnet" ? "Veylon Testnet" : "Veylon Mainnet") + ")";
         return;
       } catch (_) {
         // try next endpoint
@@ -188,6 +189,7 @@
   }
 
   function activateApp(appKey) {
+    if (window.VeilShell && window.VeilShell.ready) { state.activeApp = appKey; if (appKey === "desktop") { window.VeilShell.showDesktop(); } else { window.VeilShell.open(appKey); } return; }
     state.activeApp = appKey;
     const vd = $("virtual-desktop");
     const isDesktop = appKey === "desktop";
@@ -478,6 +480,8 @@
     document.querySelectorAll(".net-btn").forEach((b) => {
       b.classList.toggle("on", b.dataset.net === "testnet");
     });
+    // the badges must say Testnet too, not only the top bar
+    ["vd-net-badge", "veyfs-net-tag"].forEach((id) => { const el = $(id); if (el) el.textContent = "Testnet"; });
   }
 
   document.querySelectorAll("[data-close-win]").forEach((btn) => {
@@ -496,6 +500,11 @@
     showAnchorReceipt: showAnchor,
     playMediaBlob: function (blob, meta) {
       activateApp("media");
+      if (window.VeilosPlayer) {
+        const mm = meta || {};
+        window.VeilosPlayer.playBlob(blob, mm.filename, mm.kind === "audio" || /^audio\//.test(mm.mime_type || blob.type || ""));
+        return;
+      }
       const video = $("hsrs-video");
       if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
       state.mediaUrl = URL.createObjectURL(blob);

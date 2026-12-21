@@ -1,7 +1,7 @@
 {
   "name": "VeilOS — Veylon Post-Quantum L3 Desktop",
   "short_name": "VeilOS",
-  "description": "Decentralized Post-Quantum L3 Desktop: VeyFS Explorer, HSRS Media Player, PQ Document Reader, and 60/40 VEY Treasury.",
+  "description": "Decentralized Post-Quantum L3 Desktop: VeyFS Explorer, HSRS Media Player, PQ Document Reader, and the VEY Genesis Treasury view.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

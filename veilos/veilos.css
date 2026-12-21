@@ -494,7 +494,7 @@ input[type="range"] {
   background: #ffffff;
 }
 
-/* Market & 60/40 Treasury */
+/* Market & Treasury */
 .treasury-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -195,7 +195,7 @@
           <div class="vt-card">
             <div class="vt-label">Protocol Treasury</div>
             <div class="vt-val" data-vt="treasury">--</div>
-            <div class="vt-sub">60% nodes · 40% treasury · 0% burn</div>
+            <div class="vt-sub">Read from the node · rule: no L1 VEY is ever burned</div>
           </div>
           <div class="vt-card">
             <div class="vt-label">OmniPay pool (design, not funded)</div>
@@ -285,8 +285,8 @@
 
         const orc = data.oracle || {};
         if (orc.status === "live" && typeof orc.vwap_usd === "number") {
-          q("oracle").textContent = "$" + fmtNum(orc.vwap_usd, 4);
-          q("oracle-sub").textContent = fmtInt(orc.trades_24h) + " trades (24h) · Floor " + (typeof orc.pool_floor_usd === "number" ? "$" + fmtNum(orc.pool_floor_usd, 4) : "Open");
+          q("oracle").textContent = "$" + fmtNum(orc.vwap_usd, 4) + (activeNet === "testnet" ? " (test)" : "");
+          q("oracle-sub").textContent = fmtInt(orc.trades_24h) + " trades (24h)" + (activeNet === "testnet" ? " · test coins, no value" : "") + " · Floor " + (typeof orc.pool_floor_usd === "number" ? "$" + fmtNum(orc.pool_floor_usd, 4) : "Open");
         } else {
           q("oracle").textContent = "Price Discovery Open";
           q("oracle-sub").textContent = "0 executed trades yet · organic P2P pricing";

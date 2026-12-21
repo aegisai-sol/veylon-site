@@ -35,15 +35,19 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function activeNet() {
-    if (window.VeylonTransparency && typeof window.VeylonTransparency.getSavedNet === "function") {
-      return window.VeylonTransparency.getSavedNet();
+    if (window.VeylonTransparency && typeof window.VeylonTransparency.getNetwork === "function") {
+      return window.VeylonTransparency.getNetwork() === "testnet" ? "testnet" : "mainnet";
     }
-    return "mainnet";
+    try {
+      return localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet";
+    } catch (_) {
+      return "mainnet";
+    }
   }
   function apiBase(net) {
-    if (window.VeylonMesh && typeof window.VeylonMesh.getActiveBase === "function") {
-      const b = window.VeylonMesh.getActiveBase(net);
-      if (b) return b;
+    if (window.VeylonMesh && typeof window.VeylonMesh.getActiveEndpoint === "function") {
+      const b = window.VeylonMesh.getActiveEndpoint(net);
+      if (b && typeof b === "string") return b.replace(/\/+$/, "");
     }
     return net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app";
   }
@@ -76,7 +80,7 @@
       return {
         chain: "Bitcoin (Taproot P2TR)", algo: "secp256k1 Schnorr (Exposed Pubkey)", level: "HIGH QUANTUM RISK", score: 28, cls: "high",
         summary: "Taproot embeds the raw x-only public key directly in the output script. A future cryptographically relevant quantum computer can derive the private key without waiting for a spend.",
-        actions: ["Avoid long-term cold storage on exposed P2TR scripts without a migration plan.", "Use non-custodial BIP-199 SHA-256 HTLC swaps to hedge or settle into post-quantum Veylon."]
+        actions: ["Avoid long-term cold storage on exposed P2TR scripts without a migration plan.", "Atomic (HTLC) swaps with Bitcoin are a design under test on the Veylon testnet only; they are not live on mainnet yet."]
       };
     }
     if (/^(bc1q[a-z0-9]{25,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(a)) {
@@ -90,7 +94,7 @@
       return {
         chain: "Ethereum / EVM (ETH, Polygon, Avalanche, BNB, Arbitrum, Optimism, Base)", algo: "secp256k1 ECDSA (Keccak-256 Hash Until First Tx)", level: "HIGH RISK AFTER FIRST TX", score: 38, cls: "high",
         summary: "Account-model EVM addresses expose their secp256k1 public key permanently on the first outgoing transaction. Custodial wrapped bridges also add smart-contract & multisig risk.",
-        actions: ["Do not park generational savings in a reused EVM EOA.", "Replace custodial bridges with direct EVM SHA-256 HTLC atomic swaps via OmniPay."]
+        actions: ["Do not park generational savings in a reused EVM EOA.", "Prefer non-custodial swaps over custodial bridges. Veylon EVM swaps are testnet or design only and not live on mainnet yet."]
       };
     }
     if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) {
@@ -139,7 +143,7 @@
       return {
         chain: "Solana (SOL / SPL)", algo: "Ed25519 (Raw Public Key IS the Address)", level: "HIGH QUANTUM RISK", score: 25, cls: "high",
         summary: "Solana addresses are raw Base58-encoded Ed25519 public keys — permanently exposed on-chain from day one to Shor's algorithm.",
-        actions: ["Never leave multi-year treasury reserves exclusively on exposed Ed25519 keys.", "Use SPL/PDA SHA-256 HTLC swaps on Veylon Market (0 wrapped tokens)."]
+        actions: ["Never leave multi-year treasury reserves exclusively on exposed Ed25519 keys.", "Prefer non-custodial swaps over custodial bridges. Veylon Solana swaps are code and tests only, not live on any network yet."]
       };
     }
     if (/^[a-f0-9]{64}$/i.test(a)) {
@@ -199,7 +203,7 @@
           <div class="tl-muted" style="margin-bottom:6px">Cryptographic Primitive: <code>${esc(r.algo)}</code></div>
           <ul class="tl-list">${r.actions.map((x) => "<li>" + esc(x) + "</li>").join("")}</ul>
           <div class="tl-actions" style="margin-top:12px">
-            <a href="./market.html" class="tl-btn-sm primary">Open Bridge-Free Atomic Swap</a>
+            <a href="./market.html" class="tl-btn-sm primary">Open Veylon Market (swap design, testnet)</a>
           </div>
         </div>
       `;
@@ -281,7 +285,8 @@
               ciphertext_b64: bytesToB64(payloadBytes)
             })
           });
-          const proofId = res.blob.id;
+          const proofId = res.id || (res.blob && res.blob.id);
+          if (!proofId) throw new Error("Node returned no proof id");
           const shareUrl = location.origin + location.pathname + "#proof=" + encodeURIComponent(proofId) + "&sha256=" + encodeURIComponent(h);
           setStatus(notStatus, "Proof anchored on live " + activeNet() + " node! ID: " + proofId, false);
           notResult.hidden = false;
@@ -372,8 +377,8 @@
               <span class="tl-badge med">TAKEN</span>
             </div>
             <div style="margin-top:8px;font-size:13px;line-height:1.6">
-              <div><strong>Registered Height:</strong> #${esc(res.height || "--")}</div>
-              <div><strong>Owner Key:</strong> <code>${esc((res.record && res.record.owner_pubkey_hex || "--").slice(0, 32))}...</code></div>
+              <div><strong>Registered Height:</strong> #${esc(res.recorded_height || "--")}</div>
+              <div><strong>Owner Key:</strong> <code>${esc((res.owner_pubkey_hex || (res.record && res.record.owner_pubkey_hex) || "--").slice(0, 32))}...</code></div>
             </div>
             <div class="tl-actions" style="margin-top:10px">
               <a class="tl-btn-sm primary" href="./veilos/#domain=${encodeURIComponent(name)}">Open in HoloGate</a>
@@ -381,7 +386,7 @@
           </div>
         `;
       } catch (err) {
-        if (/404|not found/i.test(err.message)) {
+        if (/404|not found|not registered/i.test(err.message)) {
           domOut.innerHTML = `
             <div class="tl-res-card safe">
               <div class="tl-row">
@@ -473,7 +478,8 @@
               ciphertext_b64: bytesToB64(combined)
             })
           });
-          const vid = res.blob.id;
+          const vid = res.id || (res.blob && res.blob.id);
+          if (!vid) throw new Error("Node returned no vault id");
           setStatus(hvStatus, "HoloVault encrypted & stored holographically on live " + activeNet() + " node! Zero plaintext left your browser.", false);
           hvResult.hidden = false;
           hvResult.innerHTML = `
@@ -503,7 +509,7 @@
         hvOpenOut.innerHTML = '<div class="tl-res-card">Fetching encrypted shards from live ' + esc(activeNet()) + ' node &amp; decrypting locally...</div>';
         try {
           const res = await apiFetch("/api/veilos/blob/" + encodeURIComponent(vid));
-          const iv = fromHex(res.meta.iv_hex);
+          const iv = fromHex(res.iv_hex || (res.meta && res.meta.iv_hex));
           const combined = b64ToBytes(res.ciphertext_b64);
           const salt = combined.slice(0, 16);
           const ct = combined.slice(16);

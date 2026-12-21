@@ -272,16 +272,20 @@
   }
 
   function activeNet() {
-    if (window.VeylonTransparency && typeof window.VeylonTransparency.getSavedNet === "function") {
-      return window.VeylonTransparency.getSavedNet();
+    if (window.VeylonTransparency && typeof window.VeylonTransparency.getNetwork === "function") {
+      return window.VeylonTransparency.getNetwork() === "testnet" ? "testnet" : "mainnet";
     }
-    return "mainnet";
+    try {
+      return localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet";
+    } catch (_) {
+      return "mainnet";
+    }
   }
 
   function apiBase(net) {
-    if (window.VeylonMesh && typeof window.VeylonMesh.getActiveBase === "function") {
-      const b = window.VeylonMesh.getActiveBase(net);
-      if (b) return b;
+    if (window.VeylonMesh && typeof window.VeylonMesh.getActiveEndpoint === "function") {
+      const b = window.VeylonMesh.getActiveEndpoint(net);
+      if (b && typeof b === "string") return b.replace(/\/+$/, "");
     }
     return net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app";
   }
@@ -787,7 +791,7 @@
           const oraclePrice = res.oracle && res.oracle.last_price_usd ? " | VeyOracle updated: $" + Number(res.oracle.last_price_usd).toFixed(4) : "";
           setStatus(claimStatus, "Swap " + res.swap.id + " CLAIMED! Both SHA-256 & BLAKE3 verified on-node." + oraclePrice, false);
           loadSwaps();
-          if (window.VeylonTransparency) window.VeylonTransparency.init();
+          if (window.VeylonTransparency && typeof window.VeylonTransparency.init === "function") window.VeylonTransparency.init();
         } catch (err) {
           setStatus(claimStatus, "Claim rejected: " + err.message, true);
         }

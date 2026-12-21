@@ -70,7 +70,7 @@
       ttlSecs: 120,
       ownerKey: "mldsa65_1a90...c44b (1,952 B)",
       anchorHex: "010000000010000000000000020000009f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
-      title: "VEY P2P Orderbook & 60/40 Treasury",
+      title: "VEY P2P Orderbook & Genesis Treasury",
       subtitle: "Zero upfront capital P2P limit orderbook signed with ML-DSA-65 and settled via BLAKE3 HTLC escrow."
     }
   };
@@ -94,18 +94,25 @@
       }
       s = s + ".vey";
     }
-    const label = s.slice(0, -4);
-    if (!label || label.length > 63) {
-      return { ok: false, error: "Domain label must be between 1 and 63 characters." };
+    const full = s.slice(0, -4);
+    // sub-names such as "shop.name.vey" are allowed: every part is checked on its own
+    const parts = full.split(".");
+    if (parts.length > 4) {
+      return { ok: false, error: "At most 4 name parts (for example: a.b.c.vey)." };
     }
-    if (label.startsWith("-") || label.endsWith("-")) {
-      return { ok: false, error: "Domain label cannot start or end with a hyphen." };
-    }
-    if (label.length >= 4 && label[2] === "-" && label[3] === "-") {
-      return { ok: false, error: "Reserved/punycode label pattern ('--' at positions 3-4) is rejected." };
-    }
-    if (!/^[a-z0-9-]+$/.test(label)) {
-      return { ok: false, error: "Domain label may contain only lowercase letters, numbers, and hyphens." };
+    for (const label of parts) {
+      if (!label || label.length > 63) {
+        return { ok: false, error: "Each name part must be between 1 and 63 characters." };
+      }
+      if (label.startsWith("-") || label.endsWith("-")) {
+        return { ok: false, error: "A name part cannot start or end with a hyphen." };
+      }
+      if (label.length >= 4 && label[2] === "-" && label[3] === "-") {
+        return { ok: false, error: "Reserved/punycode label pattern ('--' at positions 3-4) is rejected." };
+      }
+      if (!/^[a-z0-9-]+$/.test(label)) {
+        return { ok: false, error: "Name parts may contain only lowercase letters, numbers, and hyphens." };
+      }
     }
     return { ok: true, domain: s };
   }
@@ -439,7 +446,71 @@
           applyRecord(liveRec);
         }
       });
+      // a real site published on this name by its owner: open it through the node gateway
+      if (!previewRec) {
+        openRealSite(domain);
+      }
     }
+  }
+
+  // Opens a website that its owner published on a .vey name. The node rebuilds it from its
+  // fragments and serves it in a sandbox (no cookies, no node API, only its own files).
+  async function openRealSite(domain) {
+    const base = liveVeilosBase;
+    if (!base) return;
+    const url = base + "/g/" + encodeURIComponent(domain) + "/";
+    let status = 0;
+    let detail = "";
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      clearTimeout(timer);
+      status = res.status;
+      if (!res.ok) detail = (await res.text()).slice(0, 200);
+    } catch (_) {
+      status = 0;
+    }
+    if (currentDomain !== domain) return;
+    const stage = $("site-stage");
+    stage.textContent = "";
+    if (status === 200) {
+      $("site-win-title").textContent = domain;
+      $("site-kind-tag").textContent = "Website \u00B7 Live";
+      const bar = document.createElement("div");
+      bar.className = "small muted";
+      bar.style.padding = "4px 8px";
+      bar.textContent = "Live website from the node gateway (sandboxed: no cookies, no node API, own files only). " + url;
+      stage.appendChild(bar);
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.setAttribute("referrerpolicy", "no-referrer");
+      frame.setAttribute("title", domain);
+      frame.style.cssText = "width:100%;height:calc(100% - 28px);min-height:340px;border:0;background:#fff;border-radius:6px";
+      frame.src = url;
+      stage.appendChild(frame);
+      return;
+    }
+    const hero = document.createElement("div");
+    hero.className = "site-hero";
+    const h2 = document.createElement("h2");
+    const p = document.createElement("p");
+    if (status === 503) {
+      $("site-kind-tag").textContent = "Registered \u00B7 content not reachable";
+      h2.textContent = domain + " has a site, but too few fragments are online";
+      p.textContent = "The owner published a website on this name, but the nodes reachable right now hold too few of its fragments to rebuild it (" + detail + "). It opens again when more fragments are reachable.";
+    } else if (status === 404 && /no website/i.test(detail)) {
+      $("site-kind-tag").textContent = "Registered \u00B7 no site yet";
+      h2.textContent = domain + " is registered, but has no website yet";
+      p.textContent = "The name exists on-chain, its owner has not published a site on it.";
+    } else if (status === 404 && /not registered/i.test(detail)) {
+      return; // the existing "available" view already says this
+    } else {
+      return; // gateway not available on this node: keep the existing view
+    }
+    hero.appendChild(h2);
+    hero.appendChild(p);
+    stage.appendChild(hero);
   }
 
   function parseHashVey() {
@@ -529,6 +600,11 @@
     liveVeilosStatus = foundStatus;
     window.dispatchEvent(new CustomEvent("veilos:rpc-status", { detail: { base: foundBase, status: foundStatus } }));
     const liveRec = foundBase ? await fetchLiveDomain(currentDomain) : null;
+    if (foundBase && !liveRec && !DEMO_RECORDS[currentDomain] && /^#vey:\/\//i.test(location.hash || "")) {
+      // the page was opened on a #vey:// link before a node was known: look for a published site now
+      openRealSite(currentDomain);
+      return;
+    }
     updateQuorumBadge(liveRec || lastLiveRecord || DEMO_RECORDS[currentDomain] || null, false);
   }
 

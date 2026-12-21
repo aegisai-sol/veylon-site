@@ -49,7 +49,9 @@
       if (typeof location !== "undefined" && location.protocol === "https:" && u.protocol === "http:") {
         if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(u.hostname)) return null;
       }
-      return u.origin;
+      // keep a path prefix such as /testnet: it selects the chain behind one door
+      const prefix = u.pathname.replace(/\/p2p(\/ws)?\/*$/, "").replace(/\/+$/, "");
+      return u.origin + (/^\/[A-Za-z0-9._~\/-]*$/.test(prefix) ? prefix : "");
     } catch (_) {
       return null;
     }

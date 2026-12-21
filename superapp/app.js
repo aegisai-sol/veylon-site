@@ -299,7 +299,9 @@
     await Promise.all(state.doors.slice(0, 12).map(async (door) => {
       try {
         const st = await fetchJson(door + "/api/status", 4500);
-        if (st && typeof st.height === "number") {
+        const wantChain = state.net === "mainnet" ? "veylon-mainnet" : "veylon-testnet-v3";
+        // A door that answers for the other network must never set this network's height (mainnet door in testnet mode).
+        if (st && typeof st.height === "number" && (!st.chain_id || st.chain_id === wantChain)) {
           const isPruned = st.pruned === true || st.storage_mode === "pruned" || st.storage_mode === "light";
           const cand = { door: door, st: st, isPruned: isPruned };
           if (!isPruned) {
@@ -323,7 +325,7 @@
     } else {
       state.activeDoor = null;
       if ($("sb-dot")) $("sb-dot").className = "dot warn";
-      if ($("sb-height")) $("sb-height").textContent = state.net === "mainnet" ? "37,989+" : "710+";
+      if ($("sb-height")) $("sb-height").textContent = "--";
       if ($("sb-state")) $("sb-state").textContent = "Offline fallback · waiting for public doors";
       applyDiskSizes(null);
       renderDoors();

@@ -356,7 +356,7 @@
   async function loadVeilosLiveMarket() {
     const box = document.getElementById("veilos-live-mkt-list");
     if (!box) return;
-    const net = (window.VeylonTransparency && window.VeylonTransparency.getSavedNet) ? window.VeylonTransparency.getSavedNet() : "mainnet";
+    const net = (window.VeylonTransparency && (window.VeylonTransparency.getNetwork || window.VeylonTransparency.getSavedNet)) ? (window.VeylonTransparency.getNetwork || window.VeylonTransparency.getSavedNet)() : "mainnet";
     const base = (window.VeylonMesh && window.VeylonMesh.getActiveBase && window.VeylonMesh.getActiveBase(net))
       || (net === "testnet" ? "https://veylon-gcp.fthelper.app/testnet" : "https://veylon-gcp.fthelper.app");
     try {

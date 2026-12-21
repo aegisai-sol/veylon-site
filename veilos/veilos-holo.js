@@ -212,18 +212,24 @@
     return data;
   }
 
-  async function encryptAndUploadFile(file) {
-    if (!file) return;
+  // system files of the desktop itself (saved layout) start with this and are not shown as user files
+  function isSystemFile(b) {
+    return !!(b && typeof b.filename === "string" && b.filename.indexOf(".veilos-") === 0);
+  }
+
+  async function encryptAndUploadFile(file, opts) {
+    if (!file) return null;
+    const quiet = !!(opts && opts.silent);
     if (file.size > MAX_FILE_BYTES) {
       showToast(file.name + " exceeds 25 MiB per-file holographic cap.", "err");
-      return;
+      return null;
     }
     const net = getNet();
     if (!hstate.aesKey || hstate.net !== net) {
       await deriveVault(hstate.passphrase || loadOrCreatePassphrase(), net);
     }
 
-    setProgress(true, "Encrypting " + file.name + " (AES-256-GCM)...", 20);
+    if (!quiet) setProgress(true, "Encrypting " + file.name + " (AES-256-GCM)...", 20);
     const plainBuf = await file.arrayBuffer();
 
     // Compute 80-byte (160 hex chars) HoloBoundaryAnchor root
@@ -236,13 +242,13 @@
     crypto.getRandomValues(iv);
     const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, hstate.aesKey, plainBuf);
 
-    setProgress(true, "Packaging holographic shards for " + file.name + "...", 50);
+    if (!quiet) setProgress(true, "Packaging holographic shards for " + file.name + "...", 50);
     const shardCount = Math.max(4, Math.min(256, Math.ceil(file.size / (256 * 1024)) + 2));
     const kind = classifyFile(file.name, file.type);
     const mimeType = file.type || "application/octet-stream";
     const ciphertextB64 = bytesToBase64(new Uint8Array(cipherBuf));
 
-    setProgress(true, "Uploading shards to Veylon " + (net === "testnet" ? "Testnet" : "Mainnet") + " node...", 80);
+    if (!quiet) setProgress(true, "Uploading shards to Veylon " + (net === "testnet" ? "Testnet" : "Mainnet") + " node...", 80);
     const res = await meshApi("/api/veilos/blob", {
       timeoutMs: 60000,
       init: {
@@ -286,7 +292,7 @@
 
     hstate.blobs = [newMeta].concat(hstate.blobs.filter((b) => b.id !== res.id));
 
-    if (window.VeilOS && typeof window.VeilOS.showAnchorReceipt === "function") {
+    if (!quiet && window.VeilOS && typeof window.VeilOS.showAnchorReceipt === "function") {
       const dataShards = Math.max(1, Math.ceil(file.size / (256 * 1024)));
       const parityShards = Math.max(2, shardCount - dataShards);
       window.VeilOS.showAnchorReceipt({
@@ -298,10 +304,13 @@
       });
     }
 
-    setProgress(true, "Stored holographically on Veylon " + (net === "testnet" ? "Testnet" : "Mainnet") + "!", 100);
-    setTimeout(() => setProgress(false), 1100);
+    if (!quiet) {
+      setProgress(true, "Stored holographically on Veylon " + (net === "testnet" ? "Testnet" : "Mainnet") + "!", 100);
+      setTimeout(() => setProgress(false), 1100);
+    }
     renderAllViews();
-    showToast("Uploaded " + file.name + " (" + shardCount + " holographic shards)", "ok");
+    if (!quiet) showToast("Uploaded " + file.name + " (" + shardCount + " holographic shards)", "ok");
+    return newMeta;
   }
 
   async function handleFileList(files) {
@@ -356,6 +365,7 @@
       }
       renderAllViews();
       hydratePhotoThumbnails();
+      try { window.dispatchEvent(new CustomEvent("veilos:holo-synced", { detail: { net: net } })); } catch (_) {}
     } catch (err) {
       if (syncLbl) syncLbl.textContent = "Node unreachable (" + (err.message || "offline") + ")";
       if (nodeBadge) {
@@ -411,7 +421,7 @@
     }
   }
 
-  async function deleteBlobItem(meta) {
+  async function deleteBlobItem(meta, quiet) {
     try {
       const res = await meshApi(
         "/api/veilos/blob/" + encodeURIComponent(meta.id) + "?owner=" + encodeURIComponent(hstate.ownerId),
@@ -428,9 +438,11 @@
       hstate.blobs = hstate.blobs.filter((b) => b.id !== meta.id);
       if (hstate.lightboxId === meta.id) closeLightbox();
       renderAllViews();
-      showToast("Deleted " + meta.filename + " from holographic network", "ok");
+      if (!quiet) showToast("Deleted " + meta.filename + " from holographic network", "ok");
+      return true;
     } catch (err) {
       showToast("Delete failed: " + (err.message || err), "err");
+      return false;
     }
   }
 
@@ -565,9 +577,14 @@
     return card;
   }
 
+  function userBlobs() {
+    return hstate.blobs.filter((b) => !isSystemFile(b));
+  }
+
   function renderAllViews() {
-    const counts = { all: hstate.blobs.length, photo: 0, video: 0, audio: 0, doc: 0 };
-    hstate.blobs.forEach((b) => {
+    const shown = userBlobs();
+    const counts = { all: shown.length, photo: 0, video: 0, audio: 0, doc: 0 };
+    shown.forEach((b) => {
       const k = b.kind || classifyFile(b.filename, b.mime_type);
       if (counts[k] !== undefined) counts[k] += 1;
       else counts.doc += 1;
@@ -588,13 +605,13 @@
     const recentGrid = $("vd-recent-grid");
     if (recentGrid) {
       recentGrid.textContent = "";
-      if (!hstate.blobs.length) {
+      if (!shown.length) {
         const empty = document.createElement("div");
         empty.className = "holo-empty";
         empty.textContent = "No holographic files on " + (getNet() === "testnet" ? "Testnet" : "Mainnet") + " yet. Tap + Upload or drag any photo, video, or file onto this desktop!";
         recentGrid.appendChild(empty);
       } else {
-        hstate.blobs.slice(0, 6).forEach((m) => recentGrid.appendChild(buildFileCard(m)));
+        shown.slice(0, 6).forEach((m) => recentGrid.appendChild(buildFileCard(m)));
       }
     }
 
@@ -603,8 +620,8 @@
     if (gallery) {
       gallery.textContent = "";
       const filtered = hstate.filter === "all"
-        ? hstate.blobs
-        : hstate.blobs.filter((b) => (b.kind || classifyFile(b.filename, b.mime_type)) === hstate.filter);
+        ? shown
+        : shown.filter((b) => (b.kind || classifyFile(b.filename, b.mime_type)) === hstate.filter);
 
       if (!filtered.length) {
         const empty = document.createElement("div");
@@ -815,6 +832,18 @@
     await deriveVault(pass, getNet());
     syncFromNode();
   }
+
+  // Small API for the desktop shell (notes, saved layout); it never exposes the vault key.
+  window.VeilosHolo = {
+    uploadFile: encryptAndUploadFile,
+    deleteBlob: deleteBlobItem,
+    fetchBlob: fetchAndDecryptBlob,
+    sync: syncFromNode,
+    blobs: () => hstate.blobs.slice(),
+    userBlobs: userBlobs,
+    isSystemFile: isSystemFile,
+    ready: () => !!hstate.aesKey
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
