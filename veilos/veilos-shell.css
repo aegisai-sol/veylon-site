@@ -1,4 +1,4 @@
-/* VeilOS desktop shell (v3.0.11): a real desktop in the middle of VeilOS.
+/* VeilOS desktop shell (v3.0.12): a real desktop in the middle of VeilOS.
    Floating windows, taskbar, start menu, desktop icons, holographic wallpaper.
    Loaded after veilos.css; every rule is under html.vs-on so the old layout is the fallback. */
 
@@ -405,3 +405,145 @@ html.vs-on.vs-mobile .win .btn.sm { min-height: 40px; padding: 8px 12px; }
 html.vs-on.vs-mobile .mp-btn { min-width: 44px; height: 44px; }
 html.vs-on.vs-mobile .doc-pick-item { min-height: 44px; }
 html.vs-on.vs-mobile .doc-viewer { min-height: 240px; }
+
+/* =====================================================================
+   v3.0.12 Phone layout (iOS Safari / Android browser / installed web app)
+   Under html.vs-mobile (stage narrower than 760 px) the desktop becomes a phone home screen:
+   a compact status card, a scrolling grid of big app icons, full-screen apps with large buttons,
+   a taskbar with a Home button and the start menu as a bottom sheet.
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.vs-on, html.vs-on body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+.vs-tb-home { display: none; }
+
+html.vs-on.vs-mobile .topbar {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 6px calc(8px + env(safe-area-inset-left, 0px));
+}
+html.vs-on.vs-mobile .topbar-left,
+html.vs-on.vs-mobile .topbar-right { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+html.vs-on.vs-mobile .topbar-right { justify-content: flex-start; }
+html.vs-on.vs-mobile .veilos-exit-btn { margin-right: 0; padding: 7px 10px; min-height: 36px; }
+html.vs-on.vs-mobile .brand-btn { padding: 2px 4px; min-height: 36px; }
+html.vs-on.vs-mobile .brand img { width: 26px; height: 26px; }
+html.vs-on.vs-mobile .badge-l3 { display: none; }
+html.vs-on.vs-mobile .net-switch { flex: none; }
+html.vs-on.vs-mobile .net-btn { min-height: 32px; padding: 4px 12px; font-size: 0.8rem; }
+html.vs-on.vs-mobile .vault-pill { flex: none; max-width: 46%; min-height: 36px; padding: 4px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.vs-on.vs-mobile .status-pill { flex: 1 1 0; min-width: 0; min-height: 36px; font-size: 0.72rem; }
+html.vs-on.vs-mobile .status-pill #live-net-label { display: none; }
+html.vs-on.vs-mobile .status-pill .sep { display: none; }
+html.vs-on.vs-mobile .icon-btn { flex: none; min-height: 36px; min-width: 36px; }
+html.vs-on.vs-mobile .icon-btn.hide-embed { display: none; }
+
+/* home screen */
+html.vs-on.vs-mobile .vdesktop,
+html.vs-on.vs-mobile .vdesktop.hidden { display: flex !important; flex-direction: column; overflow: hidden; }
+html.vs-on.vs-mobile .vd-hero {
+  position: relative;
+  right: auto;
+  top: auto;
+  width: auto;
+  margin: 8px 10px 4px;
+  padding: 10px 12px;
+  gap: 8px;
+  flex: none;
+  -webkit-backdrop-filter: blur(14px);
+}
+html.vs-on.vs-mobile .vd-hero-left { gap: 10px; }
+html.vs-on.vs-mobile .vd-title { font-size: 16px; }
+html.vs-on.vs-mobile .vs-core-tag { font-size: 10px; }
+html.vs-on.vs-mobile .vd-hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html.vs-on.vs-mobile .vd-stat { padding: 5px 9px; min-width: 0; }
+html.vs-on.vs-mobile .vd-stat .label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.vs-on.vs-mobile .vd-upload-cta { display: none; }
+html.vs-on.vs-mobile .vd-icon-grid {
+  position: relative;
+  left: auto; top: auto; right: auto; bottom: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 4px;
+  align-content: start;
+  padding: 10px 8px 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  pointer-events: auto;
+}
+html.vs-on.vs-mobile .vd-icon {
+  position: relative;
+  left: auto !important; top: auto !important;
+  width: auto;
+  height: auto;
+  min-height: 92px;
+  padding: 8px 2px 6px;
+  gap: 6px;
+  touch-action: manipulation;
+  justify-content: flex-start;
+}
+html.vs-on.vs-mobile .vd-ico-badge { width: 54px; height: 54px; font-size: 25px; border-radius: 16px; }
+html.vs-on.vs-mobile .vd-ico-label { font-size: 11.5px; max-width: 100%; overflow-wrap: anywhere; }
+html.vs-on.vs-mobile .vd-icon:active { background: rgba(255, 255, 255, 0.12); transform: scale(0.96); }
+html.vs-on.vs-mobile .holo-progress { bottom: 8px; width: calc(100% - 16px); }
+
+/* apps are full screen with big buttons */
+html.vs-on.vs-mobile .win.vs-open { border: 0; }
+html.vs-on.vs-mobile .win-bar { padding: 6px 8px 6px 12px; min-height: 48px; }
+html.vs-on.vs-mobile .win-title { font-size: 0.95rem; }
+html.vs-on.vs-mobile .win-title .tag { display: none; }
+html.vs-on.vs-mobile .win-actions { gap: 8px; }
+html.vs-on.vs-mobile .win-actions .win-btn { width: 44px; height: 38px; font-size: 18px; border-radius: 10px; }
+html.vs-on.vs-mobile .win-actions .win-btn[data-max],
+html.vs-on.vs-mobile .win-actions .vs-max-btn { display: none; }
+html.vs-on.vs-mobile .win-body { padding: 10px; -webkit-overflow-scrolling: touch; }
+html.vs-on.vs-mobile .win .btn,
+html.vs-on.vs-mobile .win button.btn { min-height: 40px; }
+html.vs-on.vs-mobile .win input,
+html.vs-on.vs-mobile .win select,
+html.vs-on.vs-mobile .win textarea,
+html.vs-on.vs-mobile .vs-search { font-size: 16px; }
+html.vs-on.vs-mobile .win-body > *, html.vs-on.vs-mobile .win-body { min-width: 0; max-width: 100%; }
+html.vs-on.vs-mobile .win table { display: block; overflow-x: auto; }
+html.vs-on.vs-mobile .win img, html.vs-on.vs-mobile .win video, html.vs-on.vs-mobile .win canvas { max-width: 100%; }
+html.vs-on.vs-mobile .win .hg-form, html.vs-on.vs-mobile .win .hg-input-wrap { flex-wrap: wrap; }
+html.vs-on.vs-mobile .win .hg-input { min-width: 0; flex: 1 1 140px; }
+html.vs-on.vs-mobile .win .hg-actions { flex-wrap: wrap; }
+
+/* taskbar: Home + start, open apps scroll sideways, clock; keeps clear of the iPhone home bar */
+html.vs-on.vs-mobile .vs-taskbar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  height: calc(54px + env(safe-area-inset-bottom, 0px));
+  padding: 0 calc(6px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(6px + env(safe-area-inset-left, 0px));
+  gap: 4px;
+}
+html.vs-on.vs-mobile .vs-tb-home { display: grid; }
+html.vs-on.vs-mobile .vs-tb-btn { width: 44px; height: 44px; flex: none; }
+html.vs-on.vs-mobile .vs-tb-mid { gap: 2px; }
+html.vs-on.vs-mobile .vs-clock { font-size: 11px; }
+html.vs-on.vs-mobile .vs-start {
+  left: 6px; right: 6px; width: auto;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 160px);
+  -webkit-overflow-scrolling: touch;
+}
+html.vs-on.vs-mobile .vs-app { min-height: 78px; font-size: 11.5px; }
+html.vs-on.vs-mobile .vs-links a { padding: 11px 9px; }
+html.vs-on.vs-mobile .vs-pill { min-height: 38px; padding: 8px 12px; }
+html.vs-on.vs-mobile .vs-menu button { padding: 12px 14px; }
+
+@media (max-width: 340px) {
+  html.vs-on.vs-mobile .vd-icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* landscape phone: keep the home screen compact */
+@media (max-height: 460px) {
+  html.vs-on.vs-mobile .vd-hero { display: none; }
+  html.vs-on.vs-mobile .vd-icon-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html.vs-on.vs-mobile .topbar-left, html.vs-on.vs-mobile .topbar-right { width: auto; flex: 1 1 auto; }
+}
+/* iOS Safari before 18 only blurs with the -webkit- prefix */
+.vd-hero, .vd-recent, .vd-icon, .win, .dock, .hologate-bar { -webkit-backdrop-filter: blur(16px); }
+html.vs-on.vs-mobile.vs-app-open .topbar-right { display: none; }
+html.vs-on.vs-mobile .hg-chips, html.vs-on.vs-mobile .win .hg-chips { flex-wrap: wrap; }

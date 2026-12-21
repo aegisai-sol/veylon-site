@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Whitepaper v3.0.11: Veylon Blockchain</title>
-<meta name="description" content="Veylon Blockchain Technical Whitepaper v3.0.11: Post-quantum PoW Layer 1, VeilOS Holographic Layer 2, Cross-Chain Tools Suite for 12 ecosystems, and Hybrid P2P Mesh.">
+<title>Whitepaper v3.0.12: Veylon Blockchain</title>
+<meta name="description" content="Veylon Blockchain Technical Whitepaper v3.0.12: Post-quantum PoW Layer 1, VeilOS Holographic Layer 2, Cross-Chain Tools Suite for 12 ecosystems, and Hybrid P2P Mesh.">
 <meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
-<meta property="og:title" content="Veylon Blockchain Whitepaper (v3.0.11)">
+<meta property="og:title" content="Veylon Blockchain Whitepaper (v3.0.12)">
 <meta property="og:description" content="Post-quantum PoW Layer 1, VeilOS Holographic Capsules, 12-chain Cross-Chain Tools, Dynamic Zero-Inflation Node Rewards, and Hybrid P2P Mesh.">
 <meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css?v=3.0.11"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.12"><link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
 <style>
 .wp-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:12px}
@@ -19,7 +19,7 @@
 <main class="wrap">
 
 <div class="hero">
-  <h1>Veylon Blockchain Whitepaper <span class="pill pq">v3.0.11</span></h1>
+  <h1>Veylon Blockchain Whitepaper <span class="pill pq">v3.0.12</span></h1>
   <p class="lead">Post-Quantum Proof-of-Work Layer 1, VeilOS Holographic Layer 2, Cross-Chain Interoperability Suite (12 Ecosystems), and Hybrid P2P Mesh.</p>
   <div class="wp-meta">
     <span class="pill live">L1 Mainnet Locked: 12 Dec 2026</span>
@@ -27,7 +27,7 @@
     <span class="pill warn">No External Audit Yet</span>
   </div>
   <div class="row">
-    <a class="btn big" href="./Veylon-Whitepaper-v3.0.3.2.pdf" download>Download PDF (v3.0.11)</a>
+    <a class="btn big" href="./Veylon-Whitepaper-v3.0.3.2.pdf" download>Download PDF (v3.0.12)</a>
     <a class="btn sec big" href="./technology.html">Technology</a>
     <a class="btn sec big" href="./compare.html">Compare</a>
     <a class="btn sec big" href="./docs.html">Docs</a>
@@ -66,7 +66,7 @@
       <tr><td><strong>PQ Signatures &amp; Encryption</strong></td><td>L1</td><td><span class="pill live">Live on mainnet</span></td><td><code>ML-DSA-65</code> (FIPS 204), <code>ML-KEM-768</code> (FIPS 203), <code>BLAKE3</code>. <code>SLH-DSA</code> miner vote open.</td></tr>
       <tr><td><strong>Shielded Notes &amp; STARK v2</strong></td><td>L1</td><td><span class="pill warn">Live (partial ZK)</span></td><td><code>veylon-stark-v2-rp128</code> proves membership, nullifiers, and balance; full ZK blinding in progress.</td></tr>
       <tr><td><strong>4-of-6 RS HoloStore</strong></td><td>L1/L2</td><td><span class="pill live">Live node feature</span></td><td>Reed-Solomon 4-of-6 chain history erasure coding with BLAKE3 Merkle proofs per shard.</td></tr>
-      <tr><td><strong>VeilOS &amp; Mesh RPCs</strong></td><td>L2</td><td><span class="pill live">Live on mainnet</span></td><td><code>/api/veilos/status</code>, <code>/anchor</code>, <code>/share</code>, <code>/domain</code> (ML-DSA-65 verified) and <code>/api/mesh/signal</code> live on v3.0.11 nodes.</td></tr>
+      <tr><td><strong>VeilOS &amp; Mesh RPCs</strong></td><td>L2</td><td><span class="pill live">Live on mainnet</span></td><td><code>/api/veilos/status</code>, <code>/anchor</code>, <code>/share</code>, <code>/domain</code> (ML-DSA-65 verified) and <code>/api/mesh/signal</code> live on v3.0.12 nodes.</td></tr>
       <tr><td><strong>VeilOS &amp; Capsules Engine</strong></td><td>L2/L3</td><td><span class="pill warn">Built, testnet; demo UI</span></td><td><code>HSRS v1</code>, <code>RLNC</code>, <code>AONT</code> (80-byte anchor), <code>VeyFS</code>, <code>SamplingPoR</code>, <code>.vey</code> + <code>HoloGate</code>, 60/40 dynamic rewards built &amp; tested (not live on the main network).</td></tr>
       <tr><td><strong>Cross-Chain Tools (12 Chains)</strong></td><td>L2/L3</td><td><span class="pill warn">Library + test UI, no relayer</span></td><td><code>OmniLens</code>, <code>OmniNotary</code>, <code>HoloVault</code>, <code>OmniSwap</code>, <code>OmniPay</code>, <code>VeyOracle</code> compiled and unit-tested in Rust; no relayer, bridge or contract is running, and mainnet bridge committees are 0.</td></tr>
       <tr><td><strong>Hybrid P2P Mesh &amp; 1-Click Wallet</strong></td><td>L3</td><td><span class="pill live">Live in v3.0.9</span></td><td>Parallel multi-node failover (<code>veylon-mesh.js</code>), WebRTC signaling, Background Node Mode, New/Restore/Switch wallet buttons.</td></tr>
@@ -148,7 +148,7 @@
 </section>
 
 <section id="mesh">
-  <h2>5. Hybrid P2P Mesh, WebRTC Signaling &amp; Cross-Platform Delivery (v3.0.11)</h2>
+  <h2>5. Hybrid P2P Mesh, WebRTC Signaling &amp; Cross-Platform Delivery (v3.0.12)</h2>
   <div class="card">
     <ul>
       <li><strong>Parallel Multi-Node Auto-Failover (<code>veylon-mesh.js</code>):</strong> Browsers race multiple public HTTPS gateways alongside live peers from <code>/api/peers</code> and signed <code>seeds.pq.json</code>, caching healthy endpoints locally and switching automatically in under 1 second if any node drops.</li>
@@ -175,7 +175,7 @@
   <div class="tbl" style="margin-top:14px"><table>
     <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
     <tbody>
-      <tr><td>Software / Spec Version</td><td><code>v3.0.11</code> (L1 Mainnet Genesis v2.0.0 locked)</td></tr>
+      <tr><td>Software / Spec Version</td><td><code>v3.0.12</code> (L1 Mainnet Genesis v2.0.0 locked)</td></tr>
       <tr><td>Chain ID (Mainnet / Testnet)</td><td><code>veylon-mainnet</code> / <code>veylon-testnet-v3</code></td></tr>
       <tr><td>Locked Mainnet Genesis Hash</td><td><code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code></td></tr>
       <tr><td>Genesis Timestamp</td><td><code>2026-12-12 10:12:00 UTC</code> (<code>1797070320000</code> ms)</td></tr>
@@ -188,14 +188,14 @@
     </tbody>
   </table></div>
   <p class="row wp-end">
-    <a class="btn" href="./Veylon-Whitepaper-v3.0.3.2.pdf" download>Download PDF (v3.0.11)</a>
-    <a class="btn sec" href="./download.html">Download Veylon v3.0.11</a>
+    <a class="btn" href="./Veylon-Whitepaper-v3.0.3.2.pdf" download>Download PDF (v3.0.12)</a>
+    <a class="btn sec" href="./download.html">Download Veylon v3.0.12</a>
     <a class="btn sec" href="./veilos/">Open VeilOS</a>
     <a class="btn sec" href="./superapp/">Open SuperApp</a>
   </p>
 </section>
 
 </main>
-<script src="./assets/site.js?v=3.0.11" data-root="./" data-net="mainnet"></script>
+<script src="./assets/site.js?v=3.0.12" data-root="./" data-net="mainnet"></script>
 <script>veyHeader('whitepaper.html'); veyFooter();</script>
 </body></html>

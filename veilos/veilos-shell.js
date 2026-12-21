@@ -1,4 +1,4 @@
-/* VeilOS desktop shell (v3.0.11)
+/* VeilOS desktop shell (v3.0.12)
    A real desktop in the middle of VeilOS: floating windows, taskbar, start menu, desktop icons,
    right-click menu, holographic wallpaper and three built-in apps (Notes, Network, Settings).
 
@@ -126,7 +126,7 @@
 
   /* ------------------------------------------------------------------ windows */
   function winEl(key) { return $("win-" + key); }
-  function isMobile() { return stage.clientWidth < 760; }
+  function isMobile() { return stage.clientWidth < 760 || (window.innerHeight < 520 && window.innerWidth < 1000); }
 
   function defaultGeom(key) {
     var sw = stage.clientWidth, sh = stage.clientHeight;
@@ -765,6 +765,9 @@
     var img = el("img"); img.src = "./assets/logo-512.png"; img.alt = ""; start.appendChild(img);
     start.id = "vs-start-btn";
     tbMid.appendChild(start);
+    var home = btn("vs-tb-btn vs-tb-home", "\u2302", "Home", function (ev) { ev.stopPropagation(); closeMenus(); Object.keys(W).forEach(function (k) { if (W[k].open && !W[k].min) minWin(k); }); });
+    home.setAttribute("aria-label", "Home screen");
+    left.appendChild(home);
     var tray = el("div", "vs-tray");
     tbDot = el("i", "dot");
     tbNet = el("span", "", "\u2026");
@@ -802,6 +805,8 @@
 
   function renderTaskbar() {
     if (!tbMid) return;
+    // phone: while an app is on screen the second top bar row (Vault, status) folds away to give the app room
+    root.classList.toggle("vs-app-open", Object.keys(W).some(function (k) { return W[k].open && !W[k].min; }));
     var keep = tbMid.firstChild;
     while (keep.nextSibling) tbMid.removeChild(keep.nextSibling);
     APPS.forEach(function (a) {
