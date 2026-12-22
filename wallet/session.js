@@ -162,8 +162,11 @@ export function initSession(hooks) {
 }
 
 // Called every time the wallet opens (first unlock, new wallet, unlock after a soft lock).
+let hashWatch = false;
 export function sessionOpened() {
   used(); locking = false;
+  // a link such as wallet.html#dex clicked while the wallet is already open must still switch the tab
+  if (!hashWatch) { hashWatch = true; addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t && !locking) selectTab(t); }); }
   const want = location.hash.slice(1);
   const t = (want && selectTab(want)) || document.querySelector('.tabs button.on')?.dataset.t || 'receive';
   const s = here();

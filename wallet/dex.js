@@ -1,4 +1,4 @@
-﻿// Veylon DEX (Veylon Pools) tab: swap card, pool list, add/remove liquidity.
+﻿﻿﻿// Veylon DEX (Veylon Pools) tab: swap card, pool list, add/remove liquidity.
 // Signs locally with the wallet's post-quantum account key (W.build_pool_* in veylon-wasm).
 // All amounts are handled as BigInt base units; the maths mirrors veylon_types::dex::swap_out.
 const $ = id => document.getElementById(id);
@@ -74,6 +74,7 @@ function quoteCur() {
 
 function renderStatus() {
   const pill = $('dx-status-pill'), st = $('dx-status');
+  const tl = $('dx-testlink'); if (tl) tl.classList.toggle('hidden', !!(DEX && DEX.enabled) || document.body.dataset.dev === '1');
   if (!DEX) { pill.textContent = 'checking'; pill.className = 'pill'; st.textContent = ''; return; }
   if (DEX.enabled) {
     pill.textContent = 'testnet live'; pill.className = 'pill live';
@@ -149,6 +150,8 @@ function renderPools() {
   }).join('');
 }
 
+const lockBlocks = days => Math.round(days * 86400000 / (DEX.block_time_ms || 5000));
+const lockDays = blocks => { const d = blocks * (DEX.block_time_ms || 5000) / 86400000; return d >= 1 ? d.toFixed(1) + ' days' : Math.max(1, Math.round(d * 24)) + ' hours'; };
 function renderPositions() {
   const box = $('dx-pos-list');
   if (!netOn()) { box.innerHTML = '<p class="small mut">Liquidity positions open when the DEX is active on this chain.</p>'; return; }
@@ -156,10 +159,14 @@ function renderPositions() {
   box.innerHTML = POS.map(p => {
     const pool = poolOf(p.token); if (!pool) return '';
     const t = tokOf(p.token), dec = t.decimals;
+    const lockedNow = Number(p.locked_until || 0) > Number(DEX.height || 0) ? BigInt(p.locked_shares || 0) : 0n;
+    const free = BigInt(p.shares) > lockedNow ? BigInt(p.shares) - lockedNow : 0n;
+    const lockLine = lockedNow > 0n ? `<div class="small mut">Locked: ${lockedNow} shares until block ${Number(p.locked_until).toLocaleString('en-US')} (about ${lockDays(Number(p.locked_until) - Number(DEX.height))} left). You can remove ${free} now.</div>` : '';
+    const lockBtn = DEX.launch_enabled ? `<button type="button" class="btn sec" data-dx-form="lock" data-token="${esc(p.token)}" data-shares="${free}" ${free > 0n ? '' : 'disabled'}>Lock shares</button>` : '';
     return `<div class="dx-pool"><div><b>${esc(p.symbol || symOf(p.token))} / VEY</b>
-      <div class="small mut">Your shares: ${p.shares} of ${p.of_total} (${(Number(p.shares) / Number(p.of_total) * 100).toFixed(4)}%)</div>
+      <div class="small mut">Your shares: ${p.shares} of ${p.of_total} (${(Number(p.shares) / Number(p.of_total) * 100).toFixed(4)}%)</div>${lockLine}
       <div class="small mut">Worth about ${fmtVey(p.vey_value)} + ${fmtUnits(p.token_value, dec)} ${esc(p.symbol || '?')}</div></div>
-      <div class="dx-pool-b"><button type="button" class="btn sec" data-dx-form="remove" data-token="${esc(p.token)}" data-shares="${p.shares}">Remove liquidity</button></div></div>`;
+      <div class="dx-pool-b"><button type="button" class="btn sec" data-dx-form="remove" data-token="${esc(p.token)}" data-shares="${free}" ${free > 0n ? '' : 'disabled'}>Remove liquidity</button> ${lockBtn}</div></div>`;
   }).join('');
 }
 
@@ -182,6 +189,18 @@ function openForm(mode, token, shares) {
       <label>VEY amount</label><input id="dx-f-vey" inputmode="decimal" placeholder="0.0">
       <div class="small mut" id="dx-f-preview"></div>
       <button type="button" class="btn block" id="dx-f-go">Add liquidity</button>`;
+  } else if (mode === 'lock') {
+    const held = BigInt(FORM.shares || 0);
+    $('dx-form-title').textContent = 'Lock ' + t.symbol + ' / VEY pool shares';
+    $('dx-form-body').innerHTML = `
+      <p class="small mut">You have ${held} pool shares that are not locked yet. Locked shares cannot be taken out until the end block: it shows buyers that you cannot pull the liquidity early. A lock can only grow (more shares, later end; your older locked shares then wait for the later end too); it cannot be undone. Max ${DEX.lock_max_ahead ? Number(DEX.lock_max_ahead).toLocaleString('en-US') : '?'} blocks ahead.</p>
+      <label>Shares to lock (max ${held})</label><input id="dx-f-shares" inputmode="numeric" placeholder="share count">
+      <label>Lock for how many days</label><input id="dx-f-days" inputmode="decimal" value="30">
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sec" id="dx-f-all">All my shares</button></div>
+      <div class="small mut" id="dx-f-preview"></div>
+      <button type="button" class="btn block" id="dx-f-go">Lock shares</button>`;
+    $('dx-f-all').onclick = () => { $('dx-f-shares').value = String(held); formPreview(); };
+    $('dx-f-shares').oninput = formPreview; $('dx-f-days').oninput = formPreview;
   } else {
     const held = BigInt(FORM.shares || 0);
     $('dx-form-title').textContent = 'Remove ' + t.symbol + ' / VEY liquidity';
@@ -206,6 +225,11 @@ function openForm(mode, token, shares) {
 function formPreview() {
   const prev = $('dx-f-preview'); if (!FORM || !prev) return;
   const t = tokOf(FORM.token), p = poolOf(FORM.token);
+  if (FORM.mode === 'lock') {
+    const sh = parseUnits($('dx-f-shares').value, 0), d = parseFloat($('dx-f-days').value);
+    if (sh === null || sh <= 0n || !(d > 0)) { prev.textContent = 'Enter the shares and the days.'; return; }
+    prev.textContent = `Locks ${sh} shares for about ${d} day(s): until block ${(Number(DEX.height) + 2 + lockBlocks(d)).toLocaleString('en-US')}.`; return;
+  }
   if (FORM.mode === 'create') {
     const v = parseUnits($('dx-f-vey').value, 9), tk = parseUnits($('dx-f-tok').value, t.decimals);
     if (v === null || tk === null || v <= 0n || tk <= 0n) { prev.textContent = 'Enter both amounts.'; return; }
@@ -261,6 +285,15 @@ function formGo() {
   if (busy || !FORM || !netOn()) return;
   const t = tokOf(FORM.token), p = poolOf(FORM.token), W = H.getWallet();
   const f = (x) => x.toString();
+  if (FORM.mode === 'lock') {
+    const sh = parseUnits($('dx-f-shares').value, 0), d = parseFloat($('dx-f-days').value);
+    if (sh === null || sh <= 0n) return fail('Enter the number of shares.');
+    if (sh > BigInt(FORM.shares || 0)) return fail(`You hold ${FORM.shares} shares.`);
+    if (!(d > 0) || lockBlocks(d) > Number(DEX.lock_max_ahead || 0)) return fail('Enter a lock time in days that this chain allows.');
+    if (feeVey() > availVey()) return fail(`Not enough public VEY for the ${feeStr()} VEY network fee.`);
+    const until = Number(DEX.height) + 2 + lockBlocks(d);
+    return submitDex(n => W.build_pool_lock(FORM.token, f(sh), String(until), feeStr(), BigInt(n)), `${f(sh)} ${t.symbol}/VEY shares locked until block ${until}`);
+  }
   if (FORM.mode === 'create') {
     const v = parseUnits($('dx-f-vey').value, 9), tk = parseUnits($('dx-f-tok').value, t.decimals);
     if (v === null || tk === null || v <= 0n || tk <= 0n) return fail('Enter both amounts.');

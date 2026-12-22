@@ -1,4 +1,4 @@
-// Veylon v2 site core: header + status bar, Simple/Advanced mode, node (RPC) connection with failover,
+// Veylon v2 site core: header + status bar, Developer Mode, node (RPC) connection with failover,
 // OS detection, footer. No external libraries, no trackers.
 'use strict';
 const VEY_SCRIPT = document.currentScript || document.querySelector('script[src*="site.js"]');
@@ -11,7 +11,9 @@ if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWor
 // Developer switch, only on this computer: `?testchain=http://127.0.0.1:PORT` points the wallet at a local test chain.
 VEY.testchain = ['localhost', '127.0.0.1'].includes(location.hostname) ? new URLSearchParams(location.search).get('testchain') : null;
 const veyRpcKey = () => VEY.net === 'mainnet' ? 'vey.rpc.mainnet' : 'vey.rpc';
-VEY.mode = localStorage.getItem('vey.mode') === 'adv' ? 'adv' : 'simple';
+// There is no Simple/Advanced switch: the technical details belong to Developer Mode only (this tab, confirmed once).
+VEY.mode = sessionStorage.getItem('vey.dev') === '1' ? 'adv' : 'simple';
+try { if (VEY.mode === 'simple' && localStorage.getItem('vey.mode') === 'adv') localStorage.setItem('vey.mode', 'simple'); } catch (_) {}
 async function veyCfg() {
   if (!VEY.cfg) VEY.cfg = await fetch(VEY.root + 'network.json', {cache: 'no-store'}).then(r => r.json());
   return VEY.cfg;
@@ -49,8 +51,7 @@ function veyHeader(active) {
     <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <nav class="main">${VEY_NAV.map(link).join('')}
     <div class="more"><button type="button" aria-haspopup="true" aria-expanded="false" class="${inMore ? 'on' : ''}">More &#9662;</button><div class="menu">${VEY_MORE.map(link).join('')}<button type="button" class="devbtn">Developer Mode</button></div></div>
-    <form class="hsearch" action="${R}explorer.html" role="search"><input name="q" type="search" placeholder="Block, tx, address, name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"></form>
-    <div class="mode" role="group" aria-label="Interface mode"><button data-m="simple" title="Simple mode: plain language, one-click actions">Simple</button><button data-m="adv" title="Advanced mode: CLI, RPC, checksums, diagnostics">Advanced</button></div></nav></div>`;
+    <form class="hsearch" action="${R}explorer.html" role="search"><input name="q" type="search" placeholder="Block, tx, address, name.vey" aria-label="Search the chain" autocomplete="off" spellcheck="false"></form></nav></div>`;
   document.body.prepend(h); document.body.prepend(sb);
   // Inside an unlocked wallet the page is shown under the wallet's own back bar.
   if (window.name === 'vey-inapp' && window.parent !== window) document.documentElement.classList.add('in-wallet');
@@ -76,7 +77,6 @@ function veyHeader(active) {
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMore(); });
   // a link to the page you are on (for example Domains inside the wallet) closes the phone menu
   nav.addEventListener('click', ev => { if (ev.target.closest('a')) { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); } });
-  h.querySelectorAll('.mode button').forEach(b => b.onclick = () => veySetMode(b.dataset.m, true));
   h.querySelector('.devbtn').onclick = () => { nav.classList.remove('open'); bg.setAttribute('aria-expanded', 'false'); closeMore(); veyDevDialog(); };
   veySetMode(VEY.mode);
   veyLive();
@@ -327,7 +327,7 @@ function veyRpcDialog() {
     catch (e) { m.textContent = 'Could not connect: ' + e.message; }
   };
 }
-function veyFmt(base) { return (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 6}) + ' VEY'; }
+function veyFmt(base) { return (Number(base) / 1e9).toLocaleString('en-US', {maximumFractionDigits: 6}) + (VEY.net === 'testnet' ? ' tVEY' : ' VEY'); }
 function veyOS() {
   const u = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   if (/Android/i.test(u)) return 'android';
@@ -431,7 +431,7 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
 (function () {
   try {
     const q = new URLSearchParams(location.search).get("net");
-    const dev = localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1";
+    const dev = sessionStorage.getItem("vey.dev") === "1";
     document.documentElement.setAttribute("data-dev", dev ? "on" : "off");
     const want = (q === "testnet" || q === "mainnet") ? q : (localStorage.getItem("veylon.transparency.net.v1") === "testnet" ? "testnet" : "mainnet");
     const saved = dev ? "testnet" : "mainnet"; // strict isolation
@@ -441,7 +441,7 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
       bar.id = "vey-testnet-ribbon";
       bar.className = "vey-testnet-ribbon";
       bar.setAttribute("role", "status");
-      bar.innerHTML = '<span class="vey-testnet-ribbon-dot"></span><span>TESTNET MODE · Free Test tVEY · No Real Value</span><button type="button" id="vey-ribbon-exit-dev">Exit Developer Mode</button>';
+      bar.innerHTML = '<span class="vey-testnet-ribbon-dot"></span><span>TESTNET MODE · Free Test tVEY · No Real Value</span><a href="' + VEY.root + 'dev/" style="color:inherit;margin-left:12px;text-decoration:underline">Developer home</a><button type="button" id="vey-ribbon-exit-dev">Exit Developer Mode</button>';
       document.body.insertBefore(bar, document.body.firstChild);
       const b = bar.querySelector("#vey-ribbon-exit-dev");
       if (b) b.addEventListener("click", function(){try{localStorage.setItem("vey.mode","simple");sessionStorage.removeItem("vey.dev");["veylon.transparency.net.v1","veylon.network","vey.superapp.net"].forEach(function(k){localStorage.setItem(k,"mainnet")})}catch(_){}document.dispatchEvent(new CustomEvent("vey-mode",{detail:"simple"}));location.reload()});
@@ -452,4 +452,27 @@ document.head.append(Object.assign(document.createElement('script'), {src: VEY.r
       document.documentElement.setAttribute("data-network", n);
     });
   } catch (_) {}
+})();
+
+/* Phone back bar: every inner page can be left with one tap, back to where you came from (or to the start page). */
+(function () {
+  const run = () => { try {
+    if (document.querySelector('.hback')) return; // the page header already has a back arrow
+    if (window.parent !== window || window.name === 'vey-inapp') return;
+    const b = document.body; if (!b || b.dataset.app) return;
+    const root = new URL(VEY.root, location.href).pathname, p = location.pathname.replace(/index\.html$/, '');
+    const dev = sessionStorage.getItem('vey.dev') === '1', devHome = root + 'dev/';
+    if (p === root || p === root + 'home.html' || p === devHome || /\/(veilos|superapp)\/$/.test(p)) return;
+    const st = document.createElement('style');
+    st.textContent = '.vey-back{display:none}@media(max-width:820px){.vey-back{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:60;margin:0;padding:9px 14px;background:rgba(10,12,20,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.12);color:inherit;font:600 .95rem system-ui,sans-serif;text-decoration:none;width:100%;box-sizing:border-box;cursor:pointer;border-left:0;border-right:0;border-top:0}}';
+    document.head.append(st);
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'vey-back'; a.setAttribute('aria-label', 'Go back');
+    a.innerHTML = '&#8249; Back' + (dev ? ' &middot; Developer Mode' : '');
+    a.onclick = () => {
+      const same = document.referrer && new URL(document.referrer).origin === location.origin;
+      if (same && history.length > 1) history.back(); else location.href = new URL(dev ? devHome : root + 'home.html', location.href).href;
+    };
+    b.insertBefore(a, b.firstChild);
+  } catch (_) {} };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

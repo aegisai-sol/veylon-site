@@ -39,6 +39,10 @@ export class WebWallet {
      */
     build_pool_create(token_hex: string, vey_amount: string, token_amount: string, fee: string, nonce: bigint): string;
     /**
+     * DEX v1.1: lock pool shares until block `until` (testnet).
+     */
+    build_pool_lock(token_hex: string, shares: string, until: string, fee: string, nonce: bigint): string;
+    /**
      * DEX v1: give back pool shares for VEY and the token, with minimums.
      */
     build_pool_remove(token_hex: string, shares: string, min_vey: string, min_token: string, fee: string, nonce: bigint): string;
@@ -61,6 +65,10 @@ export class WebWallet {
      * Forge: create a native VRC-1 token (fee >= 1 VEY, paid from shielded balance). `supply` is in base units.
      */
     build_token_create(symbol: string, name: string, decimals: number, supply: string, fee: string): string;
+    /**
+     * DEX v1.1: token + pool in one transaction (testnet). `lock_until` "0" = no lock. Amounts in base units.
+     */
+    build_token_launch(symbol: string, name: string, decimals: number, supply: string, vey_amount: string, token_amount: string, lock_until: string, fee: string, nonce: bigint): string;
     /**
      * Forge: send `amount` base units of token `token_hex` to account id `to_account_hex`.
      */
@@ -246,6 +254,7 @@ export interface InitOutput {
     readonly webwallet_build_l2_commit: (a: number, b: number, c: bigint, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly webwallet_build_pool_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
     readonly webwallet_build_pool_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
+    readonly webwallet_build_pool_lock: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
     readonly webwallet_build_pool_remove: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
     readonly webwallet_build_pool_swap: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: bigint, j: number, k: number, l: bigint) => [number, number, number, number];
     readonly webwallet_build_purse_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: bigint, i: bigint, j: bigint, k: bigint) => [number, number, number, number];
@@ -253,6 +262,7 @@ export interface InitOutput {
     readonly webwallet_build_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly webwallet_build_stake: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly webwallet_build_token_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+    readonly webwallet_build_token_launch: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: bigint) => [number, number, number, number];
     readonly webwallet_build_token_transfer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly webwallet_build_unshield: (a: number, b: bigint, c: bigint) => [number, number, number, number];
     readonly webwallet_build_unstake: (a: number, b: number, c: number, d: number, e: bigint) => [number, number, number, number];

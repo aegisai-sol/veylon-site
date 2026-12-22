@@ -29,6 +29,7 @@ export const webwallet_build_handle_update: (a: number, b: number, c: number, d:
 export const webwallet_build_l2_commit: (a: number, b: number, c: bigint, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
 export const webwallet_build_pool_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
 export const webwallet_build_pool_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
+export const webwallet_build_pool_lock: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: bigint) => [number, number, number, number];
 export const webwallet_build_pool_remove: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: bigint) => [number, number, number, number];
 export const webwallet_build_pool_swap: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: bigint, j: number, k: number, l: bigint) => [number, number, number, number];
 export const webwallet_build_purse_open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: bigint, i: bigint, j: bigint, k: bigint) => [number, number, number, number];
@@ -36,6 +37,7 @@ export const webwallet_build_purse_redeem: (a: number, b: number, c: number, d: 
 export const webwallet_build_send: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
 export const webwallet_build_stake: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
 export const webwallet_build_token_create: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number, number];
+export const webwallet_build_token_launch: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: bigint) => [number, number, number, number];
 export const webwallet_build_token_transfer: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
 export const webwallet_build_unshield: (a: number, b: bigint, c: bigint) => [number, number, number, number];
 export const webwallet_build_unstake: (a: number, b: number, c: number, d: number, e: bigint) => [number, number, number, number];

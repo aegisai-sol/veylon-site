@@ -2,14 +2,14 @@
 <title>Forge: tokens and L2 on Veylon Blockchain</title><meta name="description" content="Veylon Blockchain: post-quantum Layer 1 blockchain. Mainnet live since December 2026."><meta name="theme-color" content="#120A2E">
 <link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta property="og:title" content="Forge: tokens and L2 on Veylon Blockchain"><meta property="og:description" content="Veylon Blockchain: post-quantum Layer 1 blockchain. Mainnet live since December 2026."><meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css?v=3.0.13"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
+<link rel="stylesheet" href="./assets/site.css?v=3.0.14"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
 <main class="wrap">
 
 <div class="hero" style="padding-bottom:16px"><h1>Forge</h1><p class="lead">Create native tokens and anchor Layer 2 / Layer 3 rollups on Veylon. Real transactions on mainnet or testnet, signed with post-quantum keys in your own wallet.</p>
 <div class="row"><a class="btn big" href="wallet/#forge">Create a token in my wallet</a><a class="btn sec big" href="explorer.html">See tokens in the Explorer</a></div></div>
 <section><div class="grid">
  <div class="card"><div class="ico">1</div><h3>Open your wallet</h3><p class="mut">Create or unlock your Veylon wallet (web or phone).</p></div>
- <div class="card"><div class="ico">2</div><h3>Have a little VEY</h3><p class="mut">Creating a token costs 0.1 VEY on mainnet (the same on the public testnet, with test coins); half is burned, half goes to the miner. Get <span class="coin">VEY</span> by mining.</p></div>
+ <div class="card"><div class="ico">2</div><h3>Have a little VEY</h3><p class="mut">Creating a token costs 0.1 VEY on mainnet (the same on the public testnet, with test coins); half goes to the Genesis Treasury, half to the miner. Get <span class="coin">VEY</span> by mining.</p></div>
  <div class="card"><div class="ico">3</div><h3>Tokens tab &rarr; Create</h3><p class="mut">Pick a symbol, name and supply. The full supply lands in your wallet after the next block.</p></div>
 </div></section>
 <section><div class="grid two">
@@ -35,7 +35,7 @@
 </div><p class="small mut">REST: <code>GET /api/tokens</code>, <code>GET /api/tokens/&lt;account-id&gt;</code>, <code>GET /api/rollups</code>. JSON-RPC: <code>veylon_getTokens</code>, <code>veylon_getTokenBalances</code>, <code>veylon_getRollups</code>.</p></section>
 
 </main>
-<script src="./assets/site.js?v=3.0.13" data-root="./"></script>
+<script src="./assets/site.js?v=3.0.14" data-root="./"></script>
 <script>veyHeader('forge.html'); veyFooter();</script>
 <script>
 const q = id => document.getElementById(id);

@@ -8,7 +8,8 @@ try {
 async function info() {
   try {
     const f = await veyApi('/api/faucet');
-    $('f-info').textContent = `Pays ${veyFmt(f.amount)} per request. Ready to pay out now: ${veyFmt(f.spendable)}. ${f.note || ''}`;
+    if (f.max_amount) { $('f-amt').max = Math.floor(f.max_amount / 1e9); }
+    $('f-info').textContent = `Pays ${veyFmt(f.amount)} by default, up to ${veyFmt(f.max_amount || f.amount)} on request. Ready to pay out now: ${veyFmt(f.spendable)}. ${f.note || ''}`;
   } catch (e) { $('f-info').textContent = e.message; }
 }
 async function watch(hash) {
@@ -30,7 +31,8 @@ $('f-go').onclick = async () => {
   $('f-go').disabled = true;
   $('f-msg').textContent = 'Asking the faucet. It builds a post-quantum transaction, this can take a minute...';
   try {
-    const r = await veyPost('/api/faucet', {address});
+    const want = Math.floor(Number($('f-amt').value)); if (!(want >= 1)) throw new Error('Choose a whole number of tVEY, 1 or more.');
+    const r = await veyPost('/api/faucet', {address, amount: want});
     $('f-msg').innerHTML = `Sent ${veyEsc(veyFmt(r.amount))} (test). Transaction <span class="hash">${veyEsc(r.tx_hash)}</span>. Waiting for a block...`;
     await watch(r.tx_hash);
   } catch (e) { $('f-msg').textContent = e.message; }

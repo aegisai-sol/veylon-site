@@ -8,6 +8,7 @@ import {initDex, dexEnter, dexAfterSync} from './dex.js';
 import {initL2, l2Enter, l2AfterSync} from './l2.js';
 import {initLaunch, launchEnter, launchAfterSync} from './launch.js';
 import {initPurse, purseEnter, purseAfterSync} from './purse.js';
+import './testunit.js'; // the test wallet writes tVEY, never VEY
 const $ = id => document.getElementById(id);
 const DEV = document.body.dataset.dev === '1'; // the Developer Mode test wallet (dev/wallet.html): testnet only, its own keys
 const KEY = DEV ? 'vey.wallet.devtest' : VEY.testchain ? 'vey.wallet.testchain' : 'vey.wallet.mainnet'; // a test wallet never mixes with the real one
@@ -363,7 +364,14 @@ async function coins() {
 async function devCoins(s) {
   const box = $('coins-body');
   if (!s || !s.faucet) { box.innerHTML = '<p>The testnet faucet is not answering right now. Try again in a minute.</p><button class="btn sec" id="fc-re">Try again</button>'; $('fc-re').onclick = coins; return; }
-  box.innerHTML = '<p>Test coins have no value. The faucet pays one request per address every 10 minutes.</p><button class="btn big block" id="fc-go">Get test coins</button><p id="fc-msg" class="small mut" role="status"></p>';
+  let max = 20; try { const fi = await veyApi('/api/faucet'); if (fi && fi.max_amount) max = Math.max(1, Math.floor(Number(fi.max_amount) / 1e9)); } catch (_) {}
+  box.innerHTML = `<p>These are test coins (tVEY), they have no value and live only in this test wallet. Choose how many you need. The faucet pays one request per address every 10 minutes.</p>
+    <label for="fc-amt">How many tVEY</label>
+    <input id="fc-amt" type="number" min="1" max="${max}" step="1" value="${Math.min(100, max)}" inputmode="numeric" style="width:100%;box-sizing:border-box">
+    <div class="row" style="gap:6px;margin:8px 0">${[20, 100, 1000, 10000, 100000, 1000000].filter(n => n <= max).map(n => `<button type="button" class="btn sec" data-fc="${n}">${n.toLocaleString('en-US')}</button>`).join('')}<button type="button" class="btn sec" data-fc="${max}">Max ${max.toLocaleString('en-US')}</button></div>
+    <p class="small mut">Most one request can give right now: ${max.toLocaleString('en-US')} tVEY (a quarter of what the faucet holds).</p>
+    <button class="btn big block" id="fc-go">Get test coins</button><p id="fc-msg" class="small mut" role="status"></p>`;
+  box.querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { $('fc-amt').value = b.dataset.fc; });
   $('fc-go').onclick = async () => {
     const btn = $('fc-go'), msg = t => { $('fc-msg').textContent = t; };
     btn.disabled = true;
@@ -371,7 +379,9 @@ async function devCoins(s) {
       msg('Asking the faucet. It builds a post-quantum transaction, this can take a minute...');
       await sync();
       const before = JSON.parse(W.balance()).spendable;
-      const r = await veyPost('/api/faucet', {address: W.address()});
+      const want = Math.floor(Number($('fc-amt').value));
+      if (!(want >= 1) || want > max) throw new Error('Choose a whole number from 1 to ' + max.toLocaleString('en-US') + '.');
+      const r = await veyPost('/api/faucet', {address: W.address(), amount: want});
       msg('Sent ' + fmtVey(r.amount) + ' (test coins). Transaction ' + r.tx_hash + '. Waiting for blocks...');
       for (let i = 0; i < 48; i++) {
         await new Promise(ok => setTimeout(ok, 5000));

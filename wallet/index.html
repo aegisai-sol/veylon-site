@@ -33,6 +33,7 @@
 .dx-details>div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.dx-details select{width:auto;display:inline-block;padding:2px 6px;font-size:.85rem}
 .dx-pool,.dx-empty{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 .dx-pool-b{display:flex;gap:6px;flex-shrink:0}
+@media(max-width:560px){.dx-pool{flex-direction:column;align-items:stretch}.dx-pool-b{flex-shrink:1;flex-wrap:wrap}.dx-pool-b .btn{flex:1 1 140px}}
 </style></head><body>
 <main class="wrap"><div class="wl">
  <div id="v-loading" class="card"><h3>Loading wallet engine&hellip;</h3><p class="mut small">Post-quantum keys (ML-DSA-65, ML-KEM-768) are generated in your browser by a WebAssembly module. Your keys stay in this browser. The node you connect to sees only public data and signed transactions.</p><div class="prog"><i style="width:40%"></i></div></div>
@@ -157,6 +158,7 @@
   <div class="pane" id="t-dex">
    <div class="dx-head"><b>Veylon DEX</b> <span class="pill" id="dx-status-pill">checking</span></div>
    <p class="small mut" id="dx-status" style="margin:6px 0 12px"></p>
+   <p class="hidden" id="dx-testlink" style="margin:0 0 12px"><a class="btn sec" href="../dev/wallet.html#dex">Open the testnet wallet: the DEX is live there (test coins)</a></p>
    <div class="dx-subtabs"><button type="button" data-dx="swap" class="on">Swap</button><button type="button" data-dx="pools">Pools</button><button type="button" data-dx="positions">My liquidity</button></div>
    <div class="dx-view" id="dx-swap">
     <div class="card dx-card">
@@ -191,8 +193,16 @@
   <div class="pane" id="t-launch">
    <div class="dx-head"><b>Launchpad</b> <span class="pill prev" id="ln-pill">testnet</span></div>
    <p class="small mut" style="margin:6px 0 12px">Create a token and list it on the DEX in two steps. Test coins only, no value.</p>
-   <div class="card hidden" id="ln-off"><p class="small mut">The DEX is not active on this chain, so a token cannot be listed here. The Launchpad runs on the testnet first; it reaches mainnet only after the owner decides.</p></div>
+   <div class="card hidden" id="ln-off"><p class="small mut">The DEX is not active on this chain, so a token cannot be listed here. The Launchpad runs on the testnet first; it reaches mainnet only after the owner decides.</p><p><a class="btn sec" href="../dev/wallet.html#launch">Open the testnet wallet</a></p></div>
    <div id="ln-body" class="hidden">
+    <div class="card dx-card hidden" id="ln-one" style="margin-bottom:12px"><b>Launch in one step</b> <span class="pill prev">testnet</span>
+     <p class="small mut" style="margin:6px 0 8px">One transaction creates the token, opens its pool and can lock your pool shares. All or nothing: if anything is refused, nothing happens and nothing is charged.</p>
+     <div class="row"><div style="flex:1;min-width:110px"><label>Symbol</label><input id="l1-sym" maxlength="12" placeholder="MYT" autocomplete="off"></div><div style="flex:2;min-width:150px"><label>Name</label><input id="l1-name" maxlength="64" placeholder="My Token" autocomplete="off"></div></div>
+     <div class="row"><div style="flex:1;min-width:110px"><label>Total supply</label><input id="l1-sup" inputmode="numeric" placeholder="1000000" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Decimals</label><input id="l1-dec" inputmode="numeric" value="6" autocomplete="off"></div></div>
+     <div class="row"><div style="flex:1;min-width:110px"><label>VEY into the pool</label><input id="l1-vey" inputmode="decimal" placeholder="10" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Tokens into the pool</label><input id="l1-tok" inputmode="decimal" placeholder="500000" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Lock my pool shares (days)</label><input id="l1-lock" inputmode="numeric" value="0" autocomplete="off"></div></div>
+     <p class="small mut" id="l1-prev" style="margin:8px 0"></p>
+     <button type="button" class="btn" id="l1-go">Launch token and pool</button>
+     <p class="small mut" style="margin:8px 0 0">The pool VEY comes from your public balance (Get coins tab, public balance). The lock only holds your own pool shares until the chosen block; the first 1000 shares of every pool stay locked for ever. Nothing is burned: the launch fee is split between the Genesis Treasury and the miner. A lock is a promise on this chain only; it is not a safety guarantee about the token.</p></div>
     <div class="card dx-card"><b>1. Where does the token live?</b>
      <select id="ln-where" style="margin-top:8px"><option value="l1">L1 native token (VRC-1), works today</option><option value="l2" disabled>L2 token: design, not available</option></select>
      <table class="small" style="margin-top:10px"><tr><th></th><th>L1 (VRC-1)</th><th>L2 (design)</th></tr>
@@ -211,7 +221,7 @@
      <div class="row"><div style="flex:1;min-width:110px"><label>VEY into the pool</label><input id="ln-vey" inputmode="decimal" placeholder="5" autocomplete="off"></div><div style="flex:1;min-width:110px"><label>Tokens into the pool</label><input id="ln-tok" inputmode="decimal" placeholder="5000" autocomplete="off"></div></div>
      <p class="small mut" id="ln-prev" style="margin:8px 0"></p>
      <button type="button" class="btn" id="ln-list-go" disabled>Open the pool</button>
-     <p class="small mut" style="margin:8px 0 0">Honest limits: creating and listing are two transactions, not one atomic step. Until you send tokens to somebody else nobody else can open a pool for your token. Locking your pool shares for a time (LP lock) is design, not built: your pool shares stay in your account.</p></div>
+     <p class="small mut" style="margin:8px 0 0">Honest limits: this two-step way is two separate transactions. Where &ldquo;Launch in one step&rdquo; is shown it does the same in one atomic transaction and can lock your pool shares. Until you send tokens to somebody else nobody else can open a pool for your token.</p></div>
     <p class="notice hidden" id="ln-err" role="alert"></p><p class="notice hidden" id="ln-ok" role="status"></p>
     <div class="card dx-card" style="margin-top:12px"><b>Your launches</b><ul id="ln-done" class="small" style="margin:8px 0 0;padding-left:18px"></ul>
      <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sec" id="ln-dex">Open the DEX</button><button type="button" class="btn sec" id="ln-offline">Collect VEY offline</button></div>
@@ -224,7 +234,7 @@
   <div class="pane" id="t-purse">
    <div class="dx-head"><b>Offline payments</b> <span class="pill prev">testnet</span></div>
    <p class="small mut" id="pu-status" style="margin:6px 0 12px">checking</p>
-   <div class="card hidden" id="pu-off"><p class="small mut">Offline purses are a test feature (QIP-0026): they run only on test chains and are not part of mainnet.</p></div>
+   <div class="card hidden" id="pu-off"><p class="small mut">Offline purses are a test feature (QIP-0026): they run only on test chains and are not part of mainnet.</p><p><a class="btn sec" href="../dev/wallet.html#purse">Open the testnet wallet</a></p></div>
    <div id="pu-body" class="hidden">
     <div class="card dx-card"><b>How it works, and the limit</b>
      <p class="small mut" style="margin:6px 0 0">While online the payer locks VEY in a purse and names who may be paid. Offline the payer signs cheques. The receiver checks a cheque with no internet and redeems it online later. Two phones with no link cannot stop a payer from showing the same money to two receivers, so safety comes from a bond: with a bond of (members - 1) x value every honest receiver is still paid. Payments are public on L1. A cheque is about 3.4 KB, so it travels by copy and paste or a file, not one QR code. VEY only.</p>
@@ -256,7 +266,7 @@
   <div class="pane" id="t-l2">
    <div class="dx-head"><b>Veylon L2</b> <span class="pill prev">testnet</span></div>
    <p class="small mut" id="l2-status" style="margin:6px 0 12px">checking</p>
-   <div class="card hidden" id="l2-off"><p class="small mut">This node does not run an L2 sequencer. L2 is a test feature: it runs only on test chains and is not part of mainnet.</p></div>
+   <div class="card hidden" id="l2-off"><p class="small mut">This node does not run an L2 sequencer. L2 is a test feature: it runs only on test chains and is not part of mainnet.</p><p><a class="btn sec" href="../dev/wallet.html#l2">Open the testnet wallet</a></p></div>
    <div class="card dx-card hidden" id="l2-body">
     <div class="dx-details"><div><span>Your L2 balance</span><b id="l2-bal">-</b></div></div>
     <p class="small mut" id="l2-proof" style="margin:8px 0"></p>
@@ -291,7 +301,7 @@
     <p class="notice err hidden" id="ts-err"></p><p class="notice ok hidden" id="ts-ok"></p><button class="btn" id="ts-go" style="margin-top:10px">Send token</button></div>
   </div>
   <div class="pane" id="t-domains">
-   <p class="mut small" id="d-intro">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 3-32 characters (a-z, 0-9, hyphen). Half of the price is burned, half returns to the mining reward reserve. From block 29,500: 1-100 characters, 1 day to forever, and names under your name.</p>
+   <p class="mut small" id="d-intro">Register a human-readable <b>.vey</b> name for this wallet. Names are on-chain records on Veylon mainnet: 1 to 100 characters (a-z, 0-9, hyphen), for 1 day up to forever, with names under your name (since block 29,500). The whole price goes to the Genesis Treasury; nothing is burned.</p>
    <label for="d-name">Name</label>
    <div class="row" style="flex-wrap:nowrap"><input id="d-name" maxlength="104" placeholder="yourname" autocomplete="off" spellcheck="false" style="flex:1"><span class="mut" style="align-self:center">.vey</span></div>
    <div id="d-dur">

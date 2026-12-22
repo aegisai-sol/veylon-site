@@ -41,6 +41,10 @@
     { key: "docs", name: "Reader", ic: "\uD83D\uDCC4", size: [0.5, 0.74], pin: true },
     { key: "crosschain", name: "Cross-Chain", ic: "\uD83D\uDD17", size: [0.56, 0.8], pin: true },
     { key: "market", name: "Market", ic: "\u2696", size: [0.5, 0.82], pin: true },
+    { key: "wallet", name: "Wallet", ic: "\uD83D\uDC5B", size: [0.46, 0.86], pin: true, builtin: true },
+    { key: "dex", name: "DEX", ic: "\uD83D\uDD04", size: [0.5, 0.86], pin: true, builtin: true },
+    { key: "launchpad", name: "Launchpad", ic: "\uD83D\uDE80", size: [0.5, 0.86], pin: true, builtin: true },
+    { key: "domains", name: ".vey Domains", ic: "\uD83C\uDF10", size: [0.5, 0.86], pin: true, builtin: true },
     { key: "tools", name: "Tools", ic: "\uD83E\uDDF0", size: [0.62, 0.84], pin: true, builtin: true },
     { key: "network", name: "Network", ic: "\uD83D\uDCE1", size: [0.4, 0.62], builtin: true },
     { key: "settings", name: "Settings", ic: "\u2699", size: [0.42, 0.7], builtin: true }
@@ -392,7 +396,34 @@
     body.appendChild(fr);
   }
 
+  /* ---- Wallet, DEX, Launchpad, Domains: the real wallet page in a window (testnet wallet when VeilOS is on Testnet) ---- */
+  var WALLET_TAB = { wallet: "receive", dex: "dex", launchpad: "launch", domains: "domains" };
+  var walletFrames = {};
+  function walletUrl(key) {
+    return (net() === "testnet" ? "../dev/wallet.html#" : "../wallet/index.html#") + WALLET_TAB[key];
+  }
+  function buildWalletApp(key) {
+    return function (body) {
+      var fr = el("iframe", "vs-frame");
+      fr.title = "Veylon " + APPBY[key].name;
+      fr.setAttribute("loading", "lazy");
+      fr.name = "vey-inapp"; // the wallet page then hides its own website header (the window has its own bar)
+      fr.dataset.wnet = net();
+      fr.src = walletUrl(key);
+      walletFrames[key] = fr;
+      body.appendChild(fr);
+    };
+  }
+  function refreshWalletApp(key) {
+    var fr = walletFrames[key];
+    if (fr && fr.dataset.wnet !== net()) { fr.dataset.wnet = net(); fr.src = walletUrl(key); }
+  }
+
   var builders = {
+    wallet: buildWalletApp("wallet"),
+    dex: buildWalletApp("dex"),
+    launchpad: buildWalletApp("launchpad"),
+    domains: buildWalletApp("domains"),
     tools: buildTools,
     notes: buildNotes,
     network: buildNetwork,
@@ -401,9 +432,10 @@
 
   function ensureWin(key) {
     var e = winEl(key);
+    if (e && WALLET_TAB[key]) refreshWalletApp(key);
     if (!e && builders[key]) {
       var a = APPBY[key];
-      var made = makeWindow(key, a.name, key === "notes" ? "Encrypted \u00B7 holographic" : key === "network" ? "Live" : key === "tools" ? "Lens \u00B7 Notary \u00B7 Vault \u00B7 .vey" : "", key === "settings" ? "violet" : "ok");
+      var made = makeWindow(key, a.name, WALLET_TAB[key] ? (net() === "testnet" ? "Testnet \u00B7 test coins" : "Mainnet") : key === "notes" ? "Encrypted \u00B7 holographic" : key === "network" ? "Live" : key === "tools" ? "Lens \u00B7 Notary \u00B7 Vault \u00B7 .vey" : "", key === "settings" ? "violet" : "ok");
       builders[key](made.body);
       e = made.win;
     }
@@ -669,7 +701,11 @@
     var tls = addShellIcon("tools", "Tools", "Lens, Notary, Vault", "cyan", "\uD83E\uDDF0");
     var netw = addShellIcon("network", "Network", "Live chain", "cyan", "\uD83D\uDCE1");
     var sett = addShellIcon("settings", "Settings", "Desktop", "violet", "\u2699");
-    var order = [ex.upload, ex["veyfs-all"], ex["veyfs-photo"], ex["veyfs-video"], ex.media, notes, ex.site, ex.crosschain, ex.market, tls, netw, sett];
+    var wal = addShellIcon("wallet", "Wallet", "Send \u00B7 receive", "ok", "\uD83D\uDC5B");
+    var dx = addShellIcon("dex", "DEX", "Swap \u00B7 pools", "cyan", "\uD83D\uDD04");
+    var lp = addShellIcon("launchpad", "Launchpad", "New token + pool", "violet", "\uD83D\uDE80");
+    var dom = addShellIcon("domains", ".vey Domains", "Names", "ok", "\uD83C\uDF10");
+    var order = [ex.upload, ex["veyfs-all"], ex["veyfs-photo"], ex["veyfs-video"], ex.media, notes, ex.site, ex.crosschain, ex.market, wal, dx, lp, dom, tls, netw, sett];
     order.forEach(function (b) { if (b) { grid.appendChild(b); icons.push(b); b.dataset.vsId = iconId(b); wireIcon(b); } });
   }
 
@@ -1166,3 +1202,6 @@
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+// In Developer Mode the way out of this page leads back to the Developer home, not to the public site.
+(function () { try { if (sessionStorage.getItem("vey.dev") === "1") document.querySelectorAll(".veilos-exit-btn").forEach(function (a) { a.setAttribute("href", "../dev/"); a.removeAttribute("target"); if (a.textContent) a.innerHTML = "&larr; Developer home"; }); } catch (_) {} })();

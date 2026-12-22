@@ -6,7 +6,7 @@
 <meta property="og:title" content="Compare: Veylon vs. Blockchains &amp; Bridges">
 <meta property="og:description" content="Honest comparison of post-quantum security, privacy, fair launch, 1 GB data footprint, domains, and zero-custody cross-chain tools—including where established networks are stronger.">
 <meta property="og:image" content="./assets/logo-512.png">
-<link rel="stylesheet" href="./assets/site.css?v=3.0.13">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.14">
 <style>
 .ec{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:.84rem}
 .ec th:first-child,.ec td:first-child{position:sticky;left:0;background:#120A2E;font-weight:650;z-index:1}
@@ -125,7 +125,7 @@
   <div class="card tscroll"><table class="ec">
     <thead><tr><th>Network</th><th>What Is Stored</th><th>Method</th><th>Verification</th><th>Status</th></tr></thead>
     <tbody>
-      <tr class="me"><td><strong>Veylon HoloStore &amp; Capsules</strong></td><td>Chain history (4-of-6 RS) &amp; private encrypted files (<code>HSRS v1</code> + <code>RLNC</code> + <code>AONT</code>)</td><td>4-of-6 Reed-Solomon + rateless RLNC fountain + 80 B L1 anchor</td><td>BLAKE3 Merkle proofs + <code>SamplingPoR</code></td><td><span class="cy">HoloStore live on nodes; 60/40 zero-inflation L2 engine live; browser auto-anchor next</span></td></tr>
+      <tr class="me"><td><strong>Veylon HoloStore &amp; Capsules</strong></td><td>Chain history (4-of-6 RS) &amp; private encrypted files (<code>HSRS v1</code> + <code>RLNC</code> + <code>AONT</code>)</td><td>4-of-6 Reed-Solomon + rateless RLNC fountain + 80 B L1 anchor</td><td>BLAKE3 Merkle proofs + <code>SamplingPoR</code></td><td><span class="cy">HoloStore live on nodes; 60/40 storage-reward engine built and tested, not live on mainnet; browser auto-anchor next</span></td></tr>
       <tr><td>Filecoin</td><td>Paid files</td><td>Replicated copies</td><td>Proofs of Replication &amp; Space-Time</td><td><span class="cg">Live</span></td></tr>
       <tr><td>Arweave</td><td>Permanent files</td><td>Full copies held by miners</td><td>Succinct Proof of Random Access</td><td><span class="cg">Live</span></td></tr>
       <tr><td>Storj</td><td>Paid files</td><td>Reed-Solomon, 29 of 80 pieces</td><td>Automated audits</td><td><span class="cg">Live</span></td></tr>
@@ -136,7 +136,7 @@
 </section>
 
 </main>
-<script src="./assets/site.js?v=3.0.13" data-root="./" data-net="mainnet"></script>
+<script src="./assets/site.js?v=3.0.14" data-root="./" data-net="mainnet"></script>
 <script src="./assets/compare.js"></script>
 <script>veyHeader('compare.html'); veyFooter(); veyCompare(document.getElementById('cmp'));</script>
 </body></html>

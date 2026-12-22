@@ -1,5 +1,11 @@
 # Veylon economics with a long horizon
 
+> **Correction, 2026-12-22.** The "burned" columns and sentences below describe the first design (2026-12-14) and are no longer true.
+> Since block 29,900 on mainnet **nothing from domain or token payments is burned**: a domain payment goes 100 % to the Genesis Treasury
+> (QIP-0034 option A), and of the 0.1 VEY token creation fee 0.05 VEY goes to the Genesis Treasury and 0.05 VEY to the miner.
+> Burning exists only for VRC-1 tokens where the creator chose it. L1 VEY is never burned (owner decision 2026-12-18).
+> Domain prices and terms: 1 to 100 characters, 1 day to forever (QIP-0023). New-coin schedule and supply cap are unchanged.
+
 Dated 2026-12-14. Mainnet is live. Nothing here is a promise
 about price, income or the future of the network.
 

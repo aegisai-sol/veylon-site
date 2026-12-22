@@ -16,7 +16,7 @@
   // Testnet is a developer-only surface: regular visitors always see Mainnet.
   function isDev() {
     try {
-      return localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1";
+      return sessionStorage.getItem("vey.dev") === "1";
     } catch (_) { return false; }
   }
   function syncDevAttr() {
@@ -294,7 +294,7 @@
 
         q("genesis-full").textContent = data.genesis_hash || "--";
         q("treasury-addr").textContent = tr.address || "--";
-        q("node-meta").textContent = (activeNet === "testnet" ? "Veylon Testnet · Global Mesh" : "Veylon Mainnet · Global Mesh") + " · v" + (data.node_version || "3.0.13") + " · " + (tr.reward_mode || "public_protocol_treasury");
+        q("node-meta").textContent = (activeNet === "testnet" ? "Veylon Testnet · Global Mesh" : "Veylon Mainnet · Global Mesh") + " · v" + (data.node_version || "3.0.14") + " · " + (tr.reward_mode || "public_protocol_treasury");
 
         const chips = q("pool-chips");
         chips.innerHTML = "";

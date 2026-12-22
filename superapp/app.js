@@ -141,7 +141,7 @@
 
   let state = {
     lang: localStorage.getItem("vey.superapp.lang") === "bg" ? "bg" : "en",
-    net: localStorage.getItem("vey.superapp.net") === "testnet" && (localStorage.getItem("vey.mode") === "adv" || sessionStorage.getItem("vey.dev") === "1") ? "testnet" : "mainnet",
+    net: localStorage.getItem("vey.superapp.net") === "testnet" && (sessionStorage.getItem("vey.dev") === "1") ? "testnet" : "mainnet",
     activeDoor: null,
     doors: []
   };
@@ -457,6 +457,7 @@
     if (netBtn) {
       state.net = netBtn.dataset.net === "testnet" ? "testnet" : "mainnet";
       localStorage.setItem("vey.superapp.net", state.net);
+      syncWalletFrame();
       document.querySelectorAll(".net-btn").forEach((b) => b.classList.toggle("on", b.dataset.net === state.net));
       buildVaultJson();
       syncNetwork(false);
@@ -554,6 +555,16 @@
     });
   }
 
+  // The wallet window follows the network: Developer Mode (testnet) opens the separate TEST wallet with its own keys
+  // and test coins (tVEY); it never opens the real wallet. Leaving testnet brings the real wallet back.
+  function syncWalletFrame() {
+    const f = $("wallet-frame"); if (!f) return;
+    const want = state.net === "testnet" ? "../dev/wallet.html" : "../app/index.html";
+    if ((f.getAttribute("src") || "") !== want) f.setAttribute("src", want);
+    f.setAttribute("title", state.net === "testnet" ? "Veylon test wallet (tVEY, no value)" : "Veylon wallet");
+  }
+  syncWalletFrame();
+
   const hashTab = (window.location.hash || "").replace(/^#/, "");
   if (["wallet", "launch", "swap", "treasury", "network", "tools", "settings"].includes(hashTab)) switchTab(hashTab);
   document.querySelectorAll(".net-btn").forEach((b) => b.classList.toggle("on", b.dataset.net === state.net));
@@ -563,3 +574,6 @@
 
   syncNetwork(false);
 })();
+
+// In Developer Mode the way out of this page leads back to the Developer home, not to the public site.
+(function () { try { if (sessionStorage.getItem("vey.dev") === "1") document.querySelectorAll(".sa-back-btn").forEach(function (a) { a.setAttribute("href", "../dev/"); a.removeAttribute("target"); if (a.textContent) a.innerHTML = "&larr; Developer home"; }); } catch (_) {} })();
