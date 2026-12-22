@@ -1,7 +1,7 @@
 {
-  "version": "3.0.16",
-  "release_tag": "v3.0.16",
-  "release_url": "https://github.com/aegisai-sol/veylon-site/releases/tag/v3.0.16",
+  "version": "3.0.17",
+  "release_tag": "v3.0.17",
+  "release_url": "https://github.com/aegisai-sol/veylon-site/releases/tag/v3.0.17",
   "network": "mainnet",
   "updated": "2026-12-22",
   "mainnet": {
@@ -22,61 +22,61 @@
       "platform": "windows-x86_64",
       "edition": "suite",
       "file": "veylon-windows-x86_64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-windows-x86_64.tar.gz",
-      "size": 25877262,
-      "sha256": "b0b7bfdb8a83631e5a85ddd0b9844f76906f75d8baf37c47aa612fd837f9c4ed"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-windows-x86_64.tar.gz",
+      "size": 25878002,
+      "sha256": "8c192405025a4fe26362ffbc5932eedc8bc9bb9692148813bcf2a30265b7cda1"
     },
     {
       "platform": "windows-x86_64",
       "edition": "suite-zip",
       "file": "veylon-windows-x86_64.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-windows-x86_64.zip",
-      "size": 26785936,
-      "sha256": "fbbac499886ee860727b17090ae8104bd4dba725c839d35cb362aecf99edd79d"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-windows-x86_64.zip",
+      "size": 26788087,
+      "sha256": "2a1bb535dce0c866d9e71cec9a39920ef96192386e50e598e4160f8a93019946"
     },
     {
       "platform": "linux-x86_64",
       "edition": "suite",
       "file": "veylon-linux-x86_64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-linux-x86_64.tar.gz",
-      "size": 16394658,
-      "sha256": "9fc5efa457ffdf8121fd14463527347cdcfe8d86f78fd222778eca49dd57cfbc"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-linux-x86_64.tar.gz",
+      "size": 16392069,
+      "sha256": "420728caf63a7e52b573d92e753e8197045eafa01e1455ee576a0f9e9376bfc9"
     },
     {
       "platform": "linux-aarch64",
       "edition": "suite",
       "file": "veylon-linux-aarch64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-linux-aarch64.tar.gz",
-      "size": 15222621,
-      "sha256": "f6c339cc929bef4ff8383c9951ff238fb448095687c6c6bda1f6081075e98cc4"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-linux-aarch64.tar.gz",
+      "size": 15223866,
+      "sha256": "e445c901cb59f40fafb4f5261598bce60aae96d078e5f72f00d7051e0f24a678"
     },
     {
       "platform": "browser-extension",
       "edition": "mv3",
-      "file": "veylon-browser-extension-v3.0.16.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-browser-extension-v3.0.16.zip",
-      "size": 32801,
-      "sha256": "facb01e8da956f594c483cc5067aa9eb429123a18e753d4771040978c64869b3"
+      "file": "veylon-browser-extension-v3.0.17.zip",
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-browser-extension-v3.0.17.zip",
+      "size": 32802,
+      "sha256": "1cdb3ef5ab5ad1be39d36cbed87069842ba9419d8aa78dc96b06c0fd06045132"
     },
     {
       "platform": "web",
       "edition": "website-v2",
       "file": "veylon-website-v2.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-website-v2.tar.gz",
-      "size": 3134610,
-      "sha256": "80e00f7daee74667eb33e33854147a1c6be208cc5bc4d6b096dcd4b24df021a1"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-website-v2.tar.gz",
+      "size": 3134794,
+      "sha256": "e2b74c56ab9b6b12225541627fdc4ffa9ce9713b2364a176b6b49254a0621ecb"
     }
   ],
   "android": {
-    "version": "3.0.16",
-    "versionCode": 30,
-    "file": "veylon-3.0.16-android.apk",
-    "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-3.0.16-android.apk",
+    "version": "3.0.17",
+    "versionCode": 31,
+    "file": "veylon-3.0.17-android.apk",
+    "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/veylon-3.0.17-android.apk",
     "size": 2724820,
-    "sha256": "2a99936464335b6a820b50e457183f7c15e40076d51273b994e68f3eaa4e96b6"
+    "sha256": "9433381160435c0a43c62a14bad50c94562f7d93767608988fc77e4e140eaba4"
   },
   "checksums": {
-    "all": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/SHA256SUMS.txt",
+    "all": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.17/SHA256SUMS.txt",
     "local": "downloads/SHA256SUMS.txt"
   },
   "not_built": [
