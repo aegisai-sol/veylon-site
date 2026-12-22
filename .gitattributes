@@ -2,3 +2,7 @@ downloads/* -text
 *.mldsa65.sig -text
 SHA256SUMS*.txt -text
 release-manifest.json -text
+*.wasm -text
+*.png -text
+*.jpg -text
+*.pdf -text
