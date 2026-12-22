@@ -53,7 +53,14 @@
  <div class="row"><a class="btn sec" href="https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.14/veylon-website-v2.tar.gz" download>veylon-website-v2.tar.gz (v3.0.14)</a></div>
  <p><b>Linux server install helpers</b></p>
  <p><a href="downloads/veylon-seed-install.sh" download>Install script</a> &middot; <a href="downloads/veylon-seed-cloud-init.sh" download>First-boot file</a></p>
- <p><b>Terminal only (no screen)</b>. Pick your system, run the lines one by one, then start the node.</p>
+ <p><b>Linux and Raspberry Pi, one command</b> (Debian, Ubuntu, Fedora ...; x86_64 or 64-bit ARM). It picks the right package, checks its SHA-256, installs to <code>/opt/veylon</code> and starts a system service that survives a reboot. Run it again later to upgrade; your wallet and chain data are kept.</p>
+ <pre class="small" style="white-space:pre-wrap;user-select:all"># node only (syncs and relays, does not mine)
+curl -fsSL https://aegisai-sol.github.io/veylon-site/downloads/install-veylon.sh | sudo sh
+
+# node and miner
+curl -fsSL https://aegisai-sol.github.io/veylon-site/downloads/install-veylon.sh | sudo sh -s -- --mine</pre>
+ <p class="small mut">You can read the script first: <a href="downloads/install-veylon.sh">install-veylon.sh</a>. Tested in Ubuntu (download, hash check, install; a changed hash stops it). Not tested yet on a real server or a Raspberry Pi.</p>
+ <p><b>Terminal only, step by step</b> (if you prefer not to pipe a script). Pick your system, run the lines one by one, then start the node.</p>
  <p><b>Linux server, x86_64</b> (Debian, Ubuntu, Fedora ...)</p>
  <pre class="small" style="white-space:pre-wrap;user-select:all">sudo mkdir -p /opt/veylon &amp;&amp; sudo chown "$USER" /opt/veylon &amp;&amp; cd /opt/veylon
 curl -fLO https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.14/veylon-linux-x86_64.tar.gz
