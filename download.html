@@ -54,6 +54,7 @@
  <p><b>Linux server install helpers</b></p>
  <p><a href="downloads/veylon-seed-install.sh" download>Install script</a> &middot; <a href="downloads/veylon-seed-cloud-init.sh" download>First-boot file</a></p>
  <p><b>Linux and Raspberry Pi, one command</b> (Debian, Ubuntu, Fedora ...; x86_64 or 64-bit ARM). It picks the right package, checks its SHA-256, installs to <code>/opt/veylon</code> and starts a system service that survives a reboot. Run it again later to upgrade; your wallet and chain data are kept.</p>
+ <p class="small mut"><b>Debian</b> (also Debian 13, Ubuntu Server): a fresh image may have no <code>curl</code> or <code>sudo</code>. As root, run once: <code>apt-get update &amp;&amp; apt-get install -y curl sudo ca-certificates</code></p>
  <pre class="small" style="white-space:pre-wrap;user-select:all"># node only (syncs and relays, does not mine)
 curl -fsSL https://aegisai-sol.github.io/veylon-site/downloads/install-veylon.sh | sudo sh
 
