@@ -53,7 +53,9 @@
  <div class="row"><a class="btn sec" href="https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.14/veylon-website-v2.tar.gz" download>veylon-website-v2.tar.gz (v3.0.14)</a></div>
  <p><b>Linux server install helpers</b></p>
  <p><a href="downloads/veylon-seed-install.sh" download>Install script</a> &middot; <a href="downloads/veylon-seed-cloud-init.sh" download>First-boot file</a></p>
- <p><b>Linux server without a screen</b>: <code>sudo ./veylon-console service --mine</code></p>
+ <p><b>Linux server without a screen</b>, node only (syncs and relays, does not mine): <code>sudo ./veylon-console service</code></p>
+ <p><b>Linux server without a screen</b>, node and miner: <code>sudo ./veylon-console service --mine</code></p>
+ <p class="small mut">Both install a system service named <code>veylon</code> that starts again after a reboot. To try it in front first: <code>./veylon-console run</code> (add <code>--mine</code> to mine).</p>
  <p><b>Checksums and release metadata</b>: <a href="https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.14/SHA256SUMS.txt" download>SHA-256 list (v3.0.14)</a> &middot; <a href="downloads/release.json">release.json</a> &middot; <a href="https://github.com/aegisai-sol/veylon-site/releases/tag/v3.0.14" target="_blank" rel="noopener">GitHub Release v3.0.14</a></p>
  <p class="small mut">Android APK 3.0.14 SHA-256:<br><span class="sha">c603721e63d1a3243bdf1ddede630d22184e698b9ba8683c0696efc1fcd5752c</span></p>
 </details></section>
