@@ -39,8 +39,8 @@
       "edition": "suite",
       "file": "veylon-linux-x86_64.tar.gz",
       "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.16/veylon-linux-x86_64.tar.gz",
-      "size": 21705147,
-      "sha256": "56e1f195722876d5535f99f8551257b0b31d9349d9e0268f9335a3c1b0683f75"
+      "size": 16394658,
+      "sha256": "9fc5efa457ffdf8121fd14463527347cdcfe8d86f78fd222778eca49dd57cfbc"
     },
     {
       "platform": "linux-aarch64",
