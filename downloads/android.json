@@ -1,8 +1,8 @@
 {
  "product": "veylon-android",
- "version": "3.0.19",
- "versionCode": 33,
- "file": "veylon-3.0.19-android.apk",
- "size": 2720724,
- "sha256": "90c6163eeeff696f61c74a81091a915e15647fb823c0114cf9156e4f50331ce1"
+ "version": "3.0.20",
+ "versionCode": 34,
+ "file": "veylon-3.0.20-android.apk",
+ "size": 2728994,
+ "sha256": "ee38bbdfe3856775c16ea62aa4f7deb04e0b7b9f7569a85c0bb2408a3da60974"
 }
