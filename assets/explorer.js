@@ -112,13 +112,16 @@ function renderStatus() {
 }
 
 // ---------- live numbers ----------
+function compact(n) { n = Number(n) || 0; const u = ['', ' K', ' M', ' G', ' T']; let i = 0; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (i ? n.toFixed(n < 10 ? 2 : 1) : String(Math.round(n))) + u[i]; }
 function setK(id, v) { const e = $(id); if (e.textContent !== String(v)) { const first = e.textContent === '–'; e.textContent = v; if (!first) { e.classList.add('tick'); setTimeout(() => e.classList.remove('tick'), 700); } } }
 function avgBlockTime() { const t = X.blocks.map(b => b.timestamp_ms); return t.length > 1 ? (Math.max(...t) - Math.min(...t)) / (t.length - 1) / 1000 : 0; }
 function renderKpis() {
-  const s = X.s; if (!s) { ['k-h', 'k-age', 'k-avg', 'k-peers', 'k-hr', 'k-mp', 'k-mined', 'k-sh'].forEach(id => $(id).textContent = '–'); return; }
+  const s = X.s; if (!s) { ['k-h', 'k-age', 'k-diff', 'k-avg', 'k-peers', 'k-hr', 'k-mp', 'k-mined', 'k-sh'].forEach(id => $(id).textContent = '–'); return; }
   const avg = avgBlockTime();
   setK('k-h', '#' + num(s.height));
-  setK('k-avg', avg ? avg.toFixed(1) + ' s' : '–'); $('k-avg-l').textContent = 'Block time (goal ' + target() + ' s)';
+  setK('k-avg', avg ? avg.toFixed(1) + ' s' : '–'); $('k-avg-l').textContent = '(goal ' + target() + ' s, average of the last ' + Math.max(X.blocks.length, 1) + ' blocks)';
+  const dd = Number((s.difficulty || {}).cpu) || 0;
+  setK('k-diff', dd ? compact(dd) : '–'); $('k-diff').title = dd ? num(dd) : '';
   setK('k-peers', num(X.pc));
   setK('k-hr', rate((s.network_hashrate || {}).cpu || 0));
   setK('k-mp', num(s.mempool));
@@ -127,7 +130,12 @@ function renderKpis() {
   tickAges();
 }
 function tickAges() {
-  if (X.blocks.length) $('k-age').textContent = ago(X.blocks[0].timestamp_ms);
+  if (X.blocks.length) {
+    const sc = secs(X.blocks[0].timestamp_ms);
+    $('k-age').textContent = ago(X.blocks[0].timestamp_ms);
+    // amber when no miner has produced a block for a long time
+    $('k-age').classList.toggle('late', sc > Math.max(300, target() * 20));
+  }
   document.querySelectorAll('[data-ts]').forEach(td => { td.textContent = ago(Number(td.dataset.ts)); });
 }
 
