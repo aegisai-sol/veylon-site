@@ -1,34 +1,48 @@
 {
  "product": "veylon-apps",
- "version": "3.0.17",
+ "version": "3.0.18",
  "files": [
   {
    "platform": "windows-x86_64",
    "edition": "miner",
-   "file": "veylon-miner-3.0.17-windows-x86_64.zip",
-   "size": 20994668,
-   "sha256": "5cdb61b0b7538060c24a8642caf0877ffffd85ce89834ed81f16466be47ec20e"
+   "file": "veylon-miner-3.0.18-windows-x86_64.zip",
+   "size": 21021420,
+   "sha256": "8606db0866c98bb077c34e9efd5de6db509cfade370c2f4f426d41633db8791e"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node",
-   "file": "veylon-node-3.0.17-windows-x86_64.zip",
-   "size": 17707993,
-   "sha256": "0d6519aadab234fc1cc9f2d8794a8081d409bd52d1bf841b5d9699d22ba2b265"
+   "file": "veylon-node-3.0.18-windows-x86_64.zip",
+   "size": 17735397,
+   "sha256": "9d887017ab518351e1d016358d1b126b41e8c20bcb624415c0b63f80004d1209"
+  },
+  {
+   "platform": "linux-aarch64",
+   "edition": "node-miner",
+   "file": "veylon-node-miner-3.0.18-linux-aarch64.tar.gz",
+   "size": 15253394,
+   "sha256": "b41572b823da96df51f35d60859c82159fac41f9c1a0ba5f082e677f504d8566"
+  },
+  {
+   "platform": "linux-x86_64",
+   "edition": "node-miner",
+   "file": "veylon-node-miner-3.0.18-linux-x86_64.tar.gz",
+   "size": 16428703,
+   "sha256": "5f4437be0068c799c2625d6bf8997da47b6f79773de1002a926c8a056d9e91db"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-3.0.17-windows-x86_64.zip",
-   "size": 26789798,
-   "sha256": "b21df4483ee3744d0d9f31511ae05606c123eb1e5e27d32ee48643a22ef8bb7c"
+   "file": "veylon-node-miner-3.0.18-windows-x86_64.zip",
+   "size": 26837860,
+   "sha256": "e52807c38d731cae0ac3d2de666e6d632347021e0241d94bda4dbfb826ccafc9"
   },
   {
    "platform": "windows-x86_64",
    "edition": "wallet",
-   "file": "veylon-wallet-3.0.17-windows-x86_64.zip",
-   "size": 12124179,
-   "sha256": "bacfe422db638ca001dae09b16a85a2b87acf452d2439e769fc81915da7799aa"
+   "file": "veylon-wallet-3.0.18-windows-x86_64.zip",
+   "size": 12158961,
+   "sha256": "b9cec1b8b719d2d4c7f0e9e4daaff7af2c1f1dbcfc5edbf6cdfae68928362167"
   }
  ]
 }

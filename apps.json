@@ -1,63 +1,78 @@
 {
- "version": "3.0.17",
+ "version": "3.0.18",
  "status": "releases are signed with ML-DSA-65 (see downloads/SHA256SUMS.txt.mldsa65.sig); programs are not OS code-signed; macOS not built yet",
- "core": "node, miner and command-line wallet 3.0.17",
+ "core": "node, miner and command-line wallet 3.0.18",
  "updates": "downloads/updates.json",
  "files": [
   {
-   "file": "veylon-3.0.17-android.apk",
-   "bytes": 2724820,
-   "sha256": "9433381160435c0a43c62a14bad50c94562f7d93767608988fc77e4e140eaba4"
+   "file": "Veylon-Setup.exe",
+   "bytes": 27328188,
+   "sha256": "6ab891bd49a5d864af876f3542d43328fabbe3946c55203576beb74c5cd0eeed"
   },
   {
-   "file": "veylon-browser-extension-v3.0.17.zip",
-   "bytes": 32802,
-   "sha256": "1cdb3ef5ab5ad1be39d36cbed87069842ba9419d8aa78dc96b06c0fd06045132"
+   "file": "veylon-3.0.18-android.apk",
+   "bytes": 2720724,
+   "sha256": "6a57010aa59d84fbab5c00125bb8fb2e6f834ede50bdf430251722831088cd49"
+  },
+  {
+   "file": "veylon-browser-extension-v3.0.18.zip",
+   "bytes": 32801,
+   "sha256": "d2a36a935d0189f64c2c17446fbd5dba08548eaae5d14d58958aac7915380664"
   },
   {
    "file": "veylon-linux-aarch64.tar.gz",
-   "bytes": 15223866,
-   "sha256": "e445c901cb59f40fafb4f5261598bce60aae96d078e5f72f00d7051e0f24a678"
+   "bytes": 15253195,
+   "sha256": "78592f35e1ed98d6161c50bb31a17b14062a0ab864cb3d88dc42aeeb88c21546"
   },
   {
    "file": "veylon-linux-x86_64.tar.gz",
-   "bytes": 16392069,
-   "sha256": "420728caf63a7e52b573d92e753e8197045eafa01e1455ee576a0f9e9376bfc9"
+   "bytes": 16428689,
+   "sha256": "0013aece869288a667899741d7125fca20a8240fdae31629be9bd33458ab161e"
   },
   {
-   "file": "veylon-miner-3.0.17-windows-x86_64.zip",
-   "bytes": 20994668,
-   "sha256": "5cdb61b0b7538060c24a8642caf0877ffffd85ce89834ed81f16466be47ec20e"
+   "file": "veylon-miner-3.0.18-windows-x86_64.zip",
+   "bytes": 21021420,
+   "sha256": "8606db0866c98bb077c34e9efd5de6db509cfade370c2f4f426d41633db8791e"
   },
   {
-   "file": "veylon-node-3.0.17-windows-x86_64.zip",
-   "bytes": 17707993,
-   "sha256": "0d6519aadab234fc1cc9f2d8794a8081d409bd52d1bf841b5d9699d22ba2b265"
+   "file": "veylon-node-3.0.18-windows-x86_64.zip",
+   "bytes": 17735397,
+   "sha256": "9d887017ab518351e1d016358d1b126b41e8c20bcb624415c0b63f80004d1209"
   },
   {
-   "file": "veylon-node-miner-3.0.17-windows-x86_64.zip",
-   "bytes": 26789798,
-   "sha256": "b21df4483ee3744d0d9f31511ae05606c123eb1e5e27d32ee48643a22ef8bb7c"
+   "file": "veylon-node-miner-3.0.18-linux-aarch64.tar.gz",
+   "bytes": 15253394,
+   "sha256": "b41572b823da96df51f35d60859c82159fac41f9c1a0ba5f082e677f504d8566"
   },
   {
-   "file": "veylon-wallet-3.0.17-windows-x86_64.zip",
-   "bytes": 12124179,
-   "sha256": "bacfe422db638ca001dae09b16a85a2b87acf452d2439e769fc81915da7799aa"
+   "file": "veylon-node-miner-3.0.18-linux-x86_64.tar.gz",
+   "bytes": 16428703,
+   "sha256": "5f4437be0068c799c2625d6bf8997da47b6f79773de1002a926c8a056d9e91db"
+  },
+  {
+   "file": "veylon-node-miner-3.0.18-windows-x86_64.zip",
+   "bytes": 26837860,
+   "sha256": "e52807c38d731cae0ac3d2de666e6d632347021e0241d94bda4dbfb826ccafc9"
+  },
+  {
+   "file": "veylon-wallet-3.0.18-windows-x86_64.zip",
+   "bytes": 12158961,
+   "sha256": "b9cec1b8b719d2d4c7f0e9e4daaff7af2c1f1dbcfc5edbf6cdfae68928362167"
   },
   {
    "file": "veylon-website-v2.tar.gz",
-   "bytes": 3134794,
-   "sha256": "e2b74c56ab9b6b12225541627fdc4ffa9ce9713b2364a176b6b49254a0621ecb"
+   "bytes": 3126690,
+   "sha256": "9d9c2d44d2ae6b9309fd618d3b8e329176c52fe110ee2b20a58bf2c472220c29"
   },
   {
    "file": "veylon-windows-x86_64.tar.gz",
-   "bytes": 25878002,
-   "sha256": "8c192405025a4fe26362ffbc5932eedc8bc9bb9692148813bcf2a30265b7cda1"
+   "bytes": 25925495,
+   "sha256": "98e4edcd68100e1ea2a3b0953a032a048afa8cf56edd5b0458d85218ab78f89d"
   },
   {
    "file": "veylon-windows-x86_64.zip",
-   "bytes": 26788087,
-   "sha256": "2a1bb535dce0c866d9e71cec9a39920ef96192386e50e598e4160f8a93019946"
+   "bytes": 26836140,
+   "sha256": "8c9011f94195d33e4cac0f40d9884f50a1834e2d1bcdb7a469e8b6754b515b75"
   }
  ]
 }
