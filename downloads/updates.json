@@ -1,48 +1,48 @@
 {
  "product": "veylon-apps",
- "version": "3.0.27",
+ "version": "3.0.28",
  "files": [
   {
    "platform": "windows-x86_64",
    "edition": "miner",
-   "file": "veylon-miner-3.0.27-windows-x86_64.zip",
-   "size": 22160469,
-   "sha256": "a917f947b3960417132f067faba63ffc68a6434ee635c23b80565bf7a66d7679"
+   "file": "veylon-miner-3.0.28-windows-x86_64.zip",
+   "size": 22164181,
+   "sha256": "f50fde8a476f93ce6a6e7c4e691ff5af1ad9c642ca01b45e391a96d0bc836bbd"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node",
-   "file": "veylon-node-3.0.27-windows-x86_64.zip",
-   "size": 18492466,
-   "sha256": "d64bab1cb7d0e7dead7f58785c574f5794e5f233714c15893fc495ed4d9bd7e4"
+   "file": "veylon-node-3.0.28-windows-x86_64.zip",
+   "size": 18493505,
+   "sha256": "4d8321b3430048ea295d4c75752d4537e77a90e40242be9bc3c0a744586de082"
   },
   {
    "platform": "linux-aarch64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-3.0.27-linux-aarch64.tar.gz",
-   "size": 15914558,
-   "sha256": "da554ebf7f684075b3810e43c886ce11e6248e496b138f00684e8291c844bd0b"
+   "file": "veylon-node-miner-3.0.28-linux-aarch64.tar.gz",
+   "size": 15916356,
+   "sha256": "077a2f3e08ce814ea4a12f2c4d44306cff4605148395aecbd62930f53923be57"
   },
   {
    "platform": "linux-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-3.0.27-linux-x86_64.tar.gz",
-   "size": 17139556,
-   "sha256": "e02d064fec4b15dd2b366a7adc7043a67598b211fbfbb141267c05c4e0ca9f90"
+   "file": "veylon-node-miner-3.0.28-linux-x86_64.tar.gz",
+   "size": 17140174,
+   "sha256": "fdaac1ad0ca322e7db167077a89de593e3b04b197ae25aa3d6770111b2a0639c"
   },
   {
    "platform": "windows-x86_64",
    "edition": "node-miner",
-   "file": "veylon-node-miner-3.0.27-windows-x86_64.zip",
-   "size": 28500485,
-   "sha256": "6f7906669780fc4613219e3f95897443d13c5db95fa32631068cbb9f6c2b04bb"
+   "file": "veylon-node-miner-3.0.28-windows-x86_64.zip",
+   "size": 28504472,
+   "sha256": "77430203a07d6fdf59ab66390ad7330e58c5019fbdd2182fd5e808ece7511444"
   },
   {
    "platform": "windows-x86_64",
    "edition": "wallet",
-   "file": "veylon-wallet-3.0.27-windows-x86_64.zip",
-   "size": 12712406,
-   "sha256": "a1dcbea5443de3d0fc3b6ae5ed7484020adbfd1d9cc84eb8510609e5306a1c54"
+   "file": "veylon-wallet-3.0.28-windows-x86_64.zip",
+   "size": 12712618,
+   "sha256": "0f231c882e020baf40739740b7070f7ab4a6b5aa69e4f9d91e9f4330398bedc3"
   }
  ]
 }
