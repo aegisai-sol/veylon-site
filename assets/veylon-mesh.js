@@ -18,6 +18,9 @@
 
   const DEFAULT_SEEDS = {
     mainnet: [
+      "https://veylon-eu1.fthelper.app",
+      "https://veylon-eu2.fthelper.app",
+      "https://veylon-eu3.fthelper.app",
       "https://veylon-gcp.fthelper.app"
     ],
     testnet: [
