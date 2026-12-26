@@ -27,6 +27,7 @@ MAX_NODES = 64
 FALLBACK_HTTPS = [
     "https://veylon.fthelper.app",
     "https://veylon-gcp.fthelper.app",
+    "https://veylon-laptop.fthelper.app",
     "https://veylon-archive.fthelper.app",
 ]
 URL_RE = re.compile(r"(?:https?|wss?)://[A-Za-z0-9.\-\[\]:]+(?:/[A-Za-z0-9._~/\-]*)?")
