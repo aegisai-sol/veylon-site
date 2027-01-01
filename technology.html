@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Technology: Veylon Blockchain</title>
+<meta name="description" content="How Veylon works in plain words, and what is live today: post-quantum signatures, mining by anyone, names, tokens and swaps.">
+<meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Technology: Veylon Blockchain">
+<meta property="og:description" content="How Veylon works in plain words, and what is live today.">
+<meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.48"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
+<main class="wrap">
+
+<div class="hero">
+  <h1>Technology</h1>
+  <p>Veylon is built to stay safe when quantum computers arrive, and to be mined by anyone. Below: how it works in plain words, and what is live today.</p>
+  <div class="row">
+    <a class="btn" href="wallet/">Open web wallet</a>
+    <a class="btn sec" href="compare.html">Compare blockchains</a>
+    <a class="btn sec" href="whitepaper.html">Whitepaper</a>
+  </div>
+</div>
+
+<section id="plain-english">
+  <h2>How Veylon works</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Quantum-safe from block one</h3>
+      <p class="mut">Most blockchains use math that a future quantum computer could break. Veylon uses the new post-quantum standards for signatures and encryption from the very first block.</p>
+    </div>
+    <div class="card">
+      <h3>Mined by anyone</h3>
+      <p class="mut">No premine, no token sale, no developer fee. All 1 billion VEY are mined. An ordinary computer with enough memory can take part.</p>
+    </div>
+    <div class="card">
+      <h3>Private payments</h3>
+      <p class="mut">Shielded payments hide who pays whom and how much. This part is still experimental, so do not rely on it for secrecy yet.</p>
+    </div>
+    <div class="card">
+      <h3>History in pieces</h3>
+      <p class="mut">The chain history is split into 6 coded pieces; any 4 rebuild it. It is live, but few computers keep pieces so far, so it is not yet a guarantee.</p>
+    </div>
+    <div class="card">
+      <h3>Names, tokens and swaps</h3>
+      <p class="mut">Short names like vey1@name, .vey domains, your own tokens and swap pools. They are new, so start small.</p>
+    </div>
+    <div class="card">
+      <h3>Wallets on your devices</h3>
+      <p class="mut">Web wallet, Windows, Linux and Android. Mac and iPhone apps are not built yet; the web wallet works there.</p>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <h2>What is live today</h2>
+  <div class="card tscroll"><table>
+    <tr><th>Feature</th><th>Status</th></tr>
+    <tr><td>Post-quantum signatures and encryption</td><td><span class="pill live">Live on mainnet</span></td></tr>
+    <tr><td>Mining by anyone</td><td><span class="pill live">Live on mainnet</span></td></tr>
+    <tr><td>Names and .vey domains</td><td><span class="pill live">Live on mainnet</span></td></tr>
+    <tr><td>Tokens, swap pools, liquidity lock</td><td><span class="pill live">Live on mainnet since block 58,000</span></td></tr>
+    <tr><td>Smart contracts (EVM)</td><td><span class="pill live">Live on mainnet, new</span></td></tr>
+    <tr><td>Up to 16 coins in one payment</td><td><span class="pill live">Live on mainnet since block 58,000</span></td></tr>
+    <tr><td>Protection against hash-rate drops and chain rewrites</td><td><span class="pill live">Live on mainnet</span></td></tr>
+    <tr><td>Smaller messages between computers: a transfer travels as 3,405 bytes instead of 5,844</td><td><span class="pill live">Live from 3.0.42</span></td></tr>
+    <tr><td>Chain history in pieces</td><td><span class="pill live">Live on mainnet</span> few computers so far</td></tr>
+    <tr><td>Shielded payments</td><td><span class="pill warn">Live, experimental</span></td></tr>
+    <tr><td>Network files and .vey websites</td><td><span class="pill prev">Test networks only</span></td></tr>
+    <tr><td>Buy and sell VEY for other coins</td><td><span class="pill prev">Being built, test networks only</span></td></tr>
+    <tr><td>Second layer (L2)</td><td><span class="pill prev">In development, test networks only</span></td></tr>
+    <tr><td>Bridges to other chains</td><td><span class="pill prev">Off on mainnet</span></td></tr>
+    <tr><td>Mac and iPhone apps</td><td><span class="pill prev">Not built</span></td></tr>
+  </table></div>
+  <p class="mut small">See the <a href="roadmap.html">roadmap</a> for what comes next.</p>
+</section>
+
+</main>
+<script src="./assets/site.js?v=3.0.48" data-root="./" data-net="mainnet"></script>
+<script>veyHeader('technology.html'); veyFooter();</script>
+</body></html>

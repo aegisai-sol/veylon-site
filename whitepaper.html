@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Whitepaper: Veylon Blockchain</title>
+<meta name="description" content="Veylon whitepaper: a post-quantum proof-of-work Layer 1. What runs on mainnet, what runs only on test networks, and what is still a design.">
+<meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Veylon Blockchain Whitepaper">
+<meta property="og:description" content="A post-quantum proof-of-work Layer 1: what is live, what is test only, what is a design.">
+<meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.48"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon">
+<style>
+.wp-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:12px}
+.wp-toc a{display:block;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-decoration:none;font-size:.9rem}
+.wp-toc a:hover{border-color:rgba(139,92,246,.55)}
+.wp-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.wp-end{margin-top:24px}
+</style>
+</head><body>
+<main class="wrap">
+
+<div class="hero">
+  <h1>Veylon Whitepaper</h1>
+  <p class="lead">A post-quantum proof-of-work Layer 1. This page says what runs on mainnet, what runs only on test networks, and what is still a design.</p>
+  <div class="wp-meta">
+    <span class="pill live">Mainnet since 12 December 2026</span>
+    <span class="pill pq">No premine &middot; no developer fee</span>
+    <span class="pill warn">No external audit</span>
+  </div>
+  <div class="row">
+    <a class="btn big" href="./technology.html">Technology</a>
+    <a class="btn sec big" href="./compare.html">Compare</a>
+    <a class="btn sec big" href="./docs.html">Docs</a>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Contents</h2>
+  <div class="wp-toc">
+    <a href="#abstract">In plain words</a>
+    <a href="#status">1. What is live today</a>
+    <a href="#l1">2. Layer 1</a>
+    <a href="#mining">3. Mining and pools</a>
+    <a href="#storage">4. Storage</a>
+    <a href="#next">5. Test networks and design</a>
+    <a href="#security">6. Security and parameters</a>
+  </div>
+</section>
+
+<section id="abstract">
+  <h2>In plain words</h2>
+  <div class="card">
+    <p>Veylon is a blockchain whose signatures and encryption are chosen to resist future quantum computers, from its first block. Ordinary computers can mine VEY. There are at most 1,000,000,000 VEY and all of it is mined: no premine, no token sale, no developer fee, no admin key.</p>
+    <p>It is young and experimental. Nobody outside the project has audited it, and no price or return is promised.</p>
+  </div>
+</section>
+
+<section id="status">
+  <h2>1. What is live today</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Status</th><th>Limits</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Proof of work (<code>qv-ram-v1</code>)</strong></td><td><span class="pill live">Live on mainnet</span></td><td>10 second block target, locked genesis.</td></tr>
+      <tr><td><strong>Post-quantum signatures and encryption</strong></td><td><span class="pill live">Live on mainnet</span></td><td><code>ML-DSA-65</code>, <code>ML-KEM-768</code>, <code>BLAKE3</code>.</td></tr>
+      <tr><td><strong>Shielded payments</strong></td><td><span class="pill warn">Live, experimental</span></td><td>A STARK proof checks ownership, double spending and balance. It is not fully zero-knowledge yet: do not rely on it for secrecy.</td></tr>
+      <tr><td><strong>Mining pools</strong></td><td><span class="pill live">Live on mainnet</span></td><td>One public pool and private invite-only pools. Payouts follow the work done.</td></tr>
+      <tr><td><strong><code>.vey</code> names</strong></td><td><span class="pill live">Live on mainnet</span></td><td>Signed records on chain.</td></tr>
+      <tr><td><strong>Tokens, swap pools, liquidity lock</strong></td><td><span class="pill live">Live since block 58,000</span></td><td>New. Liquidity is small or none.</td></tr>
+      <tr><td><strong>Smart contracts (EVM)</strong></td><td><span class="pill live">Live on mainnet</span></td><td>New.</td></tr>
+      <tr><td><strong>Protection against hash-rate drops and deep rewrites</strong></td><td><span class="pill live">Live on mainnet</span></td><td>QIP-0036 and QIP-0038.</td></tr>
+      <tr><td><strong>Chain history in 4-of-6 pieces</strong></td><td><span class="pill live">Live on mainnet</span></td><td>Few computers keep pieces so far, so this is not yet a guarantee.</td></tr>
+      <tr><td><strong>Encrypted vault in VeilOS</strong></td><td><span class="pill warn">Live, basic</span></td><td>A file is stored on one node only. It is not a backup.</td></tr>
+      <tr><td><strong>Network files and <code>.vey</code> websites</strong></td><td><span class="pill warn">Test networks only</span></td><td>Tested up to 1 GB with all storage nodes on one computer.</td></tr>
+      <tr><td><strong>Staking</strong></td><td><span class="pill warn">Test networks only</span></td><td>Numbers for mainnet are not decided.</td></tr>
+      <tr><td><strong>Layer 2</strong></td><td><span class="pill warn">Test networks only</span></td><td>One sequencer, no validity proofs; exit without the sequencer was rehearsed.</td></tr>
+      <tr><td><strong>Cross-chain bridges</strong></td><td><span class="pill warn">Test networks only</span></td><td>Mainnet has no bridge committee, so bridge deposits and withdrawals are rejected there.</td></tr>
+      <tr><td><strong>Launchpad and market pages</strong></td><td><span class="pill warn">Test networks only</span></td><td>Practice with test coins. Read-only on mainnet.</td></tr>
+      <tr><td><strong>Tools for other chains, card payments</strong></td><td><span class="pill">Design</span></td><td>Library code and test pages. No relayer, no card provider.</td></tr>
+      <tr><td><strong>macOS and iOS apps with a window</strong></td><td><span class="pill">Not built</span></td><td>macOS has command line tools; iPhone uses the web wallet.</td></tr>
+      <tr><td><strong>External security audit</strong></td><td><span class="pill warn">Not done</span></td><td>Internal tests only.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="l1">
+  <h2>2. Layer 1</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>Post-quantum cryptography</h3>
+      <ul>
+        <li><strong>Signatures:</strong> <code>ML-DSA-65</code> (FIPS 204, about 3,309 bytes).</li>
+        <li><strong>Encryption:</strong> <code>ML-KEM-768</code> (FIPS 203) for shielded payment notes.</li>
+        <li><strong>Hashing:</strong> <code>BLAKE3</code> for headers, Merkle trees, commitments and proof of work.</li>
+        <li><strong>Room to change:</strong> every key, signature and proof carries an algorithm number.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Proof of work and supply</h3>
+      <ul>
+        <li><strong>Memory-bound:</strong> 256 MiB cache, 2 GiB mining dataset, 2,048 dependent random reads. Checking a block takes milliseconds.</li>
+        <li><strong>Supply:</strong> at most 1,000,000,000 VEY, all mined.</li>
+        <li><strong>Emission:</strong> a 6 month linear slow start, then a 4 year half-life of the unmined reserve, at a 10 second block target.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Finding the network (from 3.0.43)</h3>
+    <p>A new node asks the doors it already knows. It also looks in the public BitTorrent DHT, so it can still find the network if none of them answers: nodes with an open door list their address there under an id made from the Veylon genesis block. An address found this way is not trusted by itself; the node behind it is checked like any other. To stay out of the DHT, set the environment variable <code>QV_NO_DHT=1</code>.</p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Size on the network (from 3.0.42)</h3>
+    <p>Computers on 3.0.42 or newer talk to each other in a binary form. A sender key the other side already knows travels as its 32-byte id. Older computers keep JSON. The chain rules and the signatures do not change.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Bytes sent</th><th>JSON</th><th>JSON + gzip</th><th>Binary</th></tr></thead>
+      <tbody>
+        <tr><td>One transfer, sender key known</td><td>10,676</td><td>5,844</td><td><strong>3,405</strong></td></tr>
+        <tr><td>One shielded payment (block 48,724)</td><td>146,284</td><td>79,712</td><td><strong>73,088</strong></td></tr>
+        <tr><td>1,000 blocks from block 48,700</td><td>9,973,867</td><td>5,349,066</td><td><strong>4,917,738</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted">Blocks stored on the chain still carry the full key with every transfer. <a href="https://github.com/veylonblockchain/veylon/blob/main/docs/BENCH-WIRE.md">How it was measured</a></p>
+  </div>
+</section>
+
+<section id="mining">
+  <h2>3. Mining and pools</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Alone:</strong> the finder of a block gets its reward.</li>
+      <li><strong>Public pool:</strong> built into every full node from 3.0.43, with nothing to set up. A miner can find one by itself. Payouts are strictly proportional to proven work, with no hash-rate cap, and unpaid work does not expire. Full nodes keep the same books, so another node can carry on if one stops.</li>
+      <li><strong>Private pool:</strong> anyone can run one; only invited miners get in.</li>
+      <li><strong>Phone or browser:</strong> the light miner can join a pool. It is slow, and what it earns is small.</li>
+    </ul>
+    <p class="small muted">Pool payouts are outputs of the mined block, and the miner checks that the block pays them. An operator can turn the pool off with <code>--no-pool</code>.</p>
+  </div>
+</section>
+
+<section id="storage">
+  <h2>4. Storage</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>Chain history in pieces (live)</h3>
+      <p>Every 32 blocks form one period. After 100 confirmations a node splits the period into 6 pieces, and any 4 rebuild it. A changed piece fails its check. Storing is not paid.</p>
+      <p class="small muted">Few computers keep pieces so far. <a href="holographic.html">More</a></p>
+    </div>
+    <div class="card">
+      <h3>Files</h3>
+      <p><strong>Mainnet:</strong> the VeilOS vault encrypts a file in your browser and stores it on the one node you are connected to.</p>
+      <p><strong>Test networks:</strong> files split across storage nodes, with a fee paid in coins, and <code>.vey</code> websites.</p>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <h2>5. Test networks and design</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Staking, Layer 2, bridges:</strong> run on test networks. Each needs more work and a written decision before mainnet.</li>
+      <li><strong>Small on-chain file anchors:</strong> a design. There is no such transaction on mainnet today.</li>
+      <li><strong>Node rewards from storage and service fees:</strong> a design. Nodes are not paid for storing today.</li>
+      <li><strong>Tools for other chains:</strong> library code and test pages only.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="security">
+  <h2>6. Security and parameters</h2>
+  <div class="card">
+    <p><strong>No independent security audit has been done.</strong> The code has its own automated tests, which are not an audit. Start with small amounts.</p>
+    <p>Established networks and bridges are far ahead in years of operation, audits, node counts and liquidity. <a href="./compare.html">Comparison</a></p>
+  </div>
+  <div class="tbl" style="margin-top:14px"><table>
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Chain ID (mainnet / testnet)</td><td><code>veylon-mainnet</code> / <code>veylon-testnet-v3</code></td></tr>
+      <tr><td>Mainnet genesis hash</td><td><code>0bdad840f6befb54224aca819f593ec5482bd8fbdac0d4fef73a1099122d4cc0</code></td></tr>
+      <tr><td>Genesis time</td><td><code>2026-12-12 10:12:00 UTC</code></td></tr>
+      <tr><td>Check the genesis yourself</td><td><code>veylon-node mainnet-genesis --launch-time-ms 1797070320000</code></td></tr>
+      <tr><td>Block target</td><td><code>10 s</code></td></tr>
+      <tr><td>Supply / premine / developer fee</td><td><code>1,000,000,000 VEY</code> / <code>0</code> / <code>0</code></td></tr>
+      <tr><td>Default port / address prefix</td><td><code>9545</code> / <code>vey1</code> (mainnet), <code>veyt1</code> (testnet)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="row wp-end">
+    <a class="btn" href="./download.html">Download Veylon</a>
+    <a class="btn sec" href="./wallet/">Open the wallet</a>
+    <a class="btn sec" href="./veilos/">Open VeilOS</a>
+  </p>
+</section>
+
+</main>
+<script src="./assets/site.js?v=3.0.48" data-root="./" data-net="mainnet"></script>
+<script>veyHeader('whitepaper.html'); veyFooter();</script>
+</body></html>

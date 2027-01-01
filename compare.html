@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compare: Veylon vs. Other Blockchains</title>
+<meta name="description" content="Honest side-by-side comparison of Veylon with Bitcoin, Ethereum, Solana, XRP Ledger, Stellar, Zcash, Filecoin and Arweave.">
+<meta name="theme-color" content="#120A2E">
+<link rel="icon" type="image/png" href="./assets/favicon.png"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:title" content="Compare: Veylon vs. Other Blockchains">
+<meta property="og:description" content="Honest comparison of post-quantum security, privacy, fair launch, domains and tokens—including where established networks are stronger.">
+<meta property="og:image" content="./assets/logo-512.png">
+<link rel="stylesheet" href="./assets/site.css?v=3.0.48">
+<style>
+.ec{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:.84rem}
+.ec th:first-child,.ec td:first-child{position:sticky;left:0;background:#120A2E;font-weight:650;z-index:1}
+.ec tr.me td{background:rgba(124,58,237,.18)}.ec tr.me td:first-child{background:#2c1b66}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:.86rem}
+.bar i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,#64748b,#94a3b8);width:var(--w);min-width:4px;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+.bar.me i{background:linear-gradient(90deg,#8b5cf6,#22d3ee)}
+.bar.me b{color:#67e8f9}
+@keyframes grow{from{width:0}}
+@media (max-width:640px){.bar{grid-template-columns:104px 1fr 74px}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veylon"></head><body>
+<main class="wrap">
+<div class="hero" style="padding-bottom:6px">
+  <h1>Veylon vs. other blockchains</h1>
+  <p class="lead">An honest side-by-side: where Veylon is ahead, and where older networks are stronger.</p>
+  <div class="row">
+    <a class="btn" href="technology.html">How Veylon works</a>
+    <a class="btn sec" href="whitepaper.html">Whitepaper</a>
+  </div>
+</div>
+
+<section id="l1-compare">
+  <h2>Blockchains and storage networks</h2>
+  <div id="cmp"></div>
+</section>
+
+<section id="maturity">
+  <h2>Years in operation</h2>
+  <div class="card">
+    <div class="bar"><span>Bitcoin</span><i style="--w:100%"></i><span>~18 yrs</span></div>
+    <div class="bar"><span>XRP Ledger</span><i style="--w:78%"></i><span>~14 yrs</span></div>
+    <div class="bar"><span>Stellar</span><i style="--w:67%"></i><span>~12 yrs</span></div>
+    <div class="bar"><span>Ethereum</span><i style="--w:61%"></i><span>~11 yrs</span></div>
+    <div class="bar"><span>Zcash</span><i style="--w:56%"></i><span>~10 yrs</span></div>
+    <div class="bar"><span>Solana</span><i style="--w:33%"></i><span>~6 yrs</span></div>
+    <div class="bar me"><b>Veylon</b><i style="--w:2%"></i><span>Dec 2026</span></div>
+    <p class="small mut">Older networks have years of real-world testing, outside audits and far more nodes. Veylon launched on 12 December 2026 and has had no outside audit. Start with small amounts.</p>
+  </div>
+</section>
+
+</main>
+<script src="./assets/site.js?v=3.0.48" data-root="./" data-net="mainnet"></script>
+<script src="./assets/compare.js"></script>
+<script>veyHeader('compare.html'); veyFooter(); veyCompare(document.getElementById('cmp'));</script>
+</body></html>
