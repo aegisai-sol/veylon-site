@@ -1,9 +1,9 @@
 {
-  "version": "3.0.50",
-  "release_tag": "v3.0.50",
-  "release_url": "https://github.com/aegisai-sol/veylon-site/releases/tag/v3.0.50",
+  "version": "3.0.51",
+  "release_tag": "v3.0.51",
+  "release_url": "https://github.com/aegisai-sol/veylon-site/releases/tag/v3.0.51",
   "network": "mainnet",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "mainnet": {
     "chain_id": "veylon-mainnet",
     "launch_utc": "2026-12-12T10:12:00Z",
@@ -22,109 +22,109 @@
       "platform": "windows-x86_64",
       "edition": "suite",
       "file": "veylon-windows-x86_64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-windows-x86_64.tar.gz",
-      "size": 31515615,
-      "sha256": "93d1b31db8984d679762a709c1f6dd4b4f4100bbef2ec150fbf792bcc8e1be5e"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-windows-x86_64.tar.gz",
+      "size": 31520573,
+      "sha256": "e31d2ea86a90ff3259a704d39a9a3a8b378c332fee3a5460ff0b449b1dfa4dd7"
     },
     {
       "platform": "windows-x86_64",
       "edition": "installer",
       "file": "Veylon-Setup.exe",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/Veylon-Setup.exe",
-      "size": 39617109,
-      "sha256": "bc2a9e178efe62b36bf6958b23fc51ddf53c22c4f7c2f9a8b2ef9f755b8330b6"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/Veylon-Setup.exe",
+      "size": 39624111,
+      "sha256": "ddaad4d489961a1594e86732cb50ebc386bb8b964e58d07925161b8d1c6e7aaf"
     },
     {
       "platform": "windows-x86_64",
       "edition": "suite-zip",
       "file": "veylon-windows-x86_64.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-windows-x86_64.zip",
-      "size": 32618565,
-      "sha256": "320b8054387dd060f171a73378017c40a242a6828bbbd5dec822e7d2b5fd9619"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-windows-x86_64.zip",
+      "size": 32625567,
+      "sha256": "c930c515a94c3db9fd98b522dcd484fb44e6e80bb789f6d88e287f1bfd5f2016"
     },
     {
       "platform": "macos-aarch64",
       "edition": "suite",
       "file": "veylon-macos-aarch64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-macos-aarch64.tar.gz",
-      "size": 18897008,
-      "sha256": "d68b866d46b9492efe0aea5eaa90c71473d4c8adfc43d4a97fe9cb91b85dbc1e"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-macos-aarch64.tar.gz",
+      "size": 18887540,
+      "sha256": "c030dda60e3d3190f742d5495b414ba0e0b54b5f5e8bc9d14fdf79cac2d5ebf4"
     },
     {
       "platform": "macos-aarch64",
       "edition": "suite-zip",
       "file": "veylon-macos-aarch64.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-macos-aarch64.zip",
-      "size": 19701374,
-      "sha256": "720d02173aa625553896920672361ca1ac2061b15c80dd560beaaa8685118a50"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-macos-aarch64.zip",
+      "size": 19690723,
+      "sha256": "b741b9f0b2579b1266cfca1531da3d6c88ea464792bd7787b2ef82dc5ff995ff"
     },
     {
       "platform": "macos-x86_64",
       "edition": "suite",
       "file": "veylon-macos-x86_64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-macos-x86_64.tar.gz",
-      "size": 20289086,
-      "sha256": "50c451e1925efeb35e29d0a221400c8e968bb116e9b012c4874be23d592f2952"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-macos-x86_64.tar.gz",
+      "size": 20281219,
+      "sha256": "e20a25925cb997a3eb5b7d0e5ea905ade62932325b5cc756d5378d2462a9393a"
     },
     {
       "platform": "macos-x86_64",
       "edition": "suite-zip",
       "file": "veylon-macos-x86_64.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-macos-x86_64.zip",
-      "size": 20808672,
-      "sha256": "c9e9d5afcd3de468cde81f0e706eff56cf4ddcd316ef2493c216e1be9229f2d4"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-macos-x86_64.zip",
+      "size": 20802541,
+      "sha256": "99477b9f553822a30fd5ce1c3af2065ae285da17c0295f3cd1eb0cf2f54daec9"
     },
     {
       "platform": "linux-x86_64",
       "edition": "suite",
       "file": "veylon-linux-x86_64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-linux-x86_64.tar.gz",
-      "size": 24788256,
-      "sha256": "59a8cb0e0421d85be280bc9d28e6f1ac914d17f9f0832e670bf497a01af8ec96"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-linux-x86_64.tar.gz",
+      "size": 24783322,
+      "sha256": "f28e8d060823f0bb892645ff8ee062abc8070f5d8436fb88dfe79b54c91936d6"
     },
     {
       "platform": "linux-aarch64",
       "edition": "suite",
       "file": "veylon-linux-aarch64.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-linux-aarch64.tar.gz",
-      "size": 18017065,
-      "sha256": "75375a217515b5dea34ba24ab9085aec13a00653ad5f40b93ee2260dc21f4f2f"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-linux-aarch64.tar.gz",
+      "size": 18013351,
+      "sha256": "9db9908def5b677fd5c5394876bf1328013bd61cf8fa8a3f4fc7792b39aec649"
     },
     {
       "platform": "browser-extension",
       "edition": "mv3",
-      "file": "veylon-browser-extension-v3.0.50.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-browser-extension-v3.0.50.zip",
+      "file": "veylon-browser-extension-v3.0.51.zip",
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-browser-extension-v3.0.51.zip",
       "size": 32933,
-      "sha256": "ce7dbd1c6d504055afe1a493eed0804b203c3dfa1984c74ee4f64b3fd3a92e7e"
+      "sha256": "4df91e7fd74799aef458a045aa191f1a20135fc669730ae33fb09a9f076e68b5"
     },
     {
       "platform": "browser-extension",
       "edition": "wallet",
-      "file": "veylon-wallet-3.0.50.zip",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-wallet-3.0.50.zip",
-      "size": 1786416,
-      "sha256": "2e8c6feb4fc283fa0da1403a94e9c44eacdfb531c0c0e3ec9836cf50c2f307bc"
+      "file": "veylon-wallet-3.0.51.zip",
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-wallet-3.0.51.zip",
+      "size": 1786444,
+      "sha256": "26da22af154225dd69569e8a9d51956b8aef8aa9d034eb55f2e216f8d10434ba"
     },
     {
       "platform": "web",
       "edition": "website-v2",
       "file": "veylon-website-v2.tar.gz",
-      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-website-v2.tar.gz",
-      "size": 4151452,
-      "sha256": "bef4cf985480fdcabd18026bd7d6855e98cf214f66c3aa19a3c1175e283f4f6d"
+      "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-website-v2.tar.gz",
+      "size": 4151969,
+      "sha256": "b112fc81fb237abe5d8f858c8f13668c78ea9fe4f2efa7b6e2c23ee97f634cd3"
     }
   ],
   "android": {
-    "version": "3.0.50",
-    "versionCode": 64,
-    "file": "veylon-3.0.50-android.apk",
-    "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/veylon-3.0.50-android.apk",
+    "version": "3.0.51",
+    "versionCode": 65,
+    "file": "veylon-3.0.51-android.apk",
+    "url": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/veylon-3.0.51-android.apk",
     "size": 3475893,
-    "sha256": "497ac1a58bf898bed1d1d906a41c4d6e57ab18bc184958b12584d9f57f127d11"
+    "sha256": "940d4eda57e584ff82313414207f2985c48c49b0978937cca75344ecce729b40"
   },
   "checksums": {
-    "all": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.50/SHA256SUMS.txt",
+    "all": "https://github.com/aegisai-sol/veylon-site/releases/download/v3.0.51/SHA256SUMS.txt",
     "local": "downloads/SHA256SUMS.txt"
   }
 }
